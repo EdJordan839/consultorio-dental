@@ -1,24 +1,107 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { HistoriaClinica } from "@/components/clinica/HistoriaClinica";
+import { Exploracion } from "@/components/clinica/Exploracion";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      {
+        title: "Historia clínica dental — Dr. Saul David Porras Balderrama",
+      },
+      {
+        name: "description",
+        content:
+          "Historia clínica general y formato de exploración intraoral y extraoral del consultorio dental Dr. Saul David Porras Balderrama, listos para llenar e imprimir.",
+      },
+      {
+        property: "og:title",
+        content: "Historia clínica dental — Dr. Saul David Porras Balderrama",
+      },
+      {
+        property: "og:description",
+        content:
+          "Formatos digitales de historia clínica y exploración intraoral y extraoral para llenar e imprimir.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [paso, setPaso] = useState<1 | 2>(1);
+  const [nombre, setNombre] = useState("");
+  const [fecha, setFecha] = useState("");
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background">
+      <div className="mx-auto max-w-5xl px-4 py-6 print:max-w-none print:px-0 print:py-0">
+        <nav className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 print:hidden">
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setPaso(1)}
+              className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+                paso === 1
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border bg-background text-foreground"
+              }`}
+            >
+              1. Paciente
+            </button>
+            <button
+              type="button"
+              onClick={() => setPaso(2)}
+              className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+                paso === 2
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border bg-background text-foreground"
+              }`}
+            >
+              2. Doctor
+            </button>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+            >
+              Imprimir {paso === 1 ? "historia clínica" : "exploración"}
+            </button>
+            {paso === 1 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPaso(2);
+                  window.scrollTo({ top: 0 });
+                }}
+                className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground"
+              >
+                Continuar a la sección del doctor →
+              </button>
+            )}
+          </div>
+        </nav>
+
+        {paso === 1 ? (
+          <HistoriaClinica
+            nombre={nombre}
+            setNombre={setNombre}
+            fecha={fecha}
+            setFecha={setFecha}
+          />
+        ) : (
+          <Exploracion
+            nombre={nombre}
+            setNombre={setNombre}
+            fecha={fecha}
+            setFecha={setFecha}
+          />
+        )}
+      </div>
     </div>
   );
 }
