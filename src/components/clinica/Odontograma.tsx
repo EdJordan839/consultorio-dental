@@ -19,7 +19,7 @@ const COLORES = [
 
 export function Odontograma() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [color, setColor] = useState(COLORES[0].valor);
+  const [color, setColor] = useState<string>("#dc2626");
   const [grosor, setGrosor] = useState(6);
   const [borrador, setBorrador] = useState(false);
   const dibujando = useRef(false);
