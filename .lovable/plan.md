@@ -4,8 +4,7 @@
 
 Los campos que solo reciben números abrirán el teclado numérico en celular/iPad, sin cambiar su apariencia ni permitir letras:
 
-- Historia clínica (paso 1): Edad, Teléfono, Teléfono del contacto de emergencia.
-- Cualquier campo numérico equivalente en la sección del doctor (por ejemplo signos vitales, si aplica).
+- Únicamente: Edad, Teléfono y Teléfono del contacto de emergencia (paso 1). Ningún otro campo cambia.
 
 Comportamiento: al tocar el campo aparece el teclado numérico; se sigue pudiendo escribir con teclado físico. La edad se limita a dígitos; el teléfono admite dígitos y separadores comunes.
 
