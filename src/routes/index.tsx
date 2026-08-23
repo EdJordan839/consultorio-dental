@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HistoriaClinica } from "@/components/clinica/HistoriaClinica";
 import { Exploracion } from "@/components/clinica/Exploracion";
 
@@ -34,6 +34,16 @@ function Index() {
   const [paso, setPaso] = useState<1 | 2>(1);
   const [nombre, setNombre] = useState("");
   const [fecha, setFecha] = useState("");
+
+  // Fecha actual del dispositivo (en useEffect para no romper la hidratación).
+  useEffect(() => {
+    setFecha((f) => {
+      if (f) return f;
+      const d = new Date();
+      const p = (n: number) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    });
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">

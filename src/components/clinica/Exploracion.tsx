@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AreaTexto, Campo, CasillasMultiples, FilaOpciones, Seccion, Texto } from "./FormBits";
 import { Odontograma } from "./Odontograma";
+import { RelojDispositivo } from "./RelojDispositivo";
 import { CONSULTORIO } from "@/data/historiaClinica";
 import {
   ATM,
@@ -52,6 +53,7 @@ export function Exploracion({
             {CONSULTORIO_EXPLORACION.cedula}
           </p>
           <p>{CONSULTORIO_EXPLORACION.responsable}</p>
+          <RelojDispositivo className="mt-1" />
         </div>
         <div className="mt-3 grid gap-3 md:grid-cols-3">
           <Campo label="Nombres y apellidos" className="md:col-span-2">
