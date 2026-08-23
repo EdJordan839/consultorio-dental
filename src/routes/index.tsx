@@ -97,11 +97,12 @@ function Index() {
             </button>
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={() => setAvisoAbierto(true)}
               className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
             >
               Imprimir {paso === 1 ? "historia clínica" : "exploración"}
             </button>
+
             {paso === 1 && (
               <button
                 type="button"
