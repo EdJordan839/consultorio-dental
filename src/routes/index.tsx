@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HistoriaClinica } from "@/components/clinica/HistoriaClinica";
 import { Exploracion } from "@/components/clinica/Exploracion";
+import { DialogoImpresion } from "@/components/clinica/DialogoImpresion";
+import { imprimirEnUnaHoja } from "@/lib/impresion";
 import { useTema } from "@/hooks/useTema";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
