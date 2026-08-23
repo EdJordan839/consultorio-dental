@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { HistoriaClinica } from "@/components/clinica/HistoriaClinica";
 import { Exploracion } from "@/components/clinica/Exploracion";
+import { useTema } from "@/hooks/useTema";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [paso, setPaso] = useState<1 | 2>(1);
+  const { tema, alternar, montado } = useTema();
   const [nombre, setNombre] = useState("");
   const [fecha, setFecha] = useState("");
 
@@ -74,6 +76,15 @@ function Index() {
             </button>
           </div>
           <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={alternar}
+              aria-label={tema === "dark" ? "Activar modo día" : "Activar modo noche"}
+              title={tema === "dark" ? "Modo día" : "Modo noche"}
+              className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground print:hidden"
+            >
+              {montado ? (tema === "dark" ? "☀ Modo día" : "🌙 Modo noche") : "🌙 Modo noche"}
+            </button>
             <button
               type="button"
               onClick={() => window.print()}

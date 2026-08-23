@@ -35,6 +35,30 @@ export function Texto(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${inputBase} ${props.className ?? ""}`} />;
 }
 
+/** Campo que abre el teclado numérico en celular/tablet. */
+export function TextoNumerico({
+  tipo = "numero",
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & { tipo?: "numero" | "telefono" }) {
+  const esTel = tipo === "telefono";
+  return (
+    <input
+      {...props}
+      type="text"
+      inputMode={esTel ? "tel" : "numeric"}
+      pattern={esTel ? "[0-9()+\\-\\s]*" : "[0-9]*"}
+      onChange={(e) => {
+        const limpio = esTel
+          ? e.target.value.replace(/[^0-9()+\-\s]/g, "")
+          : e.target.value.replace(/[^0-9]/g, "");
+        if (limpio !== e.target.value) e.target.value = limpio;
+        props.onChange?.(e);
+      }}
+      className={`${inputBase} ${props.className ?? ""}`}
+    />
+  );
+}
+
 export function AreaTexto(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea rows={3} {...props} className={`${inputBase} ${props.className ?? ""}`} />
