@@ -8,6 +8,7 @@ import {
   Seccion,
   Texto,
 } from "./FormBits";
+import { RelojDispositivo } from "./RelojDispositivo";
 import {
   CONSULTORIO,
   ENFERMEDADES_COL1,
@@ -45,6 +46,13 @@ export function HistoriaClinica({
   const val = (k: string) => campos[k] ?? "";
   const [motivos, setMotivos] = useState<string[]>([]);
 
+  // Se transcribe al recuadro de alergias cuando se marca "Si" y se escribe el medicamento.
+  const ALERGIA = "Alergia a algún medicamento";
+  const alergiaMedicamento =
+    val(`ap_${ALERGIA}`) === "Si" && val(`apObs_${ALERGIA}`).trim()
+      ? `Alergia a medicamento: ${val(`apObs_${ALERGIA}`).trim()}`
+      : "";
+
   return (
     <div className="space-y-4">
       <header className="rounded-lg border border-border bg-card p-4 print:break-inside-avoid">
@@ -63,6 +71,7 @@ export function HistoriaClinica({
               {CONSULTORIO.cedula}
             </p>
             <p>{CONSULTORIO.responsable}</p>
+            <RelojDispositivo className="mt-1" />
           </div>
           <div className="rounded-md border border-border p-2">
             <p className="text-xs font-semibold text-foreground">
@@ -73,6 +82,11 @@ export function HistoriaClinica({
               value={val("alergias")}
               onChange={(e) => set("alergias")(e.target.value)}
             />
+            {alergiaMedicamento && (
+              <p className="mt-1 rounded bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive">
+                {alergiaMedicamento}
+              </p>
+            )}
           </div>
         </div>
       </header>
