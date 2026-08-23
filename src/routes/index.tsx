@@ -134,6 +134,15 @@ function Index() {
           />
         )}
       </div>
+      <DialogoImpresion
+        abierto={avisoAbierto}
+        onCancelar={() => setAvisoAbierto(false)}
+        onConfirmar={() => {
+          setAvisoAbierto(false);
+          setTimeout(() => imprimirEnUnaHoja(areaRef.current), 0);
+        }}
+      />
     </div>
+
   );
 }
