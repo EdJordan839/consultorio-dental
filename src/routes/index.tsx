@@ -33,6 +33,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [paso, setPaso] = useState<1 | 2>(1);
+  const { tema, alternar, montado } = useTema();
   const [nombre, setNombre] = useState("");
   const [fecha, setFecha] = useState("");
 
