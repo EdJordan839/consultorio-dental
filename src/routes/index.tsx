@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HistoriaClinica } from "@/components/clinica/HistoriaClinica";
 import { Exploracion } from "@/components/clinica/Exploracion";
+import { DialogoImpresion } from "@/components/clinica/DialogoImpresion";
+import { imprimirEnUnaHoja } from "@/lib/impresion";
 import { useTema } from "@/hooks/useTema";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -36,6 +39,8 @@ function Index() {
   const { tema, alternar, montado } = useTema();
   const [nombre, setNombre] = useState("");
   const [fecha, setFecha] = useState("");
+  const [avisoAbierto, setAvisoAbierto] = useState(false);
+  const areaRef = useRef<HTMLDivElement>(null);
 
   // Fecha actual del dispositivo (en useEffect para no romper la hidratación).
   useEffect(() => {
@@ -49,7 +54,12 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="mx-auto max-w-5xl px-4 py-6 print:max-w-none print:px-0 print:py-0">
+      <div
+        id="area-impresion"
+        ref={areaRef}
+        className="mx-auto max-w-5xl px-4 py-6 print:max-w-none print:px-0 print:py-0"
+      >
+
         <nav className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 print:hidden">
           <div className="flex gap-2">
             <button
@@ -87,11 +97,12 @@ function Index() {
             </button>
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={() => setAvisoAbierto(true)}
               className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
             >
               Imprimir {paso === 1 ? "historia clínica" : "exploración"}
             </button>
+
             {paso === 1 && (
               <button
                 type="button"
@@ -123,6 +134,15 @@ function Index() {
           />
         )}
       </div>
+      <DialogoImpresion
+        abierto={avisoAbierto}
+        onCancelar={() => setAvisoAbierto(false)}
+        onConfirmar={() => {
+          setAvisoAbierto(false);
+          setTimeout(() => imprimirEnUnaHoja(areaRef.current), 0);
+        }}
+      />
     </div>
+
   );
 }

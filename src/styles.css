@@ -172,7 +172,7 @@
 
   @page {
     size: letter;
-    margin: 12mm;
+    margin: 10mm;
   }
 
   html,
@@ -180,6 +180,26 @@
     background: #fff;
     color: #000;
     font-size: 10pt;
+  }
+
+  /* Escala calculada en JS para que todo quepa en una sola hoja. */
+  #area-impresion {
+    width: var(--ancho-impresion, 100%);
+    transform: scale(var(--escala-impresion, 1));
+    transform-origin: top left;
+  }
+
+  /* Compactación solo para impresión. */
+  #area-impresion section > div {
+    padding: 0.4rem 0.6rem;
+  }
+
+  #area-impresion section > h2 {
+    padding: 0.2rem 0.6rem;
+  }
+
+  #area-impresion header {
+    padding: 0.5rem 0.6rem;
   }
 
   input,
@@ -190,13 +210,15 @@
     border-radius: 0 !important;
     background: transparent !important;
     color: #000 !important;
+    padding: 0 2px !important;
     -webkit-appearance: none;
     appearance: none;
   }
 
   section,
-  header {
-    break-inside: avoid;
+  header,
+  .print\:break-inside-avoid {
+    break-inside: auto !important;
   }
 
   * {
@@ -204,3 +226,4 @@
     print-color-adjust: exact;
   }
 }
+
