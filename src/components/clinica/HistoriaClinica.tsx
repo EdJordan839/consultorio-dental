@@ -7,6 +7,7 @@ import {
   Lista,
   Seccion,
   Texto,
+  TextoNumerico,
 } from "./FormBits";
 import { RelojDispositivo } from "./RelojDispositivo";
 import {
@@ -123,16 +124,21 @@ export function HistoriaClinica({
             <Texto value={val("ocupacion")} onChange={(e) => set("ocupacion")(e.target.value)} />
           </Campo>
           <Campo label="Edad">
-            <Texto value={val("edad")} onChange={(e) => set("edad")(e.target.value)} />
+            <TextoNumerico value={val("edad")} onChange={(e) => set("edad")(e.target.value)} />
           </Campo>
           <Campo label="Teléfono">
-            <Texto value={val("telefono")} onChange={(e) => set("telefono")(e.target.value)} />
+            <TextoNumerico
+              tipo="telefono"
+              value={val("telefono")}
+              onChange={(e) => set("telefono")(e.target.value)}
+            />
           </Campo>
           <Campo label="Contacto en caso de emergencia" className="md:col-span-2">
             <Texto value={val("contacto")} onChange={(e) => set("contacto")(e.target.value)} />
           </Campo>
           <Campo label="Teléfono">
-            <Texto
+            <TextoNumerico
+              tipo="telefono"
               value={val("telefonoContacto")}
               onChange={(e) => set("telefonoContacto")(e.target.value)}
             />
