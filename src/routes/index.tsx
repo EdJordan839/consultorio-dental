@@ -54,11 +54,12 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div
-        id="area-impresion"
-        ref={areaRef}
-        className="mx-auto max-w-5xl px-4 py-6 print:max-w-none print:px-0 print:py-0"
-      >
+      <div id="marco-impresion" className="mx-auto max-w-5xl">
+        <div
+          id="area-impresion"
+          ref={areaRef}
+          className="px-4 py-6 print:max-w-none print:px-0 print:py-0"
+        >
 
         <nav className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 print:hidden">
           <div className="flex gap-2">
@@ -118,21 +119,22 @@ function Index() {
           </div>
         </nav>
 
-        {paso === 1 ? (
-          <HistoriaClinica
-            nombre={nombre}
-            setNombre={setNombre}
-            fecha={fecha}
-            setFecha={setFecha}
-          />
-        ) : (
-          <Exploracion
-            nombre={nombre}
-            setNombre={setNombre}
-            fecha={fecha}
-            setFecha={setFecha}
-          />
-        )}
+          {paso === 1 ? (
+            <HistoriaClinica
+              nombre={nombre}
+              setNombre={setNombre}
+              fecha={fecha}
+              setFecha={setFecha}
+            />
+          ) : (
+            <Exploracion
+              nombre={nombre}
+              setNombre={setNombre}
+              fecha={fecha}
+              setFecha={setFecha}
+            />
+          )}
+        </div>
       </div>
       <DialogoImpresion
         abierto={avisoAbierto}

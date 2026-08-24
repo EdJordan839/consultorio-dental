@@ -10,26 +10,26 @@ export const ANCHO_HOJA_PX = Math.floor((8.5 - margenPulgadas * 2) * PPP);
 const ALTO_HOJA_PX = Math.floor((11 - margenPulgadas * 2) * PPP);
 
 /**
- * Busca (por bisección) el mayor factor de `zoom` con el que el contenido
- * sigue cabiendo en una sola hoja. Se usa `zoom` y no `scale` porque el
- * zoom sí refluye el contenido: el texto se reacomoda, se aprovecha todo
- * el ancho de la hoja y la altura real disminuye (con `scale` la altura
- * original se conserva y el navegador seguía generando páginas vacías).
+ * Busca el mayor factor que cabe en la zona útil de una hoja carta.
+ * Esta función se ejecuta desde `beforeprint`, cuando el navegador ya está
+ * aplicando los estilos compactos de impresión y la medición es fiable.
  */
-export function calcularEscalaImpresion(el: HTMLElement): number {
-  const anchoPrevio = el.style.width;
-  const zoomPrevio = el.style.zoom;
-
-  const cabe = (z: number) => {
-    el.style.width = `${ANCHO_HOJA_PX / z}px`;
-    el.style.zoom = "1";
-    const alto = el.scrollHeight * z;
-    return alto <= ALTO_HOJA_PX;
+export function calcularEscalaImpresion(el: HTMLElement): {
+  escala: number;
+  ancho: number;
+  alto: number;
+} {
+  const cabe = (escala: number) => {
+    el.style.width = `${ANCHO_HOJA_PX / escala}px`;
+    el.style.height = "auto";
+    el.style.transform = "none";
+    el.style.overflow = "visible";
+    return el.scrollHeight * escala <= ALTO_HOJA_PX;
   };
 
-  let resultado = ESCALA_MINIMA;
+  let escala = ESCALA_MINIMA;
   if (cabe(1)) {
-    resultado = 1;
+    escala = 1;
   } else {
     let bajo = ESCALA_MINIMA;
     let alto = 1;
@@ -38,26 +38,52 @@ export function calcularEscalaImpresion(el: HTMLElement): number {
       if (cabe(medio)) bajo = medio;
       else alto = medio;
     }
-    resultado = bajo;
+    escala = bajo;
   }
 
-  el.style.width = anchoPrevio;
-  el.style.zoom = zoomPrevio;
-  return Number(resultado.toFixed(3));
+  escala = Number(escala.toFixed(3));
+  const ancho = ANCHO_HOJA_PX / escala;
+  el.style.width = `${ancho}px`;
+  const alto = Math.min(ALTO_HOJA_PX, Math.ceil(el.scrollHeight * escala));
+
+  return { escala, ancho, alto };
 }
 
-/** Ajusta la escala, lanza la impresión y limpia al terminar. */
+/** Ajusta el área paginada, lanza la impresión y limpia al terminar. */
 export function imprimirEnUnaHoja(el: HTMLElement | null) {
-  const raiz = document.documentElement;
-  if (el) {
-    raiz.style.setProperty("--escala-impresion", String(calcularEscalaImpresion(el)));
-  }
+  if (!el) return;
+
+  const marco = el.parentElement;
+  if (!marco) return;
+
+  const estilosPrevios = el.getAttribute("style");
+  const estilosMarcoPrevios = marco.getAttribute("style");
+
+  const preparar = () => {
+    const { escala, ancho, alto } = calcularEscalaImpresion(el);
+    el.style.width = `${ancho}px`;
+    el.style.height = "auto";
+    el.style.transform = `scale(${escala})`;
+    el.style.transformOrigin = "top left";
+    el.style.overflow = "visible";
+    marco.style.width = `${ANCHO_HOJA_PX}px`;
+    marco.style.height = `${alto}px`;
+    marco.style.overflow = "hidden";
+  };
+
   const limpiar = () => {
-    raiz.style.removeProperty("--escala-impresion");
+    if (estilosPrevios === null) el.removeAttribute("style");
+    else el.setAttribute("style", estilosPrevios);
+    if (estilosMarcoPrevios === null) marco.removeAttribute("style");
+    else marco.setAttribute("style", estilosMarcoPrevios);
+    window.removeEventListener("beforeprint", preparar);
     window.removeEventListener("afterprint", limpiar);
   };
+
+  window.addEventListener("beforeprint", preparar);
   window.addEventListener("afterprint", limpiar);
   window.print();
+
   // Respaldo por si el navegador no dispara afterprint.
-  window.setTimeout(limpiar, 2000);
+  window.setTimeout(limpiar, 3000);
 }
