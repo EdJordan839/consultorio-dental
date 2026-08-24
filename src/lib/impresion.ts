@@ -53,20 +53,29 @@ export function calcularEscalaImpresion(el: HTMLElement): {
 export function imprimirEnUnaHoja(el: HTMLElement | null) {
   if (!el) return;
 
+  const marco = el.parentElement;
+  if (!marco) return;
+
   const estilosPrevios = el.getAttribute("style");
+  const estilosMarcoPrevios = marco.getAttribute("style");
 
   const preparar = () => {
     const { escala, ancho, alto } = calcularEscalaImpresion(el);
     el.style.width = `${ancho}px`;
-    el.style.height = `${alto}px`;
+    el.style.height = "auto";
     el.style.transform = `scale(${escala})`;
     el.style.transformOrigin = "top left";
-    el.style.overflow = "hidden";
+    el.style.overflow = "visible";
+    marco.style.width = `${ANCHO_HOJA_PX}px`;
+    marco.style.height = `${alto}px`;
+    marco.style.overflow = "hidden";
   };
 
   const limpiar = () => {
     if (estilosPrevios === null) el.removeAttribute("style");
     else el.setAttribute("style", estilosPrevios);
+    if (estilosMarcoPrevios === null) marco.removeAttribute("style");
+    else marco.setAttribute("style", estilosMarcoPrevios);
     window.removeEventListener("beforeprint", preparar);
     window.removeEventListener("afterprint", limpiar);
   };

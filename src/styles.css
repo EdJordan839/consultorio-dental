@@ -182,15 +182,21 @@
     font-size: 10pt;
   }
 
-  /* El JS fija el ancho, la escala visual y la altura de flujo compensada.
-     Así Chromium pagina el tamaño final y no la altura original. */
+  /* El marco conserva únicamente la altura final ya escalada. */
+  #marco-impresion {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* El contenido puede ser más ancho en flujo y se reduce visualmente. */
   #area-impresion {
     width: 100%;
     max-width: none;
     margin: 0;
     padding: 0;
-    break-after: avoid;
-    page-break-after: avoid;
   }
 
   /* Compactación solo para impresión. */
