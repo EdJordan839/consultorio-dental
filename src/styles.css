@@ -179,24 +179,29 @@
   body {
     background: #fff;
     color: #000;
-    font-size: 10pt;
+    font-size: 6.5pt;
   }
 
-  /* El marco conserva únicamente la altura final ya escalada. */
+  /* Maquetación física estable: sin zoom ni transformaciones, para que
+     Chromium no contabilice alturas originales ni recorte secciones. */
   #marco-impresion {
     width: 100%;
     max-width: none;
     margin: 0;
+    height: auto;
+    overflow: visible;
     break-after: avoid;
     page-break-after: avoid;
   }
 
-  /* El contenido puede ser más ancho en flujo y se reduce visualmente. */
   #area-impresion {
     width: 100%;
     max-width: none;
+    height: auto;
     margin: 0;
     padding: 0;
+    overflow: visible;
+    transform: none;
   }
 
   /* Compactación solo para impresión. */
