@@ -68,14 +68,20 @@ export function Lista({
   value,
   onChange,
   placeholder = "",
+  className = "",
 }: {
   options: string[];
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
+  className?: string;
 }) {
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} className={inputBase}>
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className={`${inputBase} ${className}`}
+    >
       <option value="">{placeholder}</option>
       {options.map((o) => (
         <option key={o} value={o}>
@@ -83,6 +89,45 @@ export function Lista({
         </option>
       ))}
     </select>
+  );
+}
+
+export function SelectorSiNo({
+  value,
+  onChange,
+  className = "",
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`inline-flex shrink-0 items-center rounded-md border border-input bg-background/90 p-0.5 shadow-xs ${className}`}
+    >
+      <button
+        type="button"
+        onClick={() => onChange(value === "Si" ? "" : "Si")}
+        className={`rounded px-2.5 py-0.5 text-xs font-semibold transition-colors print:px-1.5 print:py-0 print:text-[7pt] ${
+          value === "Si"
+            ? "bg-destructive text-destructive-foreground shadow-xs print:border print:border-black print:bg-black print:text-white"
+            : "text-muted-foreground hover:bg-accent hover:text-foreground"
+        }`}
+      >
+        Sí
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange(value === "No" ? "" : "No")}
+        className={`rounded px-2.5 py-0.5 text-xs font-semibold transition-colors print:px-1.5 print:py-0 print:text-[7pt] ${
+          value === "No"
+            ? "border border-border/80 bg-secondary font-bold text-secondary-foreground shadow-xs print:border print:border-black print:bg-gray-200 print:text-black"
+            : "text-muted-foreground hover:bg-accent hover:text-foreground"
+        }`}
+      >
+        No
+      </button>
+    </div>
   );
 }
 

@@ -118,6 +118,7 @@ const HERRAMIENTAS_SIMBOLOS: SimboloConfig[] = [
 ];
 
 interface OdontogramaProps {
+  onSincronizarTratamientos?: (estadoDientes: Record<string, string>) => void;
   onActualizarTratamiento?: (info: {
     dientes: string[];
     codigo: string;
@@ -126,7 +127,10 @@ interface OdontogramaProps {
   }) => void;
 }
 
-export function Odontograma({ onActualizarTratamiento }: OdontogramaProps = {}) {
+export function Odontograma({
+  onSincronizarTratamientos,
+  onActualizarTratamiento,
+}: OdontogramaProps = {}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [herramienta, setHerramienta] = useState<TipoHerramienta>("diagonal");
   const [color, setColor] = useState<string>("#dc2626");
@@ -447,15 +451,21 @@ export function Odontograma({ onActualizarTratamiento }: OdontogramaProps = {}) 
     setSuperior(nuevoSuperior);
     setInferior(nuevoInferior);
 
-    if (pasarAPlanAuto && valor && onActualizarTratamiento) {
-      const opcion = NOMENCLATURA_OPCIONES.find((o) => o.codigo === valor);
-      const desc = opcion ? opcion.etiqueta : valor;
-      onActualizarTratamiento({
-        dientes: [...dientesSeleccionados].sort((a, b) => Number(a) - Number(b)),
-        codigo: valor,
-        descripcion: desc,
-        accion: "aplicar",
-      });
+    if (pasarAPlanAuto) {
+      const estadoCompleto = { ...nuevoSuperior, ...nuevoInferior };
+      if (onSincronizarTratamientos) {
+        onSincronizarTratamientos(estadoCompleto);
+      }
+      if (valor && onActualizarTratamiento) {
+        const opcion = NOMENCLATURA_OPCIONES.find((o) => o.codigo === valor);
+        const desc = opcion ? opcion.etiqueta : valor;
+        onActualizarTratamiento({
+          dientes: [...dientesSeleccionados].sort((a, b) => Number(a) - Number(b)),
+          codigo: valor,
+          descripcion: desc,
+          accion: "aplicar",
+        });
+      }
     }
   };
 
@@ -464,17 +474,29 @@ export function Odontograma({ onActualizarTratamiento }: OdontogramaProps = {}) 
     nuevoValor: string,
     valoresActuales: Record<string, string>,
     setValores: (v: Record<string, string>) => void,
+    esSuperior: boolean,
   ) => {
-    setValores({ ...valoresActuales, [diente]: nuevoValor });
-    if (pasarAPlanAuto && nuevoValor && onActualizarTratamiento) {
-      const opcion = NOMENCLATURA_OPCIONES.find((o) => o.codigo === nuevoValor);
-      const desc = opcion ? opcion.etiqueta : nuevoValor;
-      onActualizarTratamiento({
-        dientes: [diente],
-        codigo: nuevoValor,
-        descripcion: desc,
-        accion: "cambio_individual",
-      });
+    const nuevosValores = { ...valoresActuales, [diente]: nuevoValor };
+    setValores(nuevosValores);
+
+    if (pasarAPlanAuto) {
+      const estadoCompleto = esSuperior
+        ? { ...inferior, ...nuevosValores }
+        : { ...superior, ...nuevosValores };
+
+      if (onSincronizarTratamientos) {
+        onSincronizarTratamientos(estadoCompleto);
+      }
+      if (nuevoValor && onActualizarTratamiento) {
+        const opcion = NOMENCLATURA_OPCIONES.find((o) => o.codigo === nuevoValor);
+        const desc = opcion ? opcion.etiqueta : nuevoValor;
+        onActualizarTratamiento({
+          dientes: [diente],
+          codigo: nuevoValor,
+          descripcion: desc,
+          accion: "cambio_individual",
+        });
+      }
     }
   };
 
@@ -482,6 +504,7 @@ export function Odontograma({ onActualizarTratamiento }: OdontogramaProps = {}) 
     dientes: string[],
     valores: Record<string, string>,
     setValores: (v: Record<string, string>) => void,
+    esSuperior: boolean,
   ) => (
     <div
       className="grid grid-cols-16 gap-1"
@@ -510,7 +533,7 @@ export function Odontograma({ onActualizarTratamiento }: OdontogramaProps = {}) 
             </button>
             <select
               value={valores[d] ?? ""}
-              onChange={(e) => cambioIndividual(d, e.target.value, valores, setValores)}
+              onChange={(e) => cambioIndividual(d, e.target.value, valores, setValores, esSuperior)}
               className={`w-full rounded border px-0.5 py-1 text-center text-[11px] font-medium transition-colors ${
                 valores[d]
                   ? "border-primary/50 bg-primary/5 text-foreground"
@@ -550,14 +573,13 @@ export function Odontograma({ onActualizarTratamiento }: OdontogramaProps = {}) 
                     setHerramienta(simbolo.id);
                     setBorrador(false);
                   }}
-                  className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all ${
+                  className={`flex h-8 w-8 items-center justify-center rounded-md text-xs font-medium transition-all ${
                     activo
                       ? "bg-primary text-primary-foreground shadow-sm ring-1 ring-primary"
                       : "bg-background text-foreground hover:bg-accent hover:text-accent-foreground border border-border"
                   }`}
                 >
                   {simbolo.icono}
-                  <span>{simbolo.nombre}</span>
                 </button>
               );
             })}
@@ -698,12 +720,6 @@ export function Odontograma({ onActualizarTratamiento }: OdontogramaProps = {}) 
             </button>
           </div>
         </div>
-
-        {/* Sugerencia de uso */}
-        <p className="text-[11px] text-muted-foreground italic">
-          💡 Selecciona un símbolo y haz clic sobre la corona o raíz del diente para estamparlo. Usa
-          el color rojo para patologías/tratamientos requeridos y azul para tratamientos existentes.
-        </p>
       </div>
 
       {/* Barra de acción masiva / múltiple selección de dientes */}
@@ -809,7 +825,13 @@ export function Odontograma({ onActualizarTratamiento }: OdontogramaProps = {}) 
             <input
               type="checkbox"
               checked={pasarAPlanAuto}
-              onChange={(e) => setPasarAPlanAuto(e.target.checked)}
+              onChange={(e) => {
+                const activo = e.target.checked;
+                setPasarAPlanAuto(activo);
+                if (activo && onSincronizarTratamientos) {
+                  onSincronizarTratamientos({ ...superior, ...inferior });
+                }
+              }}
               className="h-3.5 w-3.5 rounded border-primary accent-primary"
             />
             <span>
@@ -820,7 +842,7 @@ export function Odontograma({ onActualizarTratamiento }: OdontogramaProps = {}) 
         </div>
       </div>
 
-      {fila(DIENTES_SUPERIORES, superior, setSuperior)}
+      {fila(DIENTES_SUPERIORES, superior, setSuperior, true)}
 
       <div className="relative w-full overflow-hidden rounded-md border border-border bg-white">
         <img
@@ -839,7 +861,7 @@ export function Odontograma({ onActualizarTratamiento }: OdontogramaProps = {}) 
         />
       </div>
 
-      {fila(DIENTES_INFERIORES, inferior, setInferior)}
+      {fila(DIENTES_INFERIORES, inferior, setInferior, false)}
 
       {/* Convenciones y nomenclatura */}
       <div className="rounded-md border border-border/70 bg-card p-2.5">

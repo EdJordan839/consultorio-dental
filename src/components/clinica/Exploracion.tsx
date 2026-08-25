@@ -9,6 +9,7 @@ import {
   DIAGNOSTICO_OPCIONES,
   EXPLORACION_TITULO,
   INSPECCION_GENERAL,
+  NOMENCLATURA_OPCIONES,
   PALPACION,
   PLAN_TRATAMIENTO_OPCIONES,
   TEJIDOS_BLANDOS,
@@ -34,53 +35,89 @@ export function Exploracion({
   const toggle = (list: string[], setList: (v: string[]) => void) => (o: string) =>
     setList(list.includes(o) ? list.filter((x) => x !== o) : [...list, o]);
 
-  const handleActualizarTratamientoDesdeOdontograma = ({
-    dientes,
-    codigo,
-    descripcion,
-  }: {
-    dientes: string[];
-    codigo: string;
-    descripcion: string;
-    accion: "aplicar" | "cambio_individual";
-  }) => {
-    if (dientes.length === 0 || !codigo) return;
-
+  const handleSincronizarTratamientosDesdeOdontograma = (estadoDientes: Record<string, string>) => {
     // Mapear código odontológico a opciones de checkboxes del plan si coincide
     const mapeoPlan: Record<string, string> = {
       S: "Sellador ionomero de vidrio",
       R: "Restauración resina fotocurable",
       A: "Restauración de amalgama",
-      "N/P": "Extracción simple",
       Cr: "Corona zirconia",
       PU: "Puente de zirconia",
     };
 
-    const opcionCheck = mapeoPlan[codigo];
-    if (opcionCheck) {
-      setPlan((prev) => (prev.includes(opcionCheck) ? prev : [...prev, opcionCheck]));
-    }
+    // Agrupar dientes por código activo (excluyendo vacíos y 'Sa' = Sano)
+    const gruposPorCodigo: Record<string, string[]> = {};
+    Object.entries(estadoDientes).forEach(([diente, cod]) => {
+      if (!cod || cod === "Sa") return; // Sano o vacío no requiere tratamiento en el plan
+      if (!gruposPorCodigo[cod]) {
+        gruposPorCodigo[cod] = [];
+      }
+      gruposPorCodigo[cod].push(diente);
+    });
 
-    // Si es caries (C), también marcar en diagnóstico si aún no está
-    if (codigo === "C") {
-      setDiagnostico((prev) => (prev.includes("Caries") ? prev : [...prev, "Caries"]));
-    }
+    // Generar las líneas de texto del odontograma en orden
+    const lineasOdontograma: string[] = [];
+    NOMENCLATURA_OPCIONES.forEach((opc) => {
+      if (opc.codigo === "Sa") return; // No generar línea de tratamiento para Sano
+      const dientes = gruposPorCodigo[opc.codigo];
+      if (dientes && dientes.length > 0) {
+        const dientesOrdenados = [...dientes].sort((a, b) => Number(a) - Number(b));
+        lineasOdontograma.push(`• Dientes [${dientesOrdenados.join(", ")}]: ${opc.etiqueta}`);
+      }
+    });
 
-    // Agregar o complementar línea en el área de texto del Plan de Tratamiento
+    // Códigos que no estén en NOMENCLATURA_OPCIONES
+    Object.entries(gruposPorCodigo).forEach(([cod, dientes]) => {
+      if (
+        cod !== "Sa" &&
+        !NOMENCLATURA_OPCIONES.some((o) => o.codigo === cod) &&
+        dientes.length > 0
+      ) {
+        const dientesOrdenados = [...dientes].sort((a, b) => Number(a) - Number(b));
+        lineasOdontograma.push(`• Dientes [${dientesOrdenados.join(", ")}]: ${cod}`);
+      }
+    });
+
+    // Actualizar checkboxes del plan basados en los códigos activos actuales
+    const nuevosChecksPlan: string[] = [];
+    Object.keys(gruposPorCodigo).forEach((cod) => {
+      const opcionCheck = mapeoPlan[cod];
+      if (opcionCheck) {
+        nuevosChecksPlan.push(opcionCheck);
+      }
+    });
+
+    setPlan((prev) => {
+      // Conservar opciones que el doctor haya marcado manualmente que no provengan del mapeo automático
+      const manuales = prev.filter((item) => !Object.values(mapeoPlan).includes(item));
+      return Array.from(new Set([...manuales, ...nuevosChecksPlan]));
+    });
+
+    // Diagnóstico: sincronizar automáticamente "Caries" según haya o no dientes con caries (C)
+    const hayCaries = Boolean(gruposPorCodigo["C"] && gruposPorCodigo["C"].length > 0);
+    setDiagnostico((prev) => {
+      if (hayCaries) {
+        return prev.includes("Caries") ? prev : [...prev, "Caries"];
+      } else {
+        return prev.filter((item) => item !== "Caries");
+      }
+    });
+
+    // Actualizar texto del plan de tratamiento conservando notas manuales adicionales del doctor
     setCampos((prevCampos) => {
       const actual = prevCampos["planTexto"] || "";
-      const listaDientesStr = dientes.join(", ");
-      const nuevaLinea = `• Dientes [${listaDientesStr}]: ${descripcion}`;
+      const lineasActuales = actual.split("\n");
+      const notasManuales = lineasActuales
+        .filter(
+          (linea) =>
+            !linea.trim().startsWith("• Dientes [") && !linea.trim().startsWith("Dientes ["),
+        )
+        .filter((l) => l.trim().length > 0);
 
-      // Si ya contiene exactamente esta línea, no duplicar
-      if (actual.includes(`Dientes [${listaDientesStr}]: ${descripcion}`)) {
-        return prevCampos;
-      }
-
-      const actualizado = actual ? `${actual}\n${nuevaLinea}` : nuevaLinea;
+      const todasLasLineas = [...lineasOdontograma, ...notasManuales];
       return {
         ...prevCampos,
-        planTexto: actualizado,
+        planTexto: todasLasLineas.join("\n"),
       };
     });
   };
@@ -127,11 +164,7 @@ export function Exploracion({
         ))}
         <div className="pt-2">
           <Campo label="Anotaciones / Observaciones de inspección general">
-            <Texto
-              placeholder="Observaciones de asimetría facial, lesiones en piel/labios..."
-              value={val("ig_obs")}
-              onChange={(e) => set("ig_obs")(e.target.value)}
-            />
+            <Texto value={val("ig_obs")} onChange={(e) => set("ig_obs")(e.target.value)} />
           </Campo>
         </div>
       </Seccion>
@@ -150,11 +183,7 @@ export function Exploracion({
         ))}
         <div className="pt-2">
           <Campo label="Anotaciones / Observaciones de palpación">
-            <Texto
-              placeholder="Observaciones sobre ganglios submandibulares, cervicales..."
-              value={val("pa_obs")}
-              onChange={(e) => set("pa_obs")(e.target.value)}
-            />
+            <Texto value={val("pa_obs")} onChange={(e) => set("pa_obs")(e.target.value)} />
           </Campo>
         </div>
       </Seccion>
@@ -172,11 +201,7 @@ export function Exploracion({
         ))}
         <div className="pt-2">
           <Campo label="Anotaciones / Observaciones de ATM">
-            <Texto
-              placeholder="Observaciones de apertura, ruidos o dolor articular..."
-              value={val("atm_obs")}
-              onChange={(e) => set("atm_obs")(e.target.value)}
-            />
+            <Texto value={val("atm_obs")} onChange={(e) => set("atm_obs")(e.target.value)} />
           </Campo>
         </div>
       </Seccion>
@@ -194,11 +219,7 @@ export function Exploracion({
         ))}
         <div className="pt-2">
           <Campo label="Anotaciones / Observaciones de tejidos blandos">
-            <Texto
-              placeholder="Observaciones de mucosa, carrillos, labios, lengua, piso o paladar..."
-              value={val("tb_obs")}
-              onChange={(e) => set("tb_obs")(e.target.value)}
-            />
+            <Texto value={val("tb_obs")} onChange={(e) => set("tb_obs")(e.target.value)} />
           </Campo>
         </div>
       </Seccion>
@@ -216,15 +237,11 @@ export function Exploracion({
         ))}
         <div className="pt-2">
           <Campo label="Anotaciones / Observaciones de tejidos duros">
-            <Texto
-              placeholder="Observaciones de higiene, placa/cálculo, encía, recesiones, movilidad, sensibilidad..."
-              value={val("td_obs")}
-              onChange={(e) => set("td_obs")(e.target.value)}
-            />
+            <Texto value={val("td_obs")} onChange={(e) => set("td_obs")(e.target.value)} />
           </Campo>
         </div>
         <div className="pt-3">
-          <Odontograma onActualizarTratamiento={handleActualizarTratamientoDesdeOdontograma} />
+          <Odontograma onSincronizarTratamientos={handleSincronizarTratamientosDesdeOdontograma} />
         </div>
       </Seccion>
 

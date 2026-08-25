@@ -6,6 +6,7 @@ import {
   FilaOpciones,
   Lista,
   Seccion,
+  SelectorSiNo,
   Texto,
   TextoNumerico,
 } from "./FormBits";
@@ -194,33 +195,76 @@ export function HistoriaClinica({
       </div>
 
       <Seccion titulo="ANTECEDENTES PERSONALES PATOLÓGICOS">
-        <div className="hidden grid-cols-[minmax(0,1fr)_120px_minmax(0,1fr)] gap-3 text-xs font-semibold uppercase text-muted-foreground sm:grid">
-          <span />
-          <span />
-          <span>OBSERVACIONES</span>
-        </div>
-        {[...PATOLOGICOS].map((l) => (
+        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 print:grid-cols-2 print:gap-1.5">
+          {[...PATOLOGICOS].map((l) => {
+            const esSi = val(`ap_${l}`) === "Si";
+            return (
+              <div
+                key={l}
+                className={`flex flex-col justify-between rounded-md border p-2 text-xs transition-colors print:p-1 ${
+                  esSi
+                    ? "border-primary/40 bg-primary/5"
+                    : "border-border/60 bg-secondary/15 hover:border-border"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium leading-tight text-foreground">{l}</span>
+                  <SelectorSiNo value={val(`ap_${l}`)} onChange={set(`ap_${l}`)} />
+                </div>
+                <div className="mt-1.5 print:mt-0.5">
+                  <Texto
+                    value={val(`apObs_${l}`)}
+                    onChange={(e) => set(`apObs_${l}`)(e.target.value)}
+                    className="h-7 bg-background px-2 py-0.5 text-xs print:h-5 print:text-[6.5pt]"
+                  />
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Ginecológico */}
           <div
-            key={l}
-            className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_120px_minmax(0,1fr)] sm:gap-3"
+            className={`flex flex-col justify-between rounded-md border p-2 text-xs transition-colors print:p-1 ${
+              val("gineco") === "Si"
+                ? "border-primary/40 bg-primary/5"
+                : "border-border/60 bg-secondary/15 hover:border-border"
+            }`}
           >
-            <span className="text-sm text-foreground">{l}</span>
-            <Lista options={SI_NO} value={val(`ap_${l}`)} onChange={set(`ap_${l}`)} />
-            <Texto value={val(`apObs_${l}`)} onChange={(e) => set(`apObs_${l}`)(e.target.value)} />
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground print:text-[5.5pt]">
+                  {GINECOLOGICO_TITULO}
+                </span>
+                <span className="text-xs font-medium leading-tight text-foreground">
+                  {GINECOLOGICO_PREGUNTA}
+                </span>
+              </div>
+              <SelectorSiNo value={val("gineco")} onChange={set("gineco")} />
+            </div>
+            <div className="mt-1.5 print:mt-0.5">
+              <Texto
+                value={val("ginecoObs")}
+                onChange={(e) => set("ginecoObs")(e.target.value)}
+                className="h-7 bg-background px-2 py-0.5 text-xs print:h-5 print:text-[6.5pt]"
+              />
+            </div>
           </div>
-        ))}
-        <p className="pt-2 text-sm font-semibold text-foreground">{GINECOLOGICO_TITULO}</p>
-        <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_120px_minmax(0,1fr)] sm:gap-3">
-          <span className="text-sm text-foreground">{GINECOLOGICO_PREGUNTA}</span>
-          <Lista options={SI_NO} value={val("gineco")} onChange={set("gineco")} />
-          <Texto value={val("ginecoObs")} onChange={(e) => set("ginecoObs")(e.target.value)} />
         </div>
       </Seccion>
 
       <Seccion titulo={ENFERMEDADES_TITULO}>
-        <div className="grid gap-x-8 md:grid-cols-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 md:divide-x md:divide-border/60 print:grid-cols-3 print:divide-x print:divide-border/40">
           {[ENFERMEDADES_COL1, ENFERMEDADES_COL2, ENFERMEDADES_COL3].map((col, i) => (
-            <div key={i}>
+            <div
+              key={i}
+              className={`${
+                i === 0
+                  ? "md:pr-5 print:pr-3"
+                  : i === 1
+                    ? "md:px-5 print:px-3"
+                    : "md:pl-5 print:pl-3"
+              }`}
+            >
               {col.map((l) => (
                 <FilaOpciones
                   key={l}
