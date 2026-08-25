@@ -117,7 +117,16 @@ const HERRAMIENTAS_SIMBOLOS: SimboloConfig[] = [
   },
 ];
 
-export function Odontograma() {
+interface OdontogramaProps {
+  onActualizarTratamiento?: (info: {
+    dientes: string[];
+    codigo: string;
+    descripcion: string;
+    accion: "aplicar" | "cambio_individual";
+  }) => void;
+}
+
+export function Odontograma({ onActualizarTratamiento }: OdontogramaProps = {}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [herramienta, setHerramienta] = useState<TipoHerramienta>("diagonal");
   const [color, setColor] = useState<string>("#dc2626");
@@ -131,6 +140,7 @@ export function Odontograma() {
   // Selección múltiple y aplicación masiva
   const [dientesSeleccionados, setDientesSeleccionados] = useState<string[]>([]);
   const [valorMasivo, setValorMasivo] = useState<string>("C");
+  const [pasarAPlanAuto, setPasarAPlanAuto] = useState<boolean>(true);
 
   const dibujando = useRef(false);
   const puntoInicio = useRef<{ x: number; y: number } | null>(null);
@@ -375,21 +385,45 @@ export function Odontograma() {
   };
 
   const seleccionarTodos = () => {
-    setDientesSeleccionados([...DIENTES_SUPERIORES, ...DIENTES_INFERIORES]);
+    const todos = [...DIENTES_SUPERIORES, ...DIENTES_INFERIORES];
+    const todosSeleccionados =
+      dientesSeleccionados.length === todos.length &&
+      todos.every((d) => dientesSeleccionados.includes(d));
+
+    if (todosSeleccionados) {
+      setDientesSeleccionados([]);
+    } else {
+      setDientesSeleccionados(todos);
+    }
   };
 
   const seleccionarArcadaSuperior = () => {
-    setDientesSeleccionados((prev) => {
-      const resto = prev.filter((d) => !DIENTES_SUPERIORES.includes(d));
-      return [...resto, ...DIENTES_SUPERIORES];
-    });
+    const todosSup = DIENTES_SUPERIORES.every((d) => dientesSeleccionados.includes(d));
+    if (todosSup) {
+      setDientesSeleccionados((prev) => prev.filter((d) => !DIENTES_SUPERIORES.includes(d)));
+    } else {
+      setDientesSeleccionados((prev) => {
+        const resto = prev.filter((d) => !DIENTES_SUPERIORES.includes(d));
+        return [...resto, ...DIENTES_SUPERIORES];
+      });
+    }
   };
 
   const seleccionarArcadaInferior = () => {
-    setDientesSeleccionados((prev) => {
-      const resto = prev.filter((d) => !DIENTES_INFERIORES.includes(d));
-      return [...resto, ...DIENTES_INFERIORES];
-    });
+    const todosInf = DIENTES_INFERIORES.every((d) => dientesSeleccionados.includes(d));
+    if (todosInf) {
+      setDientesSeleccionados((prev) => prev.filter((d) => !DIENTES_INFERIORES.includes(d)));
+    } else {
+      setDientesSeleccionados((prev) => {
+        const resto = prev.filter((d) => !DIENTES_INFERIORES.includes(d));
+        return [...resto, ...DIENTES_INFERIORES];
+      });
+    }
+  };
+
+  const seleccionLibre = () => {
+    // Modo selección libre: si hay selección activa, la limpia para permitir elegir libremente diente por diente
+    setDientesSeleccionados([]);
   };
 
   const deseleccionarTodos = () => {
@@ -412,6 +446,36 @@ export function Odontograma() {
 
     setSuperior(nuevoSuperior);
     setInferior(nuevoInferior);
+
+    if (pasarAPlanAuto && valor && onActualizarTratamiento) {
+      const opcion = NOMENCLATURA_OPCIONES.find((o) => o.codigo === valor);
+      const desc = opcion ? opcion.etiqueta : valor;
+      onActualizarTratamiento({
+        dientes: [...dientesSeleccionados].sort((a, b) => Number(a) - Number(b)),
+        codigo: valor,
+        descripcion: desc,
+        accion: "aplicar",
+      });
+    }
+  };
+
+  const cambioIndividual = (
+    diente: string,
+    nuevoValor: string,
+    valoresActuales: Record<string, string>,
+    setValores: (v: Record<string, string>) => void,
+  ) => {
+    setValores({ ...valoresActuales, [diente]: nuevoValor });
+    if (pasarAPlanAuto && nuevoValor && onActualizarTratamiento) {
+      const opcion = NOMENCLATURA_OPCIONES.find((o) => o.codigo === nuevoValor);
+      const desc = opcion ? opcion.etiqueta : nuevoValor;
+      onActualizarTratamiento({
+        dientes: [diente],
+        codigo: nuevoValor,
+        descripcion: desc,
+        accion: "cambio_individual",
+      });
+    }
   };
 
   const fila = (
@@ -446,7 +510,7 @@ export function Odontograma() {
             </button>
             <select
               value={valores[d] ?? ""}
-              onChange={(e) => setValores({ ...valores, [d]: e.target.value })}
+              onChange={(e) => cambioIndividual(d, e.target.value, valores, setValores)}
               className={`w-full rounded border px-0.5 py-1 text-center text-[11px] font-medium transition-colors ${
                 valores[d]
                   ? "border-primary/50 bg-primary/5 text-foreground"
@@ -657,23 +721,50 @@ export function Odontograma() {
             <button
               type="button"
               onClick={seleccionarTodos}
-              className="rounded border border-border bg-background px-2 py-1 text-[11px] font-medium text-foreground hover:bg-accent"
+              className={`rounded border px-2 py-1 text-[11px] font-medium transition-colors ${
+                dientesSeleccionados.length === 32
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-background text-foreground hover:bg-accent"
+              }`}
             >
               Todos (32)
             </button>
             <button
               type="button"
               onClick={seleccionarArcadaSuperior}
-              className="rounded border border-border bg-background px-2 py-1 text-[11px] font-medium text-foreground hover:bg-accent"
+              className={`rounded border px-2 py-1 text-[11px] font-medium transition-colors ${
+                DIENTES_SUPERIORES.every((d) => dientesSeleccionados.includes(d))
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-background text-foreground hover:bg-accent"
+              }`}
             >
               Arcada superior
             </button>
             <button
               type="button"
               onClick={seleccionarArcadaInferior}
-              className="rounded border border-border bg-background px-2 py-1 text-[11px] font-medium text-foreground hover:bg-accent"
+              className={`rounded border px-2 py-1 text-[11px] font-medium transition-colors ${
+                DIENTES_INFERIORES.every((d) => dientesSeleccionados.includes(d))
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-background text-foreground hover:bg-accent"
+              }`}
             >
               Arcada inferior
+            </button>
+            <button
+              type="button"
+              onClick={seleccionLibre}
+              title="Selecciona o deselecciona manualmente haciendo clic en los números de los dientes"
+              className={`rounded border px-2 py-1 text-[11px] font-medium transition-colors ${
+                dientesSeleccionados.length > 0 &&
+                dientesSeleccionados.length !== 32 &&
+                !DIENTES_SUPERIORES.every((d) => dientesSeleccionados.includes(d)) &&
+                !DIENTES_INFERIORES.every((d) => dientesSeleccionados.includes(d))
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-background text-foreground hover:bg-accent"
+              }`}
+            >
+              Selección libre
             </button>
             {dientesSeleccionados.length > 0 && (
               <button
@@ -710,6 +801,22 @@ export function Odontograma() {
           >
             Aplicar a seleccionados
           </button>
+        </div>
+
+        {/* Checkbox para sincronizar automáticamente al plan de tratamiento */}
+        <div className="flex w-full items-center justify-end gap-1.5 border-t border-primary/10 pt-1.5 text-[11px] text-muted-foreground">
+          <label className="flex cursor-pointer items-center gap-1.5 hover:text-foreground">
+            <input
+              type="checkbox"
+              checked={pasarAPlanAuto}
+              onChange={(e) => setPasarAPlanAuto(e.target.checked)}
+              className="h-3.5 w-3.5 rounded border-primary accent-primary"
+            />
+            <span>
+              Transferir automáticamente los dientes y tratamientos seleccionados al{" "}
+              <strong className="font-semibold text-foreground">Plan de tratamiento</strong>
+            </span>
+          </label>
         </div>
       </div>
 

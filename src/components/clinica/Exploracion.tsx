@@ -34,6 +34,57 @@ export function Exploracion({
   const toggle = (list: string[], setList: (v: string[]) => void) => (o: string) =>
     setList(list.includes(o) ? list.filter((x) => x !== o) : [...list, o]);
 
+  const handleActualizarTratamientoDesdeOdontograma = ({
+    dientes,
+    codigo,
+    descripcion,
+  }: {
+    dientes: string[];
+    codigo: string;
+    descripcion: string;
+    accion: "aplicar" | "cambio_individual";
+  }) => {
+    if (dientes.length === 0 || !codigo) return;
+
+    // Mapear código odontológico a opciones de checkboxes del plan si coincide
+    const mapeoPlan: Record<string, string> = {
+      S: "Sellador ionomero de vidrio",
+      R: "Restauración resina fotocurable",
+      A: "Restauración de amalgama",
+      "N/P": "Extracción simple",
+      Cr: "Corona zirconia",
+      PU: "Puente de zirconia",
+    };
+
+    const opcionCheck = mapeoPlan[codigo];
+    if (opcionCheck) {
+      setPlan((prev) => (prev.includes(opcionCheck) ? prev : [...prev, opcionCheck]));
+    }
+
+    // Si es caries (C), también marcar en diagnóstico si aún no está
+    if (codigo === "C") {
+      setDiagnostico((prev) => (prev.includes("Caries") ? prev : [...prev, "Caries"]));
+    }
+
+    // Agregar o complementar línea en el área de texto del Plan de Tratamiento
+    setCampos((prevCampos) => {
+      const actual = prevCampos["planTexto"] || "";
+      const listaDientesStr = dientes.join(", ");
+      const nuevaLinea = `• Dientes [${listaDientesStr}]: ${descripcion}`;
+
+      // Si ya contiene exactamente esta línea, no duplicar
+      if (actual.includes(`Dientes [${listaDientesStr}]: ${descripcion}`)) {
+        return prevCampos;
+      }
+
+      const actualizado = actual ? `${actual}\n${nuevaLinea}` : nuevaLinea;
+      return {
+        ...prevCampos,
+        planTexto: actualizado,
+      };
+    });
+  };
+
   return (
     <div className="space-y-4">
       <header className="rounded-lg border border-border bg-card p-4 print:break-inside-avoid">
@@ -173,7 +224,7 @@ export function Exploracion({
           </Campo>
         </div>
         <div className="pt-3">
-          <Odontograma />
+          <Odontograma onActualizarTratamiento={handleActualizarTratamientoDesdeOdontograma} />
         </div>
       </Seccion>
 
