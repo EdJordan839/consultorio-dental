@@ -38,16 +38,22 @@ export function DialogoImpresion({
         <h2 id="titulo-aviso-impresion" className="text-base font-semibold text-foreground">
           Aviso antes de imprimir
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Los datos capturados no se guardan. Si continúas con la impresión y después recargas o
-          cierras la página, el formulario se borrará. Asegúrate de haberlo terminado antes de
-          imprimir.
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          <strong className="font-semibold text-foreground">
+            Al imprimir este documento, todos los datos capturados en el formulario se borrarán
+            automáticamente
+          </strong>{" "}
+          para proteger la privacidad del paciente y dejar el formato listo para la siguiente
+          consulta.
+        </p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Por favor asegúrate de haber llenado y revisado toda la información antes de continuar.
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"
             onClick={onCancelar}
-            className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground"
+            className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-accent"
           >
             Cancelar
           </button>
@@ -55,9 +61,9 @@ export function DialogoImpresion({
             type="button"
             ref={confirmarRef}
             onClick={onConfirmar}
-            className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+            className="rounded-md bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
-            Imprimir de todos modos
+            Imprimir y borrar formulario
           </button>
         </div>
       </div>

@@ -38,8 +38,17 @@ function Index() {
   const { tema, alternar, montado } = useTema();
   const [nombre, setNombre] = useState("");
   const [fecha, setFecha] = useState("");
+  const [claveFormulario, setClaveFormulario] = useState(0);
   const [avisoAbierto, setAvisoAbierto] = useState(false);
   const areaRef = useRef<HTMLDivElement>(null);
+
+  const reiniciarFormulario = () => {
+    setNombre("");
+    const d = new Date();
+    const p = (n: number) => String(n).padStart(2, "0");
+    setFecha(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`);
+    setClaveFormulario((k) => k + 1);
+  };
 
   // Fecha actual del dispositivo (en useEffect para no romper la hidratación).
   useEffect(() => {
@@ -119,13 +128,20 @@ function Index() {
 
           {paso === 1 ? (
             <HistoriaClinica
+              key={claveFormulario}
               nombre={nombre}
               setNombre={setNombre}
               fecha={fecha}
               setFecha={setFecha}
             />
           ) : (
-            <Exploracion nombre={nombre} setNombre={setNombre} fecha={fecha} setFecha={setFecha} />
+            <Exploracion
+              key={claveFormulario}
+              nombre={nombre}
+              setNombre={setNombre}
+              fecha={fecha}
+              setFecha={setFecha}
+            />
           )}
         </div>
       </div>
@@ -134,7 +150,7 @@ function Index() {
         onCancelar={() => setAvisoAbierto(false)}
         onConfirmar={() => {
           setAvisoAbierto(false);
-          setTimeout(() => imprimirEnUnaHoja(areaRef.current), 0);
+          setTimeout(() => imprimirEnUnaHoja(areaRef.current, reiniciarFormulario), 0);
         }}
       />
     </div>

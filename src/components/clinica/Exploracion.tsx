@@ -163,7 +163,7 @@ export function Exploracion({
           />
         ))}
         <div className="pt-2">
-          <Campo label="Anotaciones / Observaciones de inspección general">
+          <Campo label="Anotaciones / Observaciones">
             <Texto value={val("ig_obs")} onChange={(e) => set("ig_obs")(e.target.value)} />
           </Campo>
         </div>
@@ -182,7 +182,7 @@ export function Exploracion({
           />
         ))}
         <div className="pt-2">
-          <Campo label="Anotaciones / Observaciones de palpación">
+          <Campo label="Anotaciones / Observaciones">
             <Texto value={val("pa_obs")} onChange={(e) => set("pa_obs")(e.target.value)} />
           </Campo>
         </div>
@@ -200,7 +200,7 @@ export function Exploracion({
           />
         ))}
         <div className="pt-2">
-          <Campo label="Anotaciones / Observaciones de ATM">
+          <Campo label="Anotaciones / Observaciones">
             <Texto value={val("atm_obs")} onChange={(e) => set("atm_obs")(e.target.value)} />
           </Campo>
         </div>
@@ -218,7 +218,7 @@ export function Exploracion({
           />
         ))}
         <div className="pt-2">
-          <Campo label="Anotaciones / Observaciones de tejidos blandos">
+          <Campo label="Anotaciones / Observaciones">
             <Texto value={val("tb_obs")} onChange={(e) => set("tb_obs")(e.target.value)} />
           </Campo>
         </div>
@@ -236,7 +236,7 @@ export function Exploracion({
           />
         ))}
         <div className="pt-2">
-          <Campo label="Anotaciones / Observaciones de tejidos duros">
+          <Campo label="Anotaciones / Observaciones">
             <Texto value={val("td_obs")} onChange={(e) => set("td_obs")(e.target.value)} />
           </Campo>
         </div>
