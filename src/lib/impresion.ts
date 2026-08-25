@@ -68,7 +68,7 @@ export function imprimirEnUnaHoja(el: HTMLElement | null) {
     el.style.overflow = "visible";
     marco.style.width = `${ANCHO_HOJA_PX}px`;
     marco.style.height = `${alto}px`;
-    marco.style.overflow = "hidden";
+    marco.style.overflow = "visible";
   };
 
   const limpiar = () => {
