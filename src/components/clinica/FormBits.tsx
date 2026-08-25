@@ -121,7 +121,7 @@ export function SelectorSiNo({
         onClick={() => onChange(value === "No" ? "" : "No")}
         className={`rounded px-2.5 py-0.5 text-xs font-semibold transition-colors print:px-1.5 print:py-0 print:text-[7pt] ${
           value === "No"
-            ? "border border-border/80 bg-secondary font-bold text-secondary-foreground shadow-xs print:border print:border-black print:bg-gray-200 print:text-black"
+            ? "bg-emerald-600 text-white font-bold shadow-xs hover:bg-emerald-700 print:border print:border-black print:bg-gray-200 print:text-black"
             : "text-muted-foreground hover:bg-accent hover:text-foreground"
         }`}
       >
