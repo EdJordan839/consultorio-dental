@@ -94,7 +94,7 @@ function Index() {
               title={tema === "dark" ? "Modo día" : "Modo noche"}
               className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground print:hidden"
             >
-              {montado ? (tema === "dark" ? "☀ Modo día" : "🌙 Modo noche") : "🌙 Modo noche"}
+              {montado ? (tema === "dark" ? "Modo día" : "Modo noche") : "Modo noche"}
             </button>
             <button
               type="button"
