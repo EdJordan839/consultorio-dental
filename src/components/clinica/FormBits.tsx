@@ -110,7 +110,7 @@ export function SelectorSiNo({
         onClick={() => onChange(value === "Si" ? "" : "Si")}
         className={`rounded px-2.5 py-0.5 text-xs font-semibold transition-colors print:px-1.5 print:py-0 print:text-[7pt] ${
           value === "Si"
-            ? "bg-destructive text-destructive-foreground shadow-xs print:border print:border-black print:bg-black print:text-white"
+            ? "bg-orange-500 text-white font-bold shadow-xs hover:bg-orange-600 print:border print:border-black print:bg-black print:text-white"
             : "text-muted-foreground hover:bg-accent hover:text-foreground"
         }`}
       >
