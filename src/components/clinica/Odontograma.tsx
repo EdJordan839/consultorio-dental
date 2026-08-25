@@ -143,6 +143,9 @@ export function Odontograma({
 
   // Selección múltiple y aplicación masiva
   const [dientesSeleccionados, setDientesSeleccionados] = useState<string[]>([]);
+  const [modoSeleccion, setModoSeleccion] = useState<"todos" | "superior" | "inferior" | "libre">(
+    "libre",
+  );
   const [valorMasivo, setValorMasivo] = useState<string>("C");
   const [pasarAPlanAuto, setPasarAPlanAuto] = useState<boolean>(true);
 
@@ -383,6 +386,7 @@ export function Odontograma({
   };
 
   const toggleSeleccionDiente = (diente: string) => {
+    setModoSeleccion("libre");
     setDientesSeleccionados((prev) =>
       prev.includes(diente) ? prev.filter((d) => d !== diente) : [...prev, diente],
     );
@@ -396,42 +400,46 @@ export function Odontograma({
 
     if (todosSeleccionados) {
       setDientesSeleccionados([]);
+      setModoSeleccion("libre");
     } else {
       setDientesSeleccionados(todos);
+      setModoSeleccion("todos");
     }
   };
 
   const seleccionarArcadaSuperior = () => {
-    const todosSup = DIENTES_SUPERIORES.every((d) => dientesSeleccionados.includes(d));
+    const todosSup =
+      dientesSeleccionados.length === DIENTES_SUPERIORES.length &&
+      DIENTES_SUPERIORES.every((d) => dientesSeleccionados.includes(d));
     if (todosSup) {
-      setDientesSeleccionados((prev) => prev.filter((d) => !DIENTES_SUPERIORES.includes(d)));
+      setDientesSeleccionados([]);
+      setModoSeleccion("libre");
     } else {
-      setDientesSeleccionados((prev) => {
-        const resto = prev.filter((d) => !DIENTES_SUPERIORES.includes(d));
-        return [...resto, ...DIENTES_SUPERIORES];
-      });
+      setDientesSeleccionados(DIENTES_SUPERIORES);
+      setModoSeleccion("superior");
     }
   };
 
   const seleccionarArcadaInferior = () => {
-    const todosInf = DIENTES_INFERIORES.every((d) => dientesSeleccionados.includes(d));
+    const todosInf =
+      dientesSeleccionados.length === DIENTES_INFERIORES.length &&
+      DIENTES_INFERIORES.every((d) => dientesSeleccionados.includes(d));
     if (todosInf) {
-      setDientesSeleccionados((prev) => prev.filter((d) => !DIENTES_INFERIORES.includes(d)));
+      setDientesSeleccionados([]);
+      setModoSeleccion("libre");
     } else {
-      setDientesSeleccionados((prev) => {
-        const resto = prev.filter((d) => !DIENTES_INFERIORES.includes(d));
-        return [...resto, ...DIENTES_INFERIORES];
-      });
+      setDientesSeleccionados(DIENTES_INFERIORES);
+      setModoSeleccion("inferior");
     }
   };
 
   const seleccionLibre = () => {
-    // Modo selección libre: si hay selección activa, la limpia para permitir elegir libremente diente por diente
-    setDientesSeleccionados([]);
+    setModoSeleccion("libre");
   };
 
   const deseleccionarTodos = () => {
     setDientesSeleccionados([]);
+    setModoSeleccion("libre");
   };
 
   const aplicarValorMasivo = (valor: string = valorMasivo) => {
@@ -522,11 +530,11 @@ export function Odontograma({
             <button
               type="button"
               onClick={() => toggleSeleccionDiente(d)}
-              title={`Clic para seleccionar diente ${d} para aplicar valor masivo`}
-              className={`w-full rounded px-0.5 py-0.2 text-[10px] font-semibold transition-colors ${
+              title={`Clic para seleccionar diente ${d}`}
+              className={`w-full rounded border px-0.5 py-0.5 text-[10px] font-semibold transition-all ${
                 estaSeleccionado
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                  ? "border-primary bg-primary text-primary-foreground shadow-sm ring-1 ring-primary"
+                  : "border-border/80 bg-background text-foreground hover:border-primary/50 hover:bg-accent shadow-[0_1px_1px_rgba(0,0,0,0.03)]"
               }`}
             >
               {d}
@@ -738,7 +746,7 @@ export function Odontograma({
               type="button"
               onClick={seleccionarTodos}
               className={`rounded border px-2 py-1 text-[11px] font-medium transition-colors ${
-                dientesSeleccionados.length === 32
+                modoSeleccion === "todos" && dientesSeleccionados.length === 32
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-background text-foreground hover:bg-accent"
               }`}
@@ -749,6 +757,8 @@ export function Odontograma({
               type="button"
               onClick={seleccionarArcadaSuperior}
               className={`rounded border px-2 py-1 text-[11px] font-medium transition-colors ${
+                modoSeleccion === "superior" &&
+                dientesSeleccionados.length === 16 &&
                 DIENTES_SUPERIORES.every((d) => dientesSeleccionados.includes(d))
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-background text-foreground hover:bg-accent"
@@ -760,6 +770,8 @@ export function Odontograma({
               type="button"
               onClick={seleccionarArcadaInferior}
               className={`rounded border px-2 py-1 text-[11px] font-medium transition-colors ${
+                modoSeleccion === "inferior" &&
+                dientesSeleccionados.length === 16 &&
                 DIENTES_INFERIORES.every((d) => dientesSeleccionados.includes(d))
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-background text-foreground hover:bg-accent"
@@ -772,10 +784,7 @@ export function Odontograma({
               onClick={seleccionLibre}
               title="Selecciona o deselecciona manualmente haciendo clic en los números de los dientes"
               className={`rounded border px-2 py-1 text-[11px] font-medium transition-colors ${
-                dientesSeleccionados.length > 0 &&
-                dientesSeleccionados.length !== 32 &&
-                !DIENTES_SUPERIORES.every((d) => dientesSeleccionados.includes(d)) &&
-                !DIENTES_INFERIORES.every((d) => dientesSeleccionados.includes(d))
+                modoSeleccion === "libre"
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-background text-foreground hover:bg-accent"
               }`}

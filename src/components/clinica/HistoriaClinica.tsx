@@ -99,13 +99,6 @@ export function HistoriaClinica({
           <Campo label="Fecha" className="md:col-span-1 print:col-span-1">
             <Texto type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
           </Campo>
-          <Campo label="Domicilio" className="col-span-full md:col-span-3 print:col-span-3">
-            <Texto
-              value={val("domicilio")}
-              placeholder="Calle, número, colonia o fraccionamiento, referencias..."
-              onChange={(e) => set("domicilio")(e.target.value)}
-            />
-          </Campo>
           <Campo label="Fecha de nacimiento" className="md:col-span-1 print:col-span-1">
             <Texto
               type="date"
@@ -118,6 +111,13 @@ export function HistoriaClinica({
           </Campo>
           <Campo label="Sexo" className="md:col-span-1 print:col-span-1">
             <Lista options={SEXO} value={val("sexo")} onChange={set("sexo")} />
+          </Campo>
+          <Campo label="Domicilio" className="col-span-full md:col-span-3 print:col-span-3">
+            <Texto
+              value={val("domicilio")}
+              placeholder="Calle, número, colonia o fraccionamiento, referencias..."
+              onChange={(e) => set("domicilio")(e.target.value)}
+            />
           </Campo>
           <Campo label="Estado civil" className="md:col-span-1 print:col-span-1">
             <Lista
