@@ -53,7 +53,7 @@ function Index() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background print:min-h-0">
       <div id="marco-impresion" className="mx-auto max-w-5xl">
         <div
           id="area-impresion"
