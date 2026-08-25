@@ -75,9 +75,7 @@ export function HistoriaClinica({
             <RelojDispositivo className="mt-1" />
           </div>
           <div className="rounded-md border border-border p-2">
-            <p className="text-xs font-semibold text-foreground">
-              {CONSULTORIO.alergiasTitulo}
-            </p>
+            <p className="text-xs font-semibold text-foreground">{CONSULTORIO.alergiasTitulo}</p>
             <AreaTexto
               rows={2}
               value={val("alergias")}
@@ -93,58 +91,70 @@ export function HistoriaClinica({
       </header>
 
       <Seccion titulo="Datos del paciente">
-        <div className="grid gap-3 md:grid-cols-3">
-          <Campo label="Nombres y apellidos" className="md:col-span-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3 print:grid-cols-3">
+          <Campo label="Nombres y apellidos" className="md:col-span-2 print:col-span-2">
             <Texto value={nombre} onChange={(e) => setNombre(e.target.value)} />
           </Campo>
-          <Campo label="Fecha">
+          <Campo label="Fecha" className="md:col-span-1 print:col-span-1">
             <Texto type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
           </Campo>
-          <Campo label="Fecha de nacimiento">
+          <Campo label="Domicilio" className="col-span-full md:col-span-3 print:col-span-3">
+            <Texto
+              value={val("domicilio")}
+              placeholder="Calle, número, colonia o fraccionamiento, referencias..."
+              onChange={(e) => set("domicilio")(e.target.value)}
+            />
+          </Campo>
+          <Campo label="Fecha de nacimiento" className="md:col-span-1 print:col-span-1">
             <Texto
               type="date"
               value={val("nacimiento")}
               onChange={(e) => set("nacimiento")(e.target.value)}
             />
           </Campo>
-          <Campo label="Sexo">
+          <Campo label="Edad" className="md:col-span-1 print:col-span-1">
+            <TextoNumerico value={val("edad")} onChange={(e) => set("edad")(e.target.value)} />
+          </Campo>
+          <Campo label="Sexo" className="md:col-span-1 print:col-span-1">
             <Lista options={SEXO} value={val("sexo")} onChange={set("sexo")} />
           </Campo>
-          <Campo label="Domicilio">
-            <Texto value={val("domicilio")} onChange={(e) => set("domicilio")(e.target.value)} />
-          </Campo>
-          <Campo label="Estado civil">
+          <Campo label="Estado civil" className="md:col-span-1 print:col-span-1">
             <Lista
               options={ESTADO_CIVIL}
               value={val("estadoCivil")}
               onChange={set("estadoCivil")}
             />
           </Campo>
-          <Campo label="Ocupación">
+          <Campo label="Ocupación" className="md:col-span-1 print:col-span-1">
             <Texto value={val("ocupacion")} onChange={(e) => set("ocupacion")(e.target.value)} />
           </Campo>
-          <Campo label="Edad">
-            <TextoNumerico value={val("edad")} onChange={(e) => set("edad")(e.target.value)} />
-          </Campo>
-          <Campo label="Teléfono">
+          <Campo label="Teléfono" className="md:col-span-1 print:col-span-1">
             <TextoNumerico
               tipo="telefono"
               value={val("telefono")}
               onChange={(e) => set("telefono")(e.target.value)}
             />
           </Campo>
-          <Campo label="Contacto en caso de emergencia" className="md:col-span-2">
-            <Texto value={val("contacto")} onChange={(e) => set("contacto")(e.target.value)} />
+          <Campo label="Contacto en caso de emergencia" className="md:col-span-1 print:col-span-1">
+            <Texto
+              value={val("contacto")}
+              placeholder="Nombre del contacto"
+              onChange={(e) => set("contacto")(e.target.value)}
+            />
           </Campo>
-          <Campo label="Teléfono">
+          <Campo label="Teléfono de contacto" className="md:col-span-1 print:col-span-1">
             <TextoNumerico
               tipo="telefono"
               value={val("telefonoContacto")}
               onChange={(e) => set("telefonoContacto")(e.target.value)}
             />
           </Campo>
-          <Campo label="Referido por" className="md:col-span-3">
-            <Texto value={val("referido")} onChange={(e) => set("referido")(e.target.value)} />
+          <Campo label="Referido por" className="md:col-span-1 print:col-span-1">
+            <Texto
+              value={val("referido")}
+              placeholder="Ej. Facebook, recomendación..."
+              onChange={(e) => set("referido")(e.target.value)}
+            />
           </Campo>
         </div>
         <div>
@@ -161,11 +171,17 @@ export function HistoriaClinica({
 
       <div className="grid gap-4 md:grid-cols-2">
         <Seccion titulo="ANTECEDENTES HEREDOFAMILIARES">
-          {HEREDOFAMILIARES.map((l) => (
-            <Campo key={l} label={l}>
-              <Texto value={val(`hf_${l}`)} onChange={(e) => set(`hf_${l}`)(e.target.value)} />
-            </Campo>
-          ))}
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {HEREDOFAMILIARES.map((l) => (
+              <Campo key={l} label={l}>
+                <Texto
+                  placeholder="Enfermedades o antecedentes..."
+                  value={val(`hf_${l}`)}
+                  onChange={(e) => set(`hf_${l}`)(e.target.value)}
+                />
+              </Campo>
+            ))}
+          </div>
         </Seccion>
 
         <Seccion titulo="ANTECEDENTES PERSONALES NO PATOLÓGICOS">
@@ -190,10 +206,7 @@ export function HistoriaClinica({
           >
             <span className="text-sm text-foreground">{l}</span>
             <Lista options={SI_NO} value={val(`ap_${l}`)} onChange={set(`ap_${l}`)} />
-            <Texto
-              value={val(`apObs_${l}`)}
-              onChange={(e) => set(`apObs_${l}`)(e.target.value)}
-            />
+            <Texto value={val(`apObs_${l}`)} onChange={(e) => set(`apObs_${l}`)(e.target.value)} />
           </div>
         ))}
         <p className="pt-2 text-sm font-semibold text-foreground">{GINECOLOGICO_TITULO}</p>

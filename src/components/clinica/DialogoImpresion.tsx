@@ -39,9 +39,9 @@ export function DialogoImpresion({
           Aviso antes de imprimir
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Los datos capturados no se guardan. Si continúas con la impresión y después
-          recargas o cierras la página, el formulario se borrará. Asegúrate de haberlo
-          terminado antes de imprimir.
+          Los datos capturados no se guardan. Si continúas con la impresión y después recargas o
+          cierras la página, el formulario se borrará. Asegúrate de haberlo terminado antes de
+          imprimir.
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <button

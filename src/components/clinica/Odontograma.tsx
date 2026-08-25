@@ -6,10 +6,26 @@ import {
   NOMENCLATURA,
   NOMENCLATURA_OPCIONES,
 } from "@/data/exploracion";
+import {
+  Pencil,
+  Slash,
+  X,
+  Circle,
+  Square,
+  Triangle,
+  Plus,
+  ArrowRight,
+  Equal,
+  Eraser,
+  Undo2,
+  Trash2,
+  Minus,
+  Dot,
+} from "lucide-react";
 
 const COLORES = [
-  { nombre: "Rojo", valor: "#dc2626" },
-  { nombre: "Azul", valor: "#2563eb" },
+  { nombre: "Rojo (Por realizar)", valor: "#dc2626" },
+  { nombre: "Azul (Existente)", valor: "#2563eb" },
   { nombre: "Verde", valor: "#16a34a" },
   { nombre: "Amarillo", valor: "#eab308" },
   { nombre: "Naranja", valor: "#ea580c" },
@@ -17,21 +33,142 @@ const COLORES = [
   { nombre: "Negro", valor: "#111111" },
 ];
 
+export type TipoHerramienta =
+  | "pincel"
+  | "linea"
+  | "diagonal"
+  | "diagonal_inversa"
+  | "cruz_x"
+  | "circulo"
+  | "circulo_relleno"
+  | "triangulo"
+  | "cruz_mas"
+  | "cuadrado"
+  | "doble_linea"
+  | "flecha";
+
+interface SimboloConfig {
+  id: TipoHerramienta;
+  nombre: string;
+  descripcion: string;
+  icono: React.ReactNode;
+}
+
+const HERRAMIENTAS_SIMBOLOS: SimboloConfig[] = [
+  {
+    id: "diagonal",
+    nombre: "Diagonal ( / )",
+    descripcion: "Indicación de extracción / Desgaste",
+    icono: <Slash className="h-4 w-4" />,
+  },
+  {
+    id: "diagonal_inversa",
+    nombre: "Diagonal inv. ( \\ )",
+    descripcion: "Sellador / Restauración parcial",
+    icono: <Slash className="h-4 w-4 -scale-x-100 transform" />,
+  },
+  {
+    id: "cruz_x",
+    nombre: "Cruz ( X )",
+    descripcion: "Extracción realizada / Diente ausente",
+    icono: <X className="h-4 w-4" />,
+  },
+  {
+    id: "circulo",
+    nombre: "Círculo ( ○ )",
+    descripcion: "Corona / Obturación / Cavidad",
+    icono: <Circle className="h-4 w-4" />,
+  },
+  {
+    id: "circulo_relleno",
+    nombre: "Punto ( ● )",
+    descripcion: "Caries oclusal / Punto específico",
+    icono: <Dot className="h-4 w-4" />,
+  },
+  {
+    id: "triangulo",
+    nombre: "Triángulo ( △ )",
+    descripcion: "Diente retenido / Impactado / Erupción",
+    icono: <Triangle className="h-4 w-4" />,
+  },
+  {
+    id: "cruz_mas",
+    nombre: "Endodoncia ( + )",
+    descripcion: "Tratamiento de conducto / Endodoncia",
+    icono: <Plus className="h-4 w-4" />,
+  },
+  {
+    id: "cuadrado",
+    nombre: "Cuadrado ( ▢ )",
+    descripcion: "Incrustación / Prótesis fija",
+    icono: <Square className="h-4 w-4" />,
+  },
+  {
+    id: "doble_linea",
+    nombre: "Doble línea ( = )",
+    descripcion: "Prótesis fija / Ferulización",
+    icono: <Equal className="h-4 w-4" />,
+  },
+  {
+    id: "flecha",
+    nombre: "Flecha ( ➔ )",
+    descripcion: "Migración / Versión / Erupción",
+    icono: <ArrowRight className="h-4 w-4" />,
+  },
+];
+
 export function Odontograma() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [herramienta, setHerramienta] = useState<TipoHerramienta>("diagonal");
   const [color, setColor] = useState<string>("#dc2626");
-  const [grosor, setGrosor] = useState(6);
+  const [grosor, setGrosor] = useState(5);
+  const [tamanoSimbolo, setTamanoSimbolo] = useState(24);
   const [borrador, setBorrador] = useState(false);
-  const dibujando = useRef(false);
   const [superior, setSuperior] = useState<Record<string, string>>({});
   const [inferior, setInferior] = useState<Record<string, string>>({});
+  const [historial, setHistorial] = useState<ImageData[]>([]);
+
+  // Selección múltiple y aplicación masiva
+  const [dientesSeleccionados, setDientesSeleccionados] = useState<string[]>([]);
+  const [valorMasivo, setValorMasivo] = useState<string>("C");
+
+  const dibujando = useRef(false);
+  const puntoInicio = useRef<{ x: number; y: number } | null>(null);
+  const snapshotRef = useRef<ImageData | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     canvas.width = 1340;
     canvas.height = 1006;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      setHistorial([ctx.getImageData(0, 0, canvas.width, canvas.height)]);
+    }
   }, []);
+
+  const guardarSnapshot = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    setHistorial((prev) => [...prev.slice(-20), data]);
+  };
+
+  const deshacer = () => {
+    const canvas = canvasRef.current;
+    if (!canvas || historial.length <= 1) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const nuevoHistorial = [...historial];
+    nuevoHistorial.pop(); // Quitar estado actual
+    const anterior = nuevoHistorial[nuevoHistorial.length - 1];
+    if (anterior) {
+      ctx.putImageData(anterior, 0, 0);
+      setHistorial(nuevoHistorial);
+    }
+  };
 
   const punto = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current!;
@@ -42,35 +179,239 @@ export function Odontograma() {
     };
   };
 
+  // Dibuja una forma o símbolo específico en las coordenadas dadas
+  const dibujarSimbolo = (
+    ctx: CanvasRenderingContext2D,
+    tipo: TipoHerramienta,
+    x: number,
+    y: number,
+    tam: number,
+    colorTrazo: string,
+    grosorTrazo: number,
+  ) => {
+    ctx.save();
+    ctx.strokeStyle = colorTrazo;
+    ctx.fillStyle = colorTrazo;
+    ctx.lineWidth = grosorTrazo;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    const r = tam;
+
+    ctx.beginPath();
+    switch (tipo) {
+      case "diagonal":
+        // Línea diagonal /
+        ctx.moveTo(x - r, y + r);
+        ctx.lineTo(x + r, y - r);
+        ctx.stroke();
+        break;
+
+      case "diagonal_inversa":
+        // Línea diagonal inversa \
+        ctx.moveTo(x - r, y - r);
+        ctx.lineTo(x + r, y + r);
+        ctx.stroke();
+        break;
+
+      case "cruz_x":
+        // Cruz X
+        ctx.moveTo(x - r, y - r);
+        ctx.lineTo(x + r, y + r);
+        ctx.moveTo(x + r, y - r);
+        ctx.lineTo(x - r, y + r);
+        ctx.stroke();
+        break;
+
+      case "circulo":
+        // Círculo hueco ○
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.stroke();
+        break;
+
+      case "circulo_relleno":
+        // Punto o círculo relleno ●
+        ctx.arc(x, y, r * 0.75, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+
+      case "triangulo":
+        // Triángulo △
+        ctx.moveTo(x, y - r * 1.2);
+        ctx.lineTo(x + r, y + r * 0.8);
+        ctx.lineTo(x - r, y + r * 0.8);
+        ctx.closePath();
+        ctx.stroke();
+        break;
+
+      case "cruz_mas":
+        // Cruz griega + (Endodoncia)
+        ctx.moveTo(x, y - r * 1.2);
+        ctx.lineTo(x, y + r * 1.2);
+        ctx.moveTo(x - r, y);
+        ctx.lineTo(x + r, y);
+        ctx.stroke();
+        break;
+
+      case "cuadrado":
+        // Cuadrado ▢
+        ctx.strokeRect(x - r, y - r, r * 2, r * 2);
+        break;
+
+      case "doble_linea":
+        // Doble línea =
+        ctx.moveTo(x - r * 1.2, y - r * 0.4);
+        ctx.lineTo(x + r * 1.2, y - r * 0.4);
+        ctx.moveTo(x - r * 1.2, y + r * 0.4);
+        ctx.lineTo(x + r * 1.2, y + r * 0.4);
+        ctx.stroke();
+        break;
+
+      case "flecha":
+        // Flecha ➔
+        ctx.moveTo(x - r * 1.2, y);
+        ctx.lineTo(x + r * 1.2, y);
+        ctx.lineTo(x + r * 0.5, y - r * 0.6);
+        ctx.moveTo(x + r * 1.2, y);
+        ctx.lineTo(x + r * 0.5, y + r * 0.6);
+        ctx.stroke();
+        break;
+
+      default:
+        break;
+    }
+    ctx.restore();
+  };
+
   const inicio = (e: React.PointerEvent<HTMLCanvasElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     dibujando.current = true;
-    const ctx = canvasRef.current!.getContext("2d")!;
+    const canvas = canvasRef.current!;
+    const ctx = canvas.getContext("2d")!;
     const p = punto(e);
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
+    puntoInicio.current = p;
+
+    if (borrador) {
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      return;
+    }
+
+    if (herramienta === "pincel") {
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    } else if (herramienta === "linea") {
+      snapshotRef.current = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    }
   };
 
   const mover = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!dibujando.current) return;
-    const ctx = canvasRef.current!.getContext("2d")!;
+    const canvas = canvasRef.current!;
+    const ctx = canvas.getContext("2d")!;
     const p = punto(e);
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = borrador ? grosor * 4 : grosor * 2;
-    ctx.globalCompositeOperation = borrador ? "destination-out" : "source-over";
-    ctx.strokeStyle = color;
-    ctx.lineTo(p.x, p.y);
-    ctx.stroke();
+
+    if (borrador) {
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = grosor * 5;
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      return;
+    }
+
+    ctx.globalCompositeOperation = "source-over";
+
+    if (herramienta === "pincel") {
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = grosor;
+      ctx.strokeStyle = color;
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    } else if (herramienta === "linea" && snapshotRef.current && puntoInicio.current) {
+      ctx.putImageData(snapshotRef.current, 0, 0);
+      ctx.beginPath();
+      ctx.lineCap = "round";
+      ctx.lineWidth = grosor;
+      ctx.strokeStyle = color;
+      ctx.moveTo(puntoInicio.current.x, puntoInicio.current.y);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
   };
 
-  const fin = () => {
+  const fin = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!dibujando.current) return;
     dibujando.current = false;
+    const canvas = canvasRef.current!;
+    const ctx = canvas.getContext("2d")!;
+    const p = punto(e);
+
+    if (!borrador && herramienta !== "pincel" && herramienta !== "linea") {
+      // Estampar el símbolo en la posición del click/tap
+      ctx.globalCompositeOperation = "source-over";
+      dibujarSimbolo(ctx, herramienta, p.x, p.y, tamanoSimbolo, color, grosor);
+    }
+
+    snapshotRef.current = null;
+    puntoInicio.current = null;
+    guardarSnapshot();
   };
 
   const limpiar = () => {
-    const canvas = canvasRef.current!;
-    canvas.getContext("2d")!.clearRect(0, 0, canvas.width, canvas.height);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    guardarSnapshot();
+  };
+
+  const toggleSeleccionDiente = (diente: string) => {
+    setDientesSeleccionados((prev) =>
+      prev.includes(diente) ? prev.filter((d) => d !== diente) : [...prev, diente],
+    );
+  };
+
+  const seleccionarTodos = () => {
+    setDientesSeleccionados([...DIENTES_SUPERIORES, ...DIENTES_INFERIORES]);
+  };
+
+  const seleccionarArcadaSuperior = () => {
+    setDientesSeleccionados((prev) => {
+      const resto = prev.filter((d) => !DIENTES_SUPERIORES.includes(d));
+      return [...resto, ...DIENTES_SUPERIORES];
+    });
+  };
+
+  const seleccionarArcadaInferior = () => {
+    setDientesSeleccionados((prev) => {
+      const resto = prev.filter((d) => !DIENTES_INFERIORES.includes(d));
+      return [...resto, ...DIENTES_INFERIORES];
+    });
+  };
+
+  const deseleccionarTodos = () => {
+    setDientesSeleccionados([]);
+  };
+
+  const aplicarValorMasivo = (valor: string = valorMasivo) => {
+    if (dientesSeleccionados.length === 0) return;
+
+    const nuevoSuperior = { ...superior };
+    const nuevoInferior = { ...inferior };
+
+    dientesSeleccionados.forEach((diente) => {
+      if (DIENTES_SUPERIORES.includes(diente)) {
+        nuevoSuperior[diente] = valor;
+      } else if (DIENTES_INFERIORES.includes(diente)) {
+        nuevoInferior[diente] = valor;
+      }
+    });
+
+    setSuperior(nuevoSuperior);
+    setInferior(nuevoInferior);
   };
 
   const fila = (
@@ -78,81 +419,307 @@ export function Odontograma() {
     valores: Record<string, string>,
     setValores: (v: Record<string, string>) => void,
   ) => (
-    <div className="grid grid-cols-16 gap-px" style={{ gridTemplateColumns: "repeat(16, minmax(0,1fr))" }}>
-      {dientes.map((d) => (
-        <div key={d} className="flex flex-col items-center gap-0.5">
-          <span className="text-[10px] text-muted-foreground">{d}</span>
-          <select
-            value={valores[d] ?? ""}
-            onChange={(e) => setValores({ ...valores, [d]: e.target.value })}
-            className="w-full rounded border border-input bg-background px-0.5 py-1 text-center text-[11px] text-foreground"
+    <div
+      className="grid grid-cols-16 gap-1"
+      style={{ gridTemplateColumns: "repeat(16, minmax(0,1fr))" }}
+    >
+      {dientes.map((d) => {
+        const estaSeleccionado = dientesSeleccionados.includes(d);
+        return (
+          <div
+            key={d}
+            className={`flex flex-col items-center gap-0.5 rounded p-0.5 transition-colors ${
+              estaSeleccionado ? "bg-primary/15 ring-1 ring-primary" : ""
+            }`}
           >
-            <option value=""></option>
-            {NOMENCLATURA_OPCIONES.map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
-          </select>
-        </div>
-      ))}
+            <button
+              type="button"
+              onClick={() => toggleSeleccionDiente(d)}
+              title={`Clic para seleccionar diente ${d} para aplicar valor masivo`}
+              className={`w-full rounded px-0.5 py-0.2 text-[10px] font-semibold transition-colors ${
+                estaSeleccionado
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
+              }`}
+            >
+              {d}
+            </button>
+            <select
+              value={valores[d] ?? ""}
+              onChange={(e) => setValores({ ...valores, [d]: e.target.value })}
+              className={`w-full rounded border px-0.5 py-1 text-center text-[11px] font-medium transition-colors ${
+                valores[d]
+                  ? "border-primary/50 bg-primary/5 text-foreground"
+                  : "border-input bg-background text-foreground"
+              }`}
+            >
+              <option value=""></option>
+              {NOMENCLATURA_OPCIONES.map((o) => (
+                <option key={o.codigo} value={o.codigo}>
+                  {o.codigo}
+                </option>
+              ))}
+            </select>
+          </div>
+        );
+      })}
     </div>
   );
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-secondary/50 p-2 print:hidden">
-        <span className="text-xs font-medium text-muted-foreground">Color de marcado:</span>
-        {COLORES.map((c) => (
+      {/* Barra de herramientas odontológicas */}
+      <div className="space-y-2.5 rounded-lg border border-border bg-secondary/40 p-3 print:hidden">
+        {/* Selector de modo y símbolos */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-foreground">Símbolos y marcas:</span>
+
+          <div className="flex flex-wrap items-center gap-1">
+            {HERRAMIENTAS_SIMBOLOS.map((simbolo) => {
+              const activo = !borrador && herramienta === simbolo.id;
+              return (
+                <button
+                  key={simbolo.id}
+                  type="button"
+                  title={`${simbolo.nombre} - ${simbolo.descripcion}`}
+                  onClick={() => {
+                    setHerramienta(simbolo.id);
+                    setBorrador(false);
+                  }}
+                  className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all ${
+                    activo
+                      ? "bg-primary text-primary-foreground shadow-sm ring-1 ring-primary"
+                      : "bg-background text-foreground hover:bg-accent hover:text-accent-foreground border border-border"
+                  }`}
+                >
+                  {simbolo.icono}
+                  <span>{simbolo.nombre}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="h-4 w-px bg-border hidden sm:block" />
+
+          {/* Herramientas de dibujo libre y línea */}
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              title="Lápiz / Trazo libre"
+              onClick={() => {
+                setHerramienta("pincel");
+                setBorrador(false);
+              }}
+              className={`flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium ${
+                !borrador && herramienta === "pincel"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "bg-background text-foreground hover:bg-accent border border-border"
+              }`}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              <span>Trazo libre</span>
+            </button>
+
+            <button
+              type="button"
+              title="Línea recta"
+              onClick={() => {
+                setHerramienta("linea");
+                setBorrador(false);
+              }}
+              className={`flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium ${
+                !borrador && herramienta === "linea"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "bg-background text-foreground hover:bg-accent border border-border"
+              }`}
+            >
+              <Minus className="h-3.5 w-3.5" />
+              <span>Línea recta</span>
+            </button>
+
+            <button
+              type="button"
+              title="Borrador"
+              onClick={() => setBorrador((b) => !b)}
+              className={`flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium ${
+                borrador
+                  ? "bg-destructive text-destructive-foreground shadow-sm"
+                  : "bg-background text-foreground hover:bg-accent border border-border"
+              }`}
+            >
+              <Eraser className="h-3.5 w-3.5" />
+              <span>Borrador</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Selector de color, tamaño y acciones */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-2">
+          {/* Paleta de colores */}
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground font-medium">Color:</span>
+            <div className="flex items-center gap-1.5">
+              {COLORES.map((c) => (
+                <button
+                  key={c.valor}
+                  type="button"
+                  title={c.nombre}
+                  onClick={() => {
+                    setColor(c.valor);
+                    setBorrador(false);
+                  }}
+                  className={`h-6 w-6 rounded-full border-2 transition-transform hover:scale-110 ${
+                    color === c.valor && !borrador
+                      ? "border-foreground ring-2 ring-primary/40 scale-105"
+                      : "border-border/60"
+                  }`}
+                  style={{ backgroundColor: c.valor }}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Ajustes de tamaño y grosor */}
+          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+            {!borrador && herramienta !== "pincel" && herramienta !== "linea" && (
+              <label className="flex items-center gap-1.5">
+                <span>Tamaño símbolo:</span>
+                <input
+                  type="range"
+                  min={12}
+                  max={45}
+                  value={tamanoSimbolo}
+                  onChange={(e) => setTamanoSimbolo(Number(e.target.value))}
+                  className="h-1.5 w-20 cursor-pointer accent-primary"
+                />
+                <span className="w-5 text-foreground font-mono">{tamanoSimbolo}</span>
+              </label>
+            )}
+
+            <label className="flex items-center gap-1.5">
+              <span>Grosor de trazo:</span>
+              <input
+                type="range"
+                min={2}
+                max={12}
+                value={grosor}
+                onChange={(e) => setGrosor(Number(e.target.value))}
+                className="h-1.5 w-20 cursor-pointer accent-primary"
+              />
+              <span className="w-4 text-foreground font-mono">{grosor}</span>
+            </label>
+          </div>
+
+          {/* Deshacer y Limpiar */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              title="Deshacer última marca"
+              onClick={deshacer}
+              disabled={historial.length <= 1}
+              className="flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-xs text-foreground hover:bg-accent disabled:opacity-40 disabled:pointer-events-none"
+            >
+              <Undo2 className="h-3.5 w-3.5" />
+              <span>Deshacer</span>
+            </button>
+
+            <button
+              type="button"
+              title="Limpiar todo el odontograma"
+              onClick={limpiar}
+              className="flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-xs text-foreground hover:bg-destructive hover:text-destructive-foreground transition-colors"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Limpiar todo</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Sugerencia de uso */}
+        <p className="text-[11px] text-muted-foreground italic">
+          💡 Selecciona un símbolo y haz clic sobre la corona o raíz del diente para estamparlo. Usa
+          el color rojo para patologías/tratamientos requeridos y azul para tratamientos existentes.
+        </p>
+      </div>
+
+      {/* Barra de acción masiva / múltiple selección de dientes */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-primary/20 bg-primary/5 p-2.5 text-xs print:hidden">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-semibold text-foreground">
+            Aplicación múltiple a varios dientes:
+          </span>
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
+            {dientesSeleccionados.length}{" "}
+            {dientesSeleccionados.length === 1 ? "diente seleccionado" : "dientes seleccionados"}
+          </span>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={seleccionarTodos}
+              className="rounded border border-border bg-background px-2 py-1 text-[11px] font-medium text-foreground hover:bg-accent"
+            >
+              Todos (32)
+            </button>
+            <button
+              type="button"
+              onClick={seleccionarArcadaSuperior}
+              className="rounded border border-border bg-background px-2 py-1 text-[11px] font-medium text-foreground hover:bg-accent"
+            >
+              Arcada superior
+            </button>
+            <button
+              type="button"
+              onClick={seleccionarArcadaInferior}
+              className="rounded border border-border bg-background px-2 py-1 text-[11px] font-medium text-foreground hover:bg-accent"
+            >
+              Arcada inferior
+            </button>
+            {dientesSeleccionados.length > 0 && (
+              <button
+                type="button"
+                onClick={deseleccionarTodos}
+                className="rounded border border-border bg-background px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground"
+              >
+                Limpiar selección
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Selector de condición masiva */}
+        <div className="flex items-center gap-1.5">
+          <span className="text-muted-foreground">Valor a aplicar:</span>
+          <select
+            value={valorMasivo}
+            onChange={(e) => setValorMasivo(e.target.value)}
+            className="rounded border border-input bg-background px-2 py-1 text-xs font-semibold text-foreground"
+          >
+            {NOMENCLATURA_OPCIONES.map((o) => (
+              <option key={o.codigo} value={o.codigo}>
+                {o.etiqueta}
+              </option>
+            ))}
+            <option value="">Vacío (Borrar)</option>
+          </select>
           <button
-            key={c.valor}
             type="button"
-            title={c.nombre}
-            onClick={() => {
-              setColor(c.valor);
-              setBorrador(false);
-            }}
-            className={`h-6 w-6 rounded-full border-2 ${
-              color === c.valor && !borrador ? "border-foreground" : "border-transparent"
-            }`}
-            style={{ backgroundColor: c.valor }}
-          />
-        ))}
-        <button
-          type="button"
-          onClick={() => setBorrador((b) => !b)}
-          className={`rounded-md border border-border px-2 py-1 text-xs ${
-            borrador ? "bg-primary text-primary-foreground" : "bg-background text-foreground"
-          }`}
-        >
-          Borrador
-        </button>
-        <label className="flex items-center gap-2 text-xs text-muted-foreground">
-          Grosor
-          <input
-            type="range"
-            min={2}
-            max={14}
-            value={grosor}
-            onChange={(e) => setGrosor(Number(e.target.value))}
-          />
-        </label>
-        <button
-          type="button"
-          onClick={limpiar}
-          className="rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground"
-        >
-          Limpiar marcado
-        </button>
+            onClick={() => aplicarValorMasivo()}
+            disabled={dientesSeleccionados.length === 0}
+            className="rounded bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-40 disabled:pointer-events-none"
+          >
+            Aplicar a seleccionados
+          </button>
+        </div>
       </div>
 
       {fila(DIENTES_SUPERIORES, superior, setSuperior)}
 
-      <div className="relative w-full">
+      <div className="relative w-full overflow-hidden rounded-md border border-border bg-white">
         <img
           src={odontoAsset.url}
           alt="Odontograma: arcadas superior e inferior con numeración dental"
-          className="w-full select-none rounded-md border border-border"
+          className="w-full select-none"
           draggable={false}
         />
         <canvas
@@ -167,10 +734,14 @@ export function Odontograma() {
 
       {fila(DIENTES_INFERIORES, inferior, setInferior)}
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-xs text-muted-foreground">
-        {NOMENCLATURA.map((n) => (
-          <span key={n}>{n}</span>
-        ))}
+      {/* Convenciones y nomenclatura */}
+      <div className="rounded-md border border-border/70 bg-card p-2.5">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <span className="font-semibold text-foreground">Nomenclatura clínica:</span>
+          {NOMENCLATURA.map((n) => (
+            <span key={n}>{n}</span>
+          ))}
+        </div>
       </div>
     </div>
   );

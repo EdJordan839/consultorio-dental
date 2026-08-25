@@ -31,10 +31,8 @@ export function Exploracion({
   const val = (k: string) => campos[k] ?? "";
   const [diagnostico, setDiagnostico] = useState<string[]>([]);
   const [plan, setPlan] = useState<string[]>([]);
-  const toggle =
-    (list: string[], setList: (v: string[]) => void) =>
-    (o: string) =>
-      setList(list.includes(o) ? list.filter((x) => x !== o) : [...list, o]);
+  const toggle = (list: string[], setList: (v: string[]) => void) => (o: string) =>
+    setList(list.includes(o) ? list.filter((x) => x !== o) : [...list, o]);
 
   return (
     <div className="space-y-4">
@@ -76,10 +74,19 @@ export function Exploracion({
             onChange={set(`ig_${f.label}`)}
           />
         ))}
+        <div className="pt-2">
+          <Campo label="Anotaciones / Observaciones de inspección general">
+            <Texto
+              placeholder="Observaciones de asimetría facial, lesiones en piel/labios..."
+              value={val("ig_obs")}
+              onChange={(e) => set("ig_obs")(e.target.value)}
+            />
+          </Campo>
+        </div>
       </Seccion>
 
       <Seccion titulo="Palpación">
-        <p className="text-sm font-semibold text-foreground">Ganlios linfáticos</p>
+        <p className="text-sm font-semibold text-foreground">Ganglios linfáticos</p>
         {PALPACION.map((f) => (
           <FilaOpciones
             key={f.label}
@@ -90,6 +97,15 @@ export function Exploracion({
             onChange={set(`pa_${f.label}`)}
           />
         ))}
+        <div className="pt-2">
+          <Campo label="Anotaciones / Observaciones de palpación">
+            <Texto
+              placeholder="Observaciones sobre ganglios submandibulares, cervicales..."
+              value={val("pa_obs")}
+              onChange={(e) => set("pa_obs")(e.target.value)}
+            />
+          </Campo>
+        </div>
       </Seccion>
 
       <Seccion titulo="Articulación temporomandibular">
@@ -103,6 +119,15 @@ export function Exploracion({
             onChange={set(`atm_${f.label}`)}
           />
         ))}
+        <div className="pt-2">
+          <Campo label="Anotaciones / Observaciones de ATM">
+            <Texto
+              placeholder="Observaciones de apertura, ruidos o dolor articular..."
+              value={val("atm_obs")}
+              onChange={(e) => set("atm_obs")(e.target.value)}
+            />
+          </Campo>
+        </div>
       </Seccion>
 
       <Seccion titulo="Tejidos blandos">
@@ -116,6 +141,15 @@ export function Exploracion({
             onChange={set(`tb_${f.label}`)}
           />
         ))}
+        <div className="pt-2">
+          <Campo label="Anotaciones / Observaciones de tejidos blandos">
+            <Texto
+              placeholder="Observaciones de mucosa, carrillos, labios, lengua, piso o paladar..."
+              value={val("tb_obs")}
+              onChange={(e) => set("tb_obs")(e.target.value)}
+            />
+          </Campo>
+        </div>
       </Seccion>
 
       <Seccion titulo="Tejidos duros">
@@ -129,6 +163,15 @@ export function Exploracion({
             onChange={set(`td_${f.label}`)}
           />
         ))}
+        <div className="pt-2">
+          <Campo label="Anotaciones / Observaciones de tejidos duros">
+            <Texto
+              placeholder="Observaciones de higiene, placa/cálculo, encía, recesiones, movilidad, sensibilidad..."
+              value={val("td_obs")}
+              onChange={(e) => set("td_obs")(e.target.value)}
+            />
+          </Campo>
+        </div>
         <div className="pt-3">
           <Odontograma />
         </div>

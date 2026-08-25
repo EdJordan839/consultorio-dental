@@ -6,7 +6,6 @@ import { DialogoImpresion } from "@/components/clinica/DialogoImpresion";
 import { imprimirEnUnaHoja } from "@/lib/impresion";
 import { useTema } from "@/hooks/useTema";
 
-
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -60,64 +59,63 @@ function Index() {
           ref={areaRef}
           className="px-4 py-6 print:max-w-none print:px-0 print:py-0"
         >
-
-        <nav className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 print:hidden">
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setPaso(1)}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium ${
-                paso === 1
-                  ? "bg-primary text-primary-foreground"
-                  : "border border-border bg-background text-foreground"
-              }`}
-            >
-              1. Paciente
-            </button>
-            <button
-              type="button"
-              onClick={() => setPaso(2)}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium ${
-                paso === 2
-                  ? "bg-primary text-primary-foreground"
-                  : "border border-border bg-background text-foreground"
-              }`}
-            >
-              2. Doctor
-            </button>
-          </div>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={alternar}
-              aria-label={tema === "dark" ? "Activar modo día" : "Activar modo noche"}
-              title={tema === "dark" ? "Modo día" : "Modo noche"}
-              className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground print:hidden"
-            >
-              {montado ? (tema === "dark" ? "Modo día" : "Modo noche") : "Modo noche"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setAvisoAbierto(true)}
-              className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
-            >
-              Imprimir {paso === 1 ? "historia clínica" : "exploración"}
-            </button>
-
-            {paso === 1 && (
+          <nav className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 print:hidden">
+            <div className="flex gap-2">
               <button
                 type="button"
-                onClick={() => {
-                  setPaso(2);
-                  window.scrollTo({ top: 0 });
-                }}
-                className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground"
+                onClick={() => setPaso(1)}
+                className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+                  paso === 1
+                    ? "bg-primary text-primary-foreground"
+                    : "border border-border bg-background text-foreground"
+                }`}
               >
-                Continuar a la sección del doctor →
+                1. Paciente
               </button>
-            )}
-          </div>
-        </nav>
+              <button
+                type="button"
+                onClick={() => setPaso(2)}
+                className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+                  paso === 2
+                    ? "bg-primary text-primary-foreground"
+                    : "border border-border bg-background text-foreground"
+                }`}
+              >
+                2. Doctor
+              </button>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={alternar}
+                aria-label={tema === "dark" ? "Activar modo día" : "Activar modo noche"}
+                title={tema === "dark" ? "Modo día" : "Modo noche"}
+                className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground print:hidden"
+              >
+                {montado ? (tema === "dark" ? "Modo día" : "Modo noche") : "Modo noche"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setAvisoAbierto(true)}
+                className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+              >
+                Imprimir {paso === 1 ? "historia clínica" : "exploración"}
+              </button>
+
+              {paso === 1 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPaso(2);
+                    window.scrollTo({ top: 0 });
+                  }}
+                  className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground"
+                >
+                  Continuar a la sección del doctor →
+                </button>
+              )}
+            </div>
+          </nav>
 
           {paso === 1 ? (
             <HistoriaClinica
@@ -127,12 +125,7 @@ function Index() {
               setFecha={setFecha}
             />
           ) : (
-            <Exploracion
-              nombre={nombre}
-              setNombre={setNombre}
-              fecha={fecha}
-              setFecha={setFecha}
-            />
+            <Exploracion nombre={nombre} setNombre={setNombre} fecha={fecha} setFecha={setFecha} />
           )}
         </div>
       </div>
@@ -145,6 +138,5 @@ function Index() {
         }}
       />
     </div>
-
   );
 }

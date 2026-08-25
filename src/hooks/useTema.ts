@@ -27,10 +27,7 @@ export function useTema() {
     localStorage.setItem(CLAVE, tema);
   }, [tema, montado]);
 
-  const alternar = useCallback(
-    () => setTema((t) => (t === "dark" ? "light" : "dark")),
-    [],
-  );
+  const alternar = useCallback(() => setTema((t) => (t === "dark" ? "light" : "dark")), []);
 
   return { tema, alternar, montado };
 }

@@ -41,12 +41,16 @@ export const MOTIVO_CONSULTA = [
 
 export const SI_NO = ["Si", "No"];
 
-export const HEREDOFAMILIARES = ["Madre/Padre", "Abuelos"];
-
-export const NO_PATOLOGICOS = [
-  "Inmunizaciones",
-  "Control de signos vitales y somatometría",
+export const HEREDOFAMILIARES = [
+  "Madre",
+  "Padre",
+  "Abuelo materno",
+  "Abuela materna",
+  "Abuelo paterno",
+  "Abuela paterna",
 ];
+
+export const NO_PATOLOGICOS = ["Inmunizaciones", "Control de signos vitales y somatometría"];
 
 export const PATOLOGICOS = [
   "Hospitalizaciones en los últimos 2 años",
@@ -62,8 +66,7 @@ export const PATOLOGICOS = [
 export const GINECOLOGICO_TITULO = "Ginecológico";
 export const GINECOLOGICO_PREGUNTA = "Esta usted embarazada o lactando?";
 
-export const ENFERMEDADES_TITULO =
-  "PADECIMIENTO DE ALGUNA DE LAS SIGUIENTES ENFERMEDADES?";
+export const ENFERMEDADES_TITULO = "PADECIMIENTO DE ALGUNA DE LAS SIGUIENTES ENFERMEDADES?";
 
 export const ENFERMEDADES_COL1 = [
   "Trastornos cardiacos",

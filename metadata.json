@@ -1,0 +1,6 @@
+{
+  "name": "Historia Clínica Odontológica",
+  "description": "Digitalización e impresión de formatos de historia clínica y odontograma para consultorio odontológico.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

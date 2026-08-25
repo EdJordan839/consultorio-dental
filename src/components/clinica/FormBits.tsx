@@ -60,9 +60,7 @@ export function TextoNumerico({
 }
 
 export function AreaTexto(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return (
-    <textarea rows={3} {...props} className={`${inputBase} ${props.className ?? ""}`} />
-  );
+  return <textarea rows={3} {...props} className={`${inputBase} ${props.className ?? ""}`} />;
 }
 
 export function Lista({
@@ -77,11 +75,7 @@ export function Lista({
   placeholder?: string;
 }) {
   return (
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className={inputBase}
-    >
+    <select value={value} onChange={(e) => onChange(e.target.value)} className={inputBase}>
       <option value="">{placeholder}</option>
       {options.map((o) => (
         <option key={o} value={o}>
