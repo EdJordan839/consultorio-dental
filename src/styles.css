@@ -180,6 +180,10 @@
     background: #fff;
     color: #000;
     font-size: 6.5pt;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
   }
 
   /* Maquetación física estable: sin zoom ni transformaciones, para que
