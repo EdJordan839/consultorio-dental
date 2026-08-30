@@ -110,19 +110,6 @@ function Index() {
               >
                 Imprimir {paso === 1 ? "historia clínica" : "exploración"}
               </button>
-
-              {paso === 1 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPaso(2);
-                    window.scrollTo({ top: 0 });
-                  }}
-                  className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground"
-                >
-                  Continuar a la sección del doctor →
-                </button>
-              )}
             </div>
           </nav>
 
