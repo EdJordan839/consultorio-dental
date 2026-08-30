@@ -93,17 +93,14 @@ export function HistoriaClinica({
       </header>
 
       <Seccion titulo="Datos del paciente">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3 print:grid-cols-3">
-          <Campo label="Nombres y apellidos" className="md:col-span-2 print:col-span-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-6 print:grid-cols-6">
+          <Campo
+            label="Nombres y apellidos"
+            className="col-span-full md:col-span-6 print:col-span-6"
+          >
             <Texto value={nombre} onChange={(e) => setNombre(e.target.value)} />
           </Campo>
-          <Campo label="Fecha" className="md:col-span-1 print:col-span-1">
-            <Texto type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
-          </Campo>
-          <Campo
-            label="Fecha de nacimiento (Día / Mes / Año)"
-            className="md:col-span-1 print:col-span-1"
-          >
+          <Campo label="Fecha de nacimiento" className="md:col-span-2 print:col-span-2">
             <SelectorFechaNacimiento
               value={val("nacimiento")}
               onChange={(nuevaFecha, edadCalculada) => {
@@ -121,49 +118,49 @@ export function HistoriaClinica({
           <Campo label="Sexo" className="md:col-span-1 print:col-span-1">
             <Lista options={SEXO} value={val("sexo")} onChange={set("sexo")} />
           </Campo>
-          <Campo label="Domicilio" className="col-span-full md:col-span-3 print:col-span-3">
-            <Texto
-              value={val("domicilio")}
-              placeholder="Calle, número, colonia o fraccionamiento, referencias..."
-              onChange={(e) => set("domicilio")(e.target.value)}
-            />
-          </Campo>
-          <Campo label="Estado civil" className="md:col-span-1 print:col-span-1">
+          <Campo label="Estado civil" className="md:col-span-2 print:col-span-2">
             <Lista
               options={ESTADO_CIVIL}
               value={val("estadoCivil")}
               onChange={set("estadoCivil")}
             />
           </Campo>
-          <Campo label="Ocupación" className="md:col-span-1 print:col-span-1">
+          <Campo label="Domicilio" className="col-span-full md:col-span-6 print:col-span-6">
+            <Texto
+              value={val("domicilio")}
+              placeholder="Calle, número, colonia o fraccionamiento, referencias..."
+              onChange={(e) => set("domicilio")(e.target.value)}
+            />
+          </Campo>
+          <Campo label="Ocupación" className="md:col-span-2 print:col-span-2">
             <Texto value={val("ocupacion")} onChange={(e) => set("ocupacion")(e.target.value)} />
           </Campo>
-          <Campo label="Teléfono" className="md:col-span-1 print:col-span-1">
+          <Campo label="Teléfono" className="md:col-span-2 print:col-span-2">
             <TextoNumerico
               tipo="telefono"
               value={val("telefono")}
               onChange={(e) => set("telefono")(e.target.value)}
             />
           </Campo>
-          <Campo label="Contacto en caso de emergencia" className="md:col-span-1 print:col-span-1">
+          <Campo label="Referido por" className="md:col-span-2 print:col-span-2">
+            <Texto
+              value={val("referido")}
+              placeholder="Ej. Facebook, recomendación..."
+              onChange={(e) => set("referido")(e.target.value)}
+            />
+          </Campo>
+          <Campo label="Contacto en caso de emergencia" className="md:col-span-3 print:col-span-3">
             <Texto
               value={val("contacto")}
               placeholder="Nombre del contacto"
               onChange={(e) => set("contacto")(e.target.value)}
             />
           </Campo>
-          <Campo label="Teléfono de contacto" className="md:col-span-1 print:col-span-1">
+          <Campo label="Teléfono de contacto" className="md:col-span-3 print:col-span-3">
             <TextoNumerico
               tipo="telefono"
               value={val("telefonoContacto")}
               onChange={(e) => set("telefonoContacto")(e.target.value)}
-            />
-          </Campo>
-          <Campo label="Referido por" className="md:col-span-1 print:col-span-1">
-            <Texto
-              value={val("referido")}
-              placeholder="Ej. Facebook, recomendación..."
-              onChange={(e) => set("referido")(e.target.value)}
             />
           </Campo>
         </div>
