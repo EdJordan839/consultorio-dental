@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 export function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
@@ -206,6 +206,160 @@ export function CasillasMultiples({
           {o}
         </label>
       ))}
+    </div>
+  );
+}
+
+const MESES = [
+  { val: "01", nombre: "Ene", completo: "Enero" },
+  { val: "02", nombre: "Feb", completo: "Febrero" },
+  { val: "03", nombre: "Mar", completo: "Marzo" },
+  { val: "04", nombre: "Abr", completo: "Abril" },
+  { val: "05", nombre: "May", completo: "Mayo" },
+  { val: "06", nombre: "Jun", completo: "Junio" },
+  { val: "07", nombre: "Jul", completo: "Julio" },
+  { val: "08", nombre: "Ago", completo: "Agosto" },
+  { val: "09", nombre: "Sep", completo: "Septiembre" },
+  { val: "10", nombre: "Oct", completo: "Octubre" },
+  { val: "11", nombre: "Nov", completo: "Noviembre" },
+  { val: "12", nombre: "Dic", completo: "Diciembre" },
+];
+
+const DIAS = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0"));
+const ANIO_ACTUAL = new Date().getFullYear();
+const ANIOS = Array.from({ length: 110 }, (_, i) => String(ANIO_ACTUAL - i));
+
+export function SelectorFechaNacimiento({
+  value,
+  onChange,
+  className = "",
+}: {
+  value: string;
+  onChange: (fechaIso: string, edadCalculada?: string) => void;
+  className?: string;
+}) {
+  const [dia, setDia] = useState(() => {
+    if (!value) return "";
+    const p = value.split("-");
+    return p.length === 3 && p[2] !== "DD" ? p[2] : "";
+  });
+  const [mes, setMes] = useState(() => {
+    if (!value) return "";
+    const p = value.split("-");
+    return p.length >= 2 && p[1] !== "MM" ? p[1] : "";
+  });
+  const [anio, setAnio] = useState(() => {
+    if (!value) return "";
+    const p = value.split("-");
+    return p.length >= 1 && p[0] !== "AAAA" ? p[0] : "";
+  });
+
+  // Sincronizar si cambia desde afuera (ej. limpiar formulario al imprimir)
+  useEffect(() => {
+    if (!value) {
+      setDia("");
+      setMes("");
+      setAnio("");
+      return;
+    }
+    const p = value.split("-");
+    if (p.length === 3) {
+      if (p[0] !== "AAAA") setAnio(p[0]);
+      if (p[1] !== "MM") setMes(p[1]);
+      if (p[2] !== "DD") setDia(p[2]);
+    }
+  }, [value]);
+
+  const calcularEdad = (d: string, m: string, a: string) => {
+    const diaN = parseInt(d, 10);
+    const mesN = parseInt(m, 10);
+    const anioN = parseInt(a, 10);
+    if (!diaN || !mesN || !anioN) return undefined;
+
+    const hoy = new Date();
+    let edad = hoy.getFullYear() - anioN;
+    const mesActual = hoy.getMonth() + 1;
+    const diaActual = hoy.getDate();
+    if (mesActual < mesN || (mesActual === mesN && diaActual < diaN)) {
+      edad--;
+    }
+    return edad >= 0 && edad <= 125 ? String(edad) : undefined;
+  };
+
+  const manejarCambio = (nuevoDia: string, nuevoMes: string, nuevoAnio: string) => {
+    setDia(nuevoDia);
+    setMes(nuevoMes);
+    setAnio(nuevoAnio);
+
+    if (!nuevoDia && !nuevoMes && !nuevoAnio) {
+      onChange("", undefined);
+      return;
+    }
+
+    const iso = `${nuevoAnio || "AAAA"}-${nuevoMes || "MM"}-${nuevoDia || "DD"}`;
+    const edad = calcularEdad(nuevoDia, nuevoMes, nuevoAnio);
+    onChange(iso, edad);
+  };
+
+  const mesTexto = MESES.find((m) => m.val === mes)?.completo || mes;
+  const textoImpresion =
+    dia && mes && anio
+      ? `${dia} / ${mesTexto} / ${anio}`
+      : value && !value.includes("AAAA")
+        ? value
+        : "";
+
+  return (
+    <div className={`w-full ${className}`}>
+      {/* Vista en pantalla: 3 selectores sencillos y claros */}
+      <div className="grid grid-cols-3 gap-1 print:hidden">
+        <select
+          value={dia}
+          onChange={(e) => manejarCambio(e.target.value, mes, anio)}
+          className={`${inputBase} cursor-pointer px-1 py-1.5 text-xs md:text-sm`}
+          title="Día de nacimiento"
+        >
+          <option value="">Día</option>
+          {DIAS.map((d) => (
+            <option key={d} value={d}>
+              {parseInt(d, 10)}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={mes}
+          onChange={(e) => manejarCambio(dia, e.target.value, anio)}
+          className={`${inputBase} cursor-pointer px-1 py-1.5 text-xs md:text-sm`}
+          title="Mes de nacimiento"
+        >
+          <option value="">Mes</option>
+          {MESES.map((m) => (
+            <option key={m.val} value={m.val}>
+              {m.nombre}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={anio}
+          onChange={(e) => manejarCambio(dia, mes, e.target.value)}
+          className={`${inputBase} cursor-pointer px-1 py-1.5 text-xs md:text-sm`}
+          title="Año de nacimiento"
+        >
+          <option value="">Año</option>
+          {ANIOS.map((a) => (
+            <option key={a} value={a}>
+              {a}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Vista de impresión: texto limpio y perfectamente encuadrado */}
+      <div className="hidden h-7 items-center rounded border border-input px-2 text-xs font-medium text-foreground print:flex">
+        {textoImpresion}
+      </div>
     </div>
   );
 }

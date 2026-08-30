@@ -79,7 +79,7 @@ function Index() {
                     : "border border-border bg-background text-foreground"
                 }`}
               >
-                1. Paciente
+                1. Ficha
               </button>
               <button
                 type="button"
@@ -90,18 +90,18 @@ function Index() {
                     : "border border-border bg-background text-foreground"
                 }`}
               >
-                2. Doctor
+                2. Consulta
               </button>
             </div>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={alternar}
-                aria-label={tema === "dark" ? "Activar modo día" : "Activar modo noche"}
-                title={tema === "dark" ? "Modo día" : "Modo noche"}
+                aria-label={tema === "dark" ? "Activar modo claro" : "Activar modo oscuro"}
+                title={tema === "dark" ? "Claro" : "Oscuro"}
                 className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground print:hidden"
               >
-                {montado ? (tema === "dark" ? "Modo día" : "Modo noche") : "Modo noche"}
+                {montado ? (tema === "dark" ? "Claro" : "Oscuro") : "Oscuro"}
               </button>
               <button
                 type="button"

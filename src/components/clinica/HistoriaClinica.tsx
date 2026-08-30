@@ -6,6 +6,7 @@ import {
   FilaOpciones,
   Lista,
   Seccion,
+  SelectorFechaNacimiento,
   SelectorSiNo,
   Texto,
   TextoNumerico,
@@ -99,11 +100,19 @@ export function HistoriaClinica({
           <Campo label="Fecha" className="md:col-span-1 print:col-span-1">
             <Texto type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
           </Campo>
-          <Campo label="Fecha de nacimiento" className="md:col-span-1 print:col-span-1">
-            <Texto
-              type="date"
+          <Campo
+            label="Fecha de nacimiento (Día / Mes / Año)"
+            className="md:col-span-1 print:col-span-1"
+          >
+            <SelectorFechaNacimiento
               value={val("nacimiento")}
-              onChange={(e) => set("nacimiento")(e.target.value)}
+              onChange={(nuevaFecha, edadCalculada) => {
+                setCampos((c) => ({
+                  ...c,
+                  nacimiento: nuevaFecha,
+                  ...(edadCalculada ? { edad: edadCalculada } : {}),
+                }));
+              }}
             />
           </Campo>
           <Campo label="Edad" className="md:col-span-1 print:col-span-1">
