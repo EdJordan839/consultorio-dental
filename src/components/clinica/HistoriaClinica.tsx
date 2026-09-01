@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   AreaTexto,
   Campo,
-  CasillasMultiples,
   FilaOpciones,
   Lista,
   Seccion,
@@ -47,7 +46,6 @@ export function HistoriaClinica({
   const [campos, setCampos] = useState<Str>({});
   const set = (k: string) => (v: string) => setCampos((c) => ({ ...c, [k]: v }));
   const val = (k: string) => campos[k] ?? "";
-  const [motivos, setMotivos] = useState<string[]>([]);
 
   // Se transcribe al recuadro de alergias cuando se marca "Si" y se escribe el medicamento.
   const ALERGIA = "Alergia a algún medicamento";
@@ -159,42 +157,59 @@ export function HistoriaClinica({
               onChange={(e) => set("telefonoContacto")(e.target.value)}
             />
           </Campo>
-        </div>
-        <div>
-          <p className="mb-1 text-xs font-medium text-muted-foreground">Motivo de consulta</p>
-          <CasillasMultiples
-            options={MOTIVO_CONSULTA}
-            values={motivos}
-            onToggle={(o) =>
-              setMotivos((m) => (m.includes(o) ? m.filter((x) => x !== o) : [...m, o]))
+          <Campo
+            label="Motivo de consulta"
+            className={
+              val("motivoConsulta") === "Otro"
+                ? "col-span-full md:col-span-3 print:col-span-3"
+                : "col-span-full md:col-span-6 print:col-span-6"
             }
-          />
+          >
+            <Lista
+              options={MOTIVO_CONSULTA}
+              value={val("motivoConsulta")}
+              onChange={set("motivoConsulta")}
+              placeholder="-- Seleccione motivo de consulta --"
+            />
+          </Campo>
+          {val("motivoConsulta") === "Otro" && (
+            <Campo
+              label="Especifique otro motivo"
+              className="col-span-full md:col-span-3 print:col-span-3"
+            >
+              <Texto
+                value={val("motivoConsultaOtro")}
+                placeholder="Escriba el motivo de consulta..."
+                onChange={(e) => set("motivoConsultaOtro")(e.target.value)}
+              />
+            </Campo>
+          )}
         </div>
       </Seccion>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Seccion titulo="ANTECEDENTES HEREDOFAMILIARES">
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {HEREDOFAMILIARES.map((l) => (
-              <Campo key={l} label={l}>
-                <Texto
-                  placeholder="Enfermedades o antecedentes..."
-                  value={val(`hf_${l}`)}
-                  onChange={(e) => set(`hf_${l}`)(e.target.value)}
-                />
-              </Campo>
-            ))}
-          </div>
-        </Seccion>
+      <Seccion titulo="ANTECEDENTES HEREDOFAMILIARES">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 print:grid-cols-3 print:gap-1.5">
+          {HEREDOFAMILIARES.map((l) => (
+            <Campo key={l} label={l}>
+              <Texto
+                placeholder="Enfermedades o antecedentes..."
+                value={val(`hf_${l}`)}
+                onChange={(e) => set(`hf_${l}`)(e.target.value)}
+              />
+            </Campo>
+          ))}
+        </div>
+      </Seccion>
 
-        <Seccion titulo="ANTECEDENTES PERSONALES NO PATOLÓGICOS">
+      <Seccion titulo="ANTECEDENTES PERSONALES NO PATOLÓGICOS">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 print:grid-cols-2 print:gap-1.5">
           {NO_PATOLOGICOS.map((l) => (
             <Campo key={l} label={l}>
               <Texto value={val(`np_${l}`)} onChange={(e) => set(`np_${l}`)(e.target.value)} />
             </Campo>
           ))}
-        </Seccion>
-      </div>
+        </div>
+      </Seccion>
 
       <Seccion titulo="ANTECEDENTES PERSONALES PATOLÓGICOS">
         <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 print:grid-cols-2 print:gap-1.5">

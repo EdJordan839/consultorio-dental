@@ -36,6 +36,7 @@ export const MOTIVO_CONSULTA = [
   "Se me rompio un diente",
   "Extracción",
   "Dientes flojos",
+  "Otro",
 ];
 
 export const SI_NO = ["Si", "No"];

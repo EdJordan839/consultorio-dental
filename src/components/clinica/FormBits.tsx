@@ -21,28 +21,49 @@ export function Campo({
   className?: string;
 }) {
   return (
-    <label className={`flex flex-col gap-1 ${className}`}>
+    <div className={`flex flex-col gap-1 ${className}`}>
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
       {children}
-    </label>
+    </div>
   );
 }
 
 const inputBase =
   "w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30";
 
-export function Texto(props: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={`${inputBase} ${props.className ?? ""}`} />;
+export function Texto({
+  autoComplete = "off",
+  autoCorrect = "off",
+  spellCheck = false,
+  className = "",
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <input
+      autoComplete={autoComplete}
+      autoCorrect={autoCorrect}
+      spellCheck={spellCheck}
+      {...props}
+      className={`${inputBase} ${className}`}
+    />
+  );
 }
 
 /** Campo que abre el teclado numérico en celular/tablet. */
 export function TextoNumerico({
   tipo = "numero",
+  autoComplete = "off",
+  autoCorrect = "off",
+  spellCheck = false,
+  className = "",
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { tipo?: "numero" | "telefono" }) {
   const esTel = tipo === "telefono";
   return (
     <input
+      autoComplete={autoComplete}
+      autoCorrect={autoCorrect}
+      spellCheck={spellCheck}
       {...props}
       type="text"
       inputMode={esTel ? "tel" : "numeric"}
@@ -54,13 +75,29 @@ export function TextoNumerico({
         if (limpio !== e.target.value) e.target.value = limpio;
         props.onChange?.(e);
       }}
-      className={`${inputBase} ${props.className ?? ""}`}
+      className={`${inputBase} ${className}`}
     />
   );
 }
 
-export function AreaTexto(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea rows={3} {...props} className={`${inputBase} ${props.className ?? ""}`} />;
+export function AreaTexto({
+  autoComplete = "off",
+  autoCorrect = "off",
+  spellCheck = false,
+  className = "",
+  rows = 3,
+  ...props
+}: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <textarea
+      rows={rows}
+      autoComplete={autoComplete}
+      autoCorrect={autoCorrect}
+      spellCheck={spellCheck}
+      {...props}
+      className={`${inputBase} ${className}`}
+    />
+  );
 }
 
 export function Lista({
