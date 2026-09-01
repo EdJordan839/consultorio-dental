@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
@@ -102,6 +102,56 @@ export function AreaTexto({
       spellCheck={spellCheck}
       {...props}
       className={`${inputBase} ${className}`}
+    />
+  );
+}
+
+/** Área de texto autoajustable y compacta para antecedentes y notas: no corta el texto horizontalmente */
+export function AreaTextoCompacta({
+  autoComplete = "off",
+  autoCorrect = "off",
+  autoCapitalize = "sentences",
+  spellCheck = false,
+  className = "",
+  rows = 1,
+  value = "",
+  onChange,
+  placeholder = "",
+  ...props
+}: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const ajustarAltura = () => {
+    const el = textareaRef.current;
+    if (el) {
+      el.style.height = "auto";
+      const scrollH = el.scrollHeight;
+      if (scrollH > 0) {
+        el.style.height = `${scrollH}px`;
+      }
+    }
+  };
+
+  useEffect(() => {
+    ajustarAltura();
+  }, [value]);
+
+  return (
+    <textarea
+      ref={textareaRef}
+      rows={rows}
+      value={value}
+      onChange={(e) => {
+        ajustarAltura();
+        onChange?.(e);
+      }}
+      placeholder={placeholder}
+      autoComplete={autoComplete}
+      autoCorrect={autoCorrect}
+      autoCapitalize={autoCapitalize}
+      spellCheck={spellCheck}
+      className={`${inputBase} min-h-[34px] resize-none overflow-hidden py-1.5 leading-snug break-words print:min-h-0 print:py-0.5 print:text-[6.5pt] ${className}`}
+      {...props}
     />
   );
 }

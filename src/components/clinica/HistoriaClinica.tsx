@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   AreaTexto,
+  AreaTextoCompacta,
   Campo,
   FilaOpciones,
   Lista,
@@ -191,7 +192,7 @@ export function HistoriaClinica({
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 print:grid-cols-3 print:gap-1.5">
           {HEREDOFAMILIARES.map((l) => (
             <Campo key={l} label={l}>
-              <Texto
+              <AreaTextoCompacta
                 placeholder="Enfermedades o antecedentes..."
                 value={val(`hf_${l}`)}
                 onChange={(e) => set(`hf_${l}`)(e.target.value)}
@@ -205,7 +206,11 @@ export function HistoriaClinica({
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 print:grid-cols-2 print:gap-1.5">
           {NO_PATOLOGICOS.map((l) => (
             <Campo key={l} label={l}>
-              <Texto value={val(`np_${l}`)} onChange={(e) => set(`np_${l}`)(e.target.value)} />
+              <AreaTextoCompacta
+                value={val(`np_${l}`)}
+                placeholder="Detalles..."
+                onChange={(e) => set(`np_${l}`)(e.target.value)}
+              />
             </Campo>
           ))}
         </div>
@@ -229,10 +234,11 @@ export function HistoriaClinica({
                   <SelectorSiNo value={val(`ap_${l}`)} onChange={set(`ap_${l}`)} />
                 </div>
                 <div className="mt-1.5 print:mt-0.5">
-                  <Texto
+                  <AreaTextoCompacta
                     value={val(`apObs_${l}`)}
+                    placeholder="Observaciones / medicamentos..."
                     onChange={(e) => set(`apObs_${l}`)(e.target.value)}
-                    className="h-7 bg-background px-2 py-0.5 text-xs print:h-5 print:text-[6.5pt]"
+                    className="min-h-[28px] bg-background px-2 py-1 text-xs print:min-h-0 print:py-0.5 print:text-[6.5pt]"
                   />
                 </div>
               </div>
@@ -259,10 +265,11 @@ export function HistoriaClinica({
               <SelectorSiNo value={val("gineco")} onChange={set("gineco")} />
             </div>
             <div className="mt-1.5 print:mt-0.5">
-              <Texto
+              <AreaTextoCompacta
                 value={val("ginecoObs")}
+                placeholder="Observaciones..."
                 onChange={(e) => set("ginecoObs")(e.target.value)}
-                className="h-7 bg-background px-2 py-0.5 text-xs print:h-5 print:text-[6.5pt]"
+                className="min-h-[28px] bg-background px-2 py-1 text-xs print:min-h-0 print:py-0.5 print:text-[6.5pt]"
               />
             </div>
           </div>

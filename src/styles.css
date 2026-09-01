@@ -274,6 +274,11 @@
 
   textarea {
     min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    resize: none !important;
   }
 
   section,
