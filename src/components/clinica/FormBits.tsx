@@ -3,10 +3,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 export function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="rounded-lg border border-border bg-card print:break-inside-avoid">
-      <h2 className="rounded-t-lg border-b border-border bg-secondary px-4 py-2 text-sm font-semibold uppercase tracking-wide text-secondary-foreground">
+      <h2 className="rounded-t-lg border-b border-border bg-secondary px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wide text-secondary-foreground print:px-2 print:py-0.5">
         {titulo}
       </h2>
-      <div className="space-y-3 p-4">{children}</div>
+      <div className="space-y-2.5 p-3 sm:p-3.5 print:p-1.5">{children}</div>
     </section>
   );
 }
@@ -21,7 +21,7 @@ export function Campo({
   className?: string;
 }) {
   return (
-    <div className={`flex flex-col gap-1 ${className}`}>
+    <div className={`flex flex-col gap-0.5 ${className}`}>
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
       {children}
     </div>
@@ -29,7 +29,7 @@ export function Campo({
 }
 
 const inputBase =
-  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30";
+  "w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-sm text-foreground outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30";
 
 export function Texto({
   autoComplete = "off",

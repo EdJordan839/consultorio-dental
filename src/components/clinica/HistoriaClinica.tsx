@@ -56,30 +56,33 @@ export function HistoriaClinica({
       : "";
 
   return (
-    <div className="space-y-4">
-      <header className="rounded-lg border border-border bg-card p-4 print:break-inside-avoid">
-        <h1 className="text-center text-xl font-bold tracking-wide text-foreground">
+    <div className="space-y-3 print:space-y-1.5">
+      <header className="rounded-lg border border-border bg-card p-3 print:p-1.5 print:break-inside-avoid">
+        <h1 className="text-center text-lg font-bold tracking-wide text-foreground print:text-[9pt] sm:text-xl">
           {CONSULTORIO.titulo}
         </h1>
-        <div className="mt-3 grid gap-3 md:grid-cols-2">
-          <div className="text-xs leading-5 text-muted-foreground">
+        <div className="mt-2 grid gap-2 md:grid-cols-2 print:mt-1 print:gap-1">
+          <div className="text-xs leading-4.5 text-muted-foreground print:text-[6pt] print:leading-tight">
             <p className="font-semibold text-foreground">{CONSULTORIO.nombre}</p>
             <p>{CONSULTORIO.domicilio}</p>
             <p>
               {CONSULTORIO.cedula} &nbsp; {CONSULTORIO.telefono}
             </p>
             <p>{CONSULTORIO.responsable}</p>
-            <RelojDispositivo className="mt-1" />
+            <RelojDispositivo className="mt-0.5" />
           </div>
-          <div className="rounded-md border border-border p-2">
-            <p className="text-xs font-semibold text-foreground">{CONSULTORIO.alergiasTitulo}</p>
+          <div className="flex flex-col justify-between rounded-md border border-border p-2">
+            <p className="text-xs font-semibold text-foreground print:text-[6pt]">
+              {CONSULTORIO.alergiasTitulo}
+            </p>
             <AreaTexto
               rows={2}
               value={val("alergias")}
               onChange={(e) => set("alergias")(e.target.value)}
+              className="mt-1"
             />
             {alergiaMedicamento && (
-              <p className="mt-1 rounded bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive">
+              <p className="mt-1 rounded bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive print:text-[5.5pt]">
                 {alergiaMedicamento}
               </p>
             )}
@@ -88,7 +91,7 @@ export function HistoriaClinica({
       </header>
 
       <Seccion titulo="Datos del paciente">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-6 print:grid-cols-6">
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-6 print:grid-cols-6 print:gap-1">
           <Campo
             label="Nombres y apellidos"
             className="col-span-full md:col-span-6 print:col-span-6"
@@ -320,22 +323,28 @@ export function HistoriaClinica({
       </Seccion>
 
       <Seccion titulo="Observaciones">
-        <AreaTexto
-          rows={4}
+        <AreaTextoCompacta
+          rows={2}
           value={val("observaciones")}
+          placeholder="Observaciones generales, recomendaciones o indicaciones..."
           onChange={(e) => set("observaciones")(e.target.value)}
+          className="min-h-[48px] print:min-h-[28px]"
         />
       </Seccion>
 
-      <div className="grid gap-8 pt-8 md:grid-cols-2 print:break-inside-avoid">
+      <div className="grid grid-cols-2 gap-4 pt-4 print:gap-4 print:pt-3 print:break-inside-avoid">
         <div className="text-center">
-          <div className="mx-auto mb-2 border-t border-foreground" />
-          <p className="text-xs text-foreground">{CONSULTORIO.firmaPaciente}</p>
+          <div className="mx-auto mb-1.5 w-4/5 border-t border-foreground print:mb-1 print:w-3/4" />
+          <p className="text-xs text-foreground print:text-[6.5pt]">{CONSULTORIO.firmaPaciente}</p>
         </div>
         <div className="text-center">
-          <div className="mx-auto mb-2 border-t border-foreground" />
-          <p className="text-xs font-semibold text-foreground">{CONSULTORIO.firmaDoctor}</p>
-          <p className="text-xs text-muted-foreground">{CONSULTORIO.firmaDoctorCed}</p>
+          <div className="mx-auto mb-1.5 w-4/5 border-t border-foreground print:mb-1 print:w-3/4" />
+          <p className="text-xs font-semibold text-foreground print:text-[6.5pt]">
+            {CONSULTORIO.firmaDoctor}
+          </p>
+          <p className="text-xs text-muted-foreground print:text-[5.5pt]">
+            {CONSULTORIO.firmaDoctorCed}
+          </p>
         </div>
       </div>
     </div>
