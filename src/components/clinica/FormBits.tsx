@@ -281,13 +281,13 @@ export function Opciones({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 print:flex-nowrap print:gap-x-1.5 print:gap-y-0 print:shrink-0">
       {options.map((o) => {
         const seleccionado = value === o;
         return (
           <label
             key={o}
-            className="flex cursor-pointer select-none items-center gap-1 text-xs text-foreground touch-manipulation sm:text-sm print:text-[6.5pt]"
+            className="flex cursor-pointer select-none items-center gap-1 text-xs text-foreground touch-manipulation sm:text-sm print:gap-0.5 print:text-[6.5pt]"
           >
             <input
               type="radio"
@@ -328,7 +328,7 @@ export function FilaOpciones({
   extra?: ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-1 items-center gap-1 border-b border-border/60 py-1.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4 print:border-border/30 print:py-0.5">
+    <div className="grid grid-cols-1 items-center gap-1 border-b border-border/60 py-1.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4 print:grid-cols-[1fr_auto] print:gap-1 print:border-border/30 print:py-0.5">
       <span className="text-sm text-foreground print:text-[6.5pt] print:leading-tight">
         {label}
       </span>

@@ -304,8 +304,10 @@ export function HistoriaClinica({
               ))}
               {i === 2 && (
                 <>
-                  <div className="flex items-center gap-2 border-b border-border/60 py-1.5">
-                    <span className="text-sm text-foreground">{OTRA_LABEL}</span>
+                  <div className="flex items-center gap-2 border-b border-border/60 py-1.5 print:border-border/30 print:py-0.5">
+                    <span className="text-sm text-foreground print:text-[6.5pt] print:shrink-0">
+                      {OTRA_LABEL}
+                    </span>
                     <Texto value={val("otra")} onChange={(e) => set("otra")(e.target.value)} />
                   </div>
                   <FilaOpciones
