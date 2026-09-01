@@ -300,7 +300,11 @@ export function Odontograma({
   };
 
   const inicio = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignorar si el navegador no permite captura directa de puntero
+    }
     dibujando.current = true;
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext("2d")!;
@@ -361,6 +365,13 @@ export function Odontograma({
   const fin = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!dibujando.current) return;
     dibujando.current = false;
+    try {
+      if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignorar
+    }
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext("2d")!;
     const p = punto(e);

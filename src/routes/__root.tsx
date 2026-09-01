@@ -76,15 +76,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      {
+        name: "viewport",
+        content: "width=device-width, initial-scale=1, viewport-fit=cover",
+      },
+      { title: "Historia Clínica Odontológica" },
+      {
+        name: "description",
+        content:
+          "Digitalización e impresión de formatos de historia clínica y odontograma para consultorio odontológico.",
+      },
+      { name: "author", content: "Consultorio Odontológico" },
+      { property: "og:title", content: "Historia Clínica Odontológica" },
+      {
+        property: "og:description",
+        content:
+          "Digitalización e impresión de formatos de historia clínica y odontograma para consultorio odontológico.",
+      },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
     ],
     links: [
       {

@@ -34,6 +34,7 @@ const inputBase =
 export function Texto({
   autoComplete = "off",
   autoCorrect = "off",
+  autoCapitalize = "sentences",
   spellCheck = false,
   className = "",
   ...props
@@ -42,6 +43,7 @@ export function Texto({
     <input
       autoComplete={autoComplete}
       autoCorrect={autoCorrect}
+      autoCapitalize={autoCapitalize}
       spellCheck={spellCheck}
       {...props}
       className={`${inputBase} ${className}`}
@@ -54,6 +56,7 @@ export function TextoNumerico({
   tipo = "numero",
   autoComplete = "off",
   autoCorrect = "off",
+  autoCapitalize = "off",
   spellCheck = false,
   className = "",
   ...props
@@ -63,6 +66,7 @@ export function TextoNumerico({
     <input
       autoComplete={autoComplete}
       autoCorrect={autoCorrect}
+      autoCapitalize={autoCapitalize}
       spellCheck={spellCheck}
       {...props}
       type="text"
@@ -83,6 +87,7 @@ export function TextoNumerico({
 export function AreaTexto({
   autoComplete = "off",
   autoCorrect = "off",
+  autoCapitalize = "sentences",
   spellCheck = false,
   className = "",
   rows = 3,
@@ -93,6 +98,7 @@ export function AreaTexto({
       rows={rows}
       autoComplete={autoComplete}
       autoCorrect={autoCorrect}
+      autoCapitalize={autoCapitalize}
       spellCheck={spellCheck}
       {...props}
       className={`${inputBase} ${className}`}
@@ -140,7 +146,7 @@ export function SelectorSiNo({
 }) {
   return (
     <div
-      className={`inline-flex shrink-0 items-center rounded-md border border-input bg-background/90 p-0.5 shadow-xs ${className}`}
+      className={`inline-flex shrink-0 select-none items-center rounded-md border border-input bg-background/90 p-0.5 shadow-xs touch-manipulation ${className}`}
     >
       <button
         type="button"
@@ -182,7 +188,10 @@ export function Opciones({
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-1">
       {options.map((o) => (
-        <label key={o} className="flex items-center gap-1.5 text-sm text-foreground">
+        <label
+          key={o}
+          className="flex cursor-pointer select-none items-center gap-1.5 text-sm text-foreground touch-manipulation"
+        >
           <input
             type="radio"
             name={name}
@@ -233,7 +242,10 @@ export function CasillasMultiples({
   return (
     <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
       {options.map((o) => (
-        <label key={o} className="flex items-center gap-2 text-sm text-foreground">
+        <label
+          key={o}
+          className="flex cursor-pointer select-none items-center gap-2 text-sm text-foreground touch-manipulation"
+        >
           <input
             type="checkbox"
             checked={values.includes(o)}
