@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { ChevronUp, Menu } from "lucide-react";
 import { HistoriaClinica } from "@/components/clinica/HistoriaClinica";
 import { Exploracion } from "@/components/clinica/Exploracion";
 import { DialogoImpresion } from "@/components/clinica/DialogoImpresion";
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [paso, setPaso] = useState<1 | 2>(1);
+  const [mostrarBarra, setMostrarBarra] = useState(false);
   const { tema, alternar, montado } = useTema();
   const [nombre, setNombre] = useState("");
   const [fecha, setFecha] = useState("");
@@ -68,50 +70,80 @@ function Index() {
           ref={areaRef}
           className="px-4 py-6 print:max-w-none print:px-0 print:py-0"
         >
-          <nav className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 print:hidden">
-            <div className="flex gap-2">
+          {/* Botón único sin texto para mostrar / ocultar la barra */}
+          <div className="mb-3 flex items-center justify-between print:hidden">
+            <button
+              type="button"
+              id="boton-toggle-menu"
+              onClick={() => setMostrarBarra((prev) => !prev)}
+              aria-label={mostrarBarra ? "Ocultar barra" : "Mostrar barra"}
+              title={mostrarBarra ? "Ocultar barra" : "Mostrar barra"}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground shadow-xs transition-colors hover:bg-accent focus:outline-hidden focus:ring-2 focus:ring-ring"
+            >
+              {mostrarBarra ? <ChevronUp className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+
+            {!mostrarBarra && (
               <button
                 type="button"
-                onClick={() => setPaso(1)}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium ${
-                  paso === 1
-                    ? "bg-primary text-primary-foreground"
-                    : "border border-border bg-background text-foreground"
-                }`}
-              >
-                1. Ficha
-              </button>
-              <button
-                type="button"
-                onClick={() => setPaso(2)}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium ${
-                  paso === 2
-                    ? "bg-primary text-primary-foreground"
-                    : "border border-border bg-background text-foreground"
-                }`}
-              >
-                2. Consulta
-              </button>
-            </div>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={alternar}
-                aria-label={tema === "dark" ? "Activar modo claro" : "Activar modo oscuro"}
-                title={tema === "dark" ? "Claro" : "Oscuro"}
-                className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground print:hidden"
-              >
-                {montado ? (tema === "dark" ? "Claro" : "Oscuro") : "Oscuro"}
-              </button>
-              <button
-                type="button"
+                id="boton-imprimir-compacto"
                 onClick={() => setAvisoAbierto(true)}
-                className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+                className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:opacity-90"
               >
                 Imprimir {paso === 1 ? "historia clínica" : "exploración"}
               </button>
+            )}
+          </div>
+
+          {/* Barra de opciones */}
+          {mostrarBarra && (
+            <div className="mb-4 print:hidden">
+              <nav className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-xs">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPaso(1)}
+                    className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                      paso === 1
+                        ? "bg-primary text-primary-foreground"
+                        : "border border-border bg-background text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    1. Ficha
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPaso(2)}
+                    className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                      paso === 2
+                        ? "bg-primary text-primary-foreground"
+                        : "border border-border bg-background text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    2. Consulta
+                  </button>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={alternar}
+                    aria-label={tema === "dark" ? "Activar modo claro" : "Activar modo oscuro"}
+                    title={tema === "dark" ? "Claro" : "Oscuro"}
+                    className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
+                  >
+                    {montado ? (tema === "dark" ? "Claro" : "Oscuro") : "Oscuro"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAvisoAbierto(true)}
+                    className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90"
+                  >
+                    Imprimir {paso === 1 ? "historia clínica" : "exploración"}
+                  </button>
+                </div>
+              </nav>
             </div>
-          </nav>
+          )}
 
           {paso === 1 ? (
             <HistoriaClinica
