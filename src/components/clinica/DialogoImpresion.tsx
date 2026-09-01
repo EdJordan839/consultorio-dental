@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { Info } from "lucide-react";
+import { esNavegadorIntegradoIOS } from "@/lib/dispositivo";
 
 export function DialogoImpresion({
   abierto,
@@ -10,6 +12,7 @@ export function DialogoImpresion({
   onConfirmar: () => void;
 }) {
   const confirmarRef = useRef<HTMLButtonElement>(null);
+  const esInApp = esNavegadorIntegradoIOS();
 
   useEffect(() => {
     if (!abierto) return;
@@ -49,6 +52,17 @@ export function DialogoImpresion({
         <p className="mt-2 text-xs text-muted-foreground">
           Por favor asegúrate de haber llenado y revisado toda la información antes de continuar.
         </p>
+
+        {esInApp && (
+          <div className="mt-3 flex items-start gap-2.5 rounded-md border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-900 dark:text-amber-200">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <p>
+              Para imprimir correctamente en iOS, si la app bloquea la orden, abre esta página en{" "}
+              <strong>Safari</strong>.
+            </p>
+          </div>
+        )}
+
         <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"

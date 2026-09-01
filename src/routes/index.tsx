@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ChevronUp, Menu } from "lucide-react";
+import { ChevronUp, Menu, RotateCcw } from "lucide-react";
 import { HistoriaClinica } from "@/components/clinica/HistoriaClinica";
 import { Exploracion } from "@/components/clinica/Exploracion";
 import { DialogoImpresion } from "@/components/clinica/DialogoImpresion";
 import { imprimirEnUnaHoja } from "@/lib/impresion";
+import { esNavegadorIntegradoIOS } from "@/lib/dispositivo";
 import { useTema } from "@/hooks/useTema";
 
 export const Route = createFileRoute("/")({
@@ -37,6 +38,8 @@ export const Route = createFileRoute("/")({
 function Index() {
   const [paso, setPaso] = useState<1 | 2>(1);
   const [mostrarBarra, setMostrarBarra] = useState(false);
+  const [haIntentadoImprimir, setHaIntentadoImprimir] = useState(false);
+  const [esInAppIOS, setEsInAppIOS] = useState(false);
   const { tema, alternar, montado } = useTema();
   const [nombre, setNombre] = useState("");
   const [fecha, setFecha] = useState("");
@@ -52,8 +55,9 @@ function Index() {
     setClaveFormulario((k) => k + 1);
   };
 
-  // Fecha actual del dispositivo (en useEffect para no romper la hidratación).
+  // Fecha actual y detección de navegador integrado
   useEffect(() => {
+    setEsInAppIOS(esNavegadorIntegradoIOS());
     setFecha((f) => {
       if (f) return f;
       const d = new Date();
@@ -62,8 +66,23 @@ function Index() {
     });
   }, []);
 
+  const ejecutarImpresionDirecta = () => {
+    setHaIntentadoImprimir(true);
+    imprimirEnUnaHoja(areaRef.current, reiniciarFormulario);
+  };
+
   return (
     <div className="min-h-screen bg-background print:min-h-0">
+      {/* Indicación discreta si está dentro de un navegador integrado en iOS (WhatsApp, Facebook, etc.) */}
+      {esInAppIOS && (
+        <div className="border-b border-amber-500/20 bg-amber-500/10 px-4 py-2 text-center text-xs text-amber-900 print:hidden dark:text-amber-200">
+          <span>
+            Para imprimir correctamente, si tu aplicación no abre la vista de impresión, abre esta
+            página en <strong>Safari</strong>.
+          </span>
+        </div>
+      )}
+
       <div id="marco-impresion" className="mx-auto max-w-5xl">
         <div
           id="area-impresion"
@@ -71,7 +90,7 @@ function Index() {
           className="px-4 py-6 print:max-w-none print:px-0 print:py-0"
         >
           {/* Botón único sin texto para mostrar / ocultar la barra */}
-          <div className="mb-3 flex items-center justify-between print:hidden">
+          <div className="mb-3 flex items-center justify-between gap-2 print:hidden">
             <button
               type="button"
               id="boton-toggle-menu"
@@ -83,16 +102,32 @@ function Index() {
               {mostrarBarra ? <ChevronUp className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
 
-            {!mostrarBarra && (
-              <button
-                type="button"
-                id="boton-imprimir-compacto"
-                onClick={() => setAvisoAbierto(true)}
-                className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:opacity-90"
-              >
-                Imprimir {paso === 1 ? "historia clínica" : "exploración"}
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              {/* Botón de reintento directo visible cuando se ha intentado imprimir previamente */}
+              {haIntentadoImprimir && (
+                <button
+                  type="button"
+                  id="boton-reintentar-impresion"
+                  onClick={ejecutarImpresionDirecta}
+                  title="Reintentar imprimir directamente"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary shadow-xs transition-colors hover:bg-primary/20"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Imprimir nuevamente</span>
+                </button>
+              )}
+
+              {!mostrarBarra && (
+                <button
+                  type="button"
+                  id="boton-imprimir-compacto"
+                  onClick={() => setAvisoAbierto(true)}
+                  className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:opacity-90"
+                >
+                  Imprimir {paso === 1 ? "historia clínica" : "exploración"}
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Barra de opciones */}
@@ -169,7 +204,7 @@ function Index() {
         onCancelar={() => setAvisoAbierto(false)}
         onConfirmar={() => {
           setAvisoAbierto(false);
-          setTimeout(() => imprimirEnUnaHoja(areaRef.current, reiniciarFormulario), 0);
+          ejecutarImpresionDirecta();
         }}
       />
     </div>

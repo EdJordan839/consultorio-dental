@@ -130,13 +130,9 @@ export function Exploracion({
         </h1>
         <div className="mt-3 text-xs leading-5 text-muted-foreground">
           <p className="font-semibold text-foreground">{CONSULTORIO_EXPLORACION.nombre}</p>
+          <p>{CONSULTORIO_EXPLORACION.domicilio}</p>
           <p>
-            {CONSULTORIO_EXPLORACION.domicilio1}
-            {CONSULTORIO_EXPLORACION.telefono}
-          </p>
-          <p>
-            {CONSULTORIO_EXPLORACION.domicilio2}
-            {CONSULTORIO_EXPLORACION.cedula}
+            {CONSULTORIO_EXPLORACION.cedula} &nbsp; {CONSULTORIO_EXPLORACION.telefono}
           </p>
           <p>{CONSULTORIO_EXPLORACION.responsable}</p>
           <RelojDispositivo className="mt-1" />

@@ -1,4 +1,5 @@
-/** Abre la impresión; ejecuta alTerminar una vez enviada la impresión para limpiar el formulario. */
+/** Abre la impresión síncronamente en respuesta directa al clic del usuario;
+ * ejecuta alTerminar una vez concluida la impresión para limpiar el formulario. */
 export function imprimirEnUnaHoja(el: HTMLElement | null, alTerminar?: () => void) {
   if (!el) return;
 
@@ -11,6 +12,7 @@ export function imprimirEnUnaHoja(el: HTMLElement | null, alTerminar?: () => voi
       }
     };
 
+    // Escuchar evento estándar de finalización de impresión
     const handleAfterPrint = () => {
       window.removeEventListener("afterprint", handleAfterPrint);
       ejecutarLimpieza();
@@ -18,11 +20,24 @@ export function imprimirEnUnaHoja(el: HTMLElement | null, alTerminar?: () => voi
 
     window.addEventListener("afterprint", handleAfterPrint, { once: true });
 
-    // Respaldo por si el navegador o iframe no dispara afterprint
-    setTimeout(() => {
-      ejecutarLimpieza();
-    }, 1500);
+    // En algunos navegadores móviles (iOS Safari), matchMedia('print') detecta cuando se cierra el diálogo
+    if (window.matchMedia) {
+      const mediaQueryList = window.matchMedia("print");
+      const mediaHandler = (mql: MediaQueryListEvent) => {
+        if (!mql.matches) {
+          mediaQueryList.removeEventListener("change", mediaHandler);
+          ejecutarLimpieza();
+        }
+      };
+      mediaQueryList.addEventListener("change", mediaHandler);
+    }
   }
 
-  window.print();
+  // LLAMADA SÍNCRONA DIRECTA: Es crucial para iOS Safari no retrasar window.print()
+  // con setTimeout para no perder el contexto de activación directa del usuario.
+  try {
+    window.print();
+  } catch (error) {
+    console.error("Error al invocar impresión:", error);
+  }
 }

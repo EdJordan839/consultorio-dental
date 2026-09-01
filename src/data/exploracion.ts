@@ -4,10 +4,9 @@ export const EXPLORACION_TITULO = "Formato de exploración intraoral y extraoral
 
 export const CONSULTORIO_EXPLORACION = {
   nombre: "Consultorio dental Dr. Saul David Porras Balderrama",
-  domicilio1: "Domicilio:  Calle Ignacio Allende #3618 Colonia ",
-  domicilio2: "Linss 31020 Chihuahua, Chihuahua",
-  telefono: "Teléfono  6141328041",
-  cedula: "       Cédula Profesional: 10890148",
+  domicilio: "Domicilio: Calle Ignacio Allende 3618 Linnss #31020 Chihuahua, Chih.",
+  cedula: "Cédula Profesional: 10890148",
+  telefono: "Teléfono: 6141328041",
   responsable: "Responsable Sanitario: Dr. Saul David Porras Balderrama",
 };
 

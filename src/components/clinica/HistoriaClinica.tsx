@@ -65,13 +65,9 @@ export function HistoriaClinica({
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           <div className="text-xs leading-5 text-muted-foreground">
             <p className="font-semibold text-foreground">{CONSULTORIO.nombre}</p>
+            <p>{CONSULTORIO.domicilio}</p>
             <p>
-              {CONSULTORIO.domicilio1}
-              {CONSULTORIO.telefono}
-            </p>
-            <p>
-              {CONSULTORIO.domicilio2}
-              {CONSULTORIO.cedula}
+              {CONSULTORIO.cedula} &nbsp; {CONSULTORIO.telefono}
             </p>
             <p>{CONSULTORIO.responsable}</p>
             <RelojDispositivo className="mt-1" />
