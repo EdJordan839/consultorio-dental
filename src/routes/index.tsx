@@ -68,7 +68,7 @@ function Index() {
 
   const ejecutarImpresionDirecta = () => {
     setHaIntentadoImprimir(true);
-    imprimirEnUnaHoja(areaRef.current, reiniciarFormulario);
+    imprimirEnUnaHoja(areaRef.current);
   };
 
   return (
@@ -159,6 +159,22 @@ function Index() {
                   </button>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          "¿Deseas vaciar el formulario para iniciar un nuevo paciente?",
+                        )
+                      ) {
+                        reiniciarFormulario();
+                      }
+                    }}
+                    title="Vaciar formulario para nuevo paciente"
+                    className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
+                  >
+                    Nuevo paciente
+                  </button>
                   <button
                     type="button"
                     onClick={alternar}

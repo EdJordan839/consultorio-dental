@@ -37,17 +37,26 @@ export function Texto({
   autoCapitalize = "sentences",
   spellCheck = false,
   className = "",
+  value = "",
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <input
-      autoComplete={autoComplete}
-      autoCorrect={autoCorrect}
-      autoCapitalize={autoCapitalize}
-      spellCheck={spellCheck}
-      {...props}
-      className={`${inputBase} ${className}`}
-    />
+    <>
+      <input
+        autoComplete={autoComplete}
+        autoCorrect={autoCorrect}
+        autoCapitalize={autoCapitalize}
+        spellCheck={spellCheck}
+        value={value}
+        {...props}
+        className={`${inputBase} print:hidden ${className}`}
+      />
+      <div
+        className={`hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0.5 text-[6.5pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+      >
+        {value ? String(value) : ""}
+      </div>
+    </>
   );
 }
 
@@ -59,28 +68,37 @@ export function TextoNumerico({
   autoCapitalize = "off",
   spellCheck = false,
   className = "",
+  value = "",
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { tipo?: "numero" | "telefono" }) {
   const esTel = tipo === "telefono";
   return (
-    <input
-      autoComplete={autoComplete}
-      autoCorrect={autoCorrect}
-      autoCapitalize={autoCapitalize}
-      spellCheck={spellCheck}
-      {...props}
-      type="text"
-      inputMode={esTel ? "tel" : "numeric"}
-      pattern={esTel ? "[0-9()+\\-\\s]*" : "[0-9]*"}
-      onChange={(e) => {
-        const limpio = esTel
-          ? e.target.value.replace(/[^0-9()+\-\s]/g, "")
-          : e.target.value.replace(/[^0-9]/g, "");
-        if (limpio !== e.target.value) e.target.value = limpio;
-        props.onChange?.(e);
-      }}
-      className={`${inputBase} ${className}`}
-    />
+    <>
+      <input
+        autoComplete={autoComplete}
+        autoCorrect={autoCorrect}
+        autoCapitalize={autoCapitalize}
+        spellCheck={spellCheck}
+        value={value}
+        {...props}
+        type="text"
+        inputMode={esTel ? "tel" : "numeric"}
+        pattern={esTel ? "[0-9()+\\-\\s]*" : "[0-9]*"}
+        onChange={(e) => {
+          const limpio = esTel
+            ? e.target.value.replace(/[^0-9()+\-\s]/g, "")
+            : e.target.value.replace(/[^0-9]/g, "");
+          if (limpio !== e.target.value) e.target.value = limpio;
+          props.onChange?.(e);
+        }}
+        className={`${inputBase} print:hidden ${className}`}
+      />
+      <div
+        className={`hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0.5 text-[6.5pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+      >
+        {value ? String(value) : ""}
+      </div>
+    </>
   );
 }
 
@@ -91,22 +109,35 @@ export function AreaTexto({
   spellCheck = false,
   className = "",
   rows = 3,
+  value = "",
+  onChange,
+  placeholder = "",
   ...props
 }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
-    <textarea
-      rows={rows}
-      autoComplete={autoComplete}
-      autoCorrect={autoCorrect}
-      autoCapitalize={autoCapitalize}
-      spellCheck={spellCheck}
-      {...props}
-      className={`${inputBase} ${className}`}
-    />
+    <>
+      <textarea
+        rows={rows}
+        autoComplete={autoComplete}
+        autoCorrect={autoCorrect}
+        autoCapitalize={autoCapitalize}
+        spellCheck={spellCheck}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        {...props}
+        className={`${inputBase} print:hidden ${className}`}
+      />
+      <div
+        className={`hidden min-h-[22px] w-full border-b border-black/80 px-0.5 py-0.5 text-[6.5pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+      >
+        {value ? String(value) : ""}
+      </div>
+    </>
   );
 }
 
-/** Área de texto autoajustable y compacta para antecedentes y notas: no corta el texto horizontalmente */
+/** Área de texto autoajustable y compacta para antecedentes y notas: no corta el texto horizontalmente ni en impresión */
 export function AreaTextoCompacta({
   autoComplete = "off",
   autoCorrect = "off",
@@ -137,22 +168,29 @@ export function AreaTextoCompacta({
   }, [value]);
 
   return (
-    <textarea
-      ref={textareaRef}
-      rows={rows}
-      value={value}
-      onChange={(e) => {
-        ajustarAltura();
-        onChange?.(e);
-      }}
-      placeholder={placeholder}
-      autoComplete={autoComplete}
-      autoCorrect={autoCorrect}
-      autoCapitalize={autoCapitalize}
-      spellCheck={spellCheck}
-      className={`${inputBase} min-h-[34px] resize-none overflow-hidden py-1.5 leading-snug break-words print:min-h-0 print:py-0.5 print:text-[6.5pt] ${className}`}
-      {...props}
-    />
+    <>
+      <textarea
+        ref={textareaRef}
+        rows={rows}
+        value={value}
+        onChange={(e) => {
+          ajustarAltura();
+          onChange?.(e);
+        }}
+        placeholder={placeholder}
+        autoComplete={autoComplete}
+        autoCorrect={autoCorrect}
+        autoCapitalize={autoCapitalize}
+        spellCheck={spellCheck}
+        className={`${inputBase} min-h-[34px] resize-none overflow-hidden py-1.5 leading-snug break-words print:hidden ${className}`}
+        {...props}
+      />
+      <div
+        className={`hidden min-h-[14px] w-full border-b border-black/80 px-0.5 py-0.5 text-[6.5pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+      >
+        {value ? String(value) : ""}
+      </div>
+    </>
   );
 }
 
@@ -170,18 +208,25 @@ export function Lista({
   className?: string;
 }) {
   return (
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className={`${inputBase} ${className}`}
-    >
-      <option value="">{placeholder}</option>
-      {options.map((o) => (
-        <option key={o} value={o}>
-          {o}
-        </option>
-      ))}
-    </select>
+    <>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={`${inputBase} print:hidden ${className}`}
+      >
+        <option value="">{placeholder}</option>
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+      <div
+        className={`hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0.5 text-[6.5pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+      >
+        {value || ""}
+      </div>
+    </>
   );
 }
 
@@ -196,29 +241,29 @@ export function SelectorSiNo({
 }) {
   return (
     <div
-      className={`inline-flex shrink-0 select-none items-center rounded-md border border-input bg-background/90 p-0.5 shadow-xs touch-manipulation ${className}`}
+      className={`inline-flex shrink-0 select-none items-center rounded-md border border-input bg-background/90 p-0.5 shadow-xs touch-manipulation print:border-none print:bg-transparent print:p-0 print:gap-1.5 ${className}`}
     >
       <button
         type="button"
         onClick={() => onChange(value === "Si" ? "" : "Si")}
-        className={`rounded px-2.5 py-0.5 text-xs font-semibold transition-colors print:px-1.5 print:py-0 print:text-[7pt] ${
+        className={`rounded px-2.5 py-0.5 text-xs font-semibold transition-colors ${
           value === "Si"
-            ? "bg-orange-500 text-white font-bold shadow-xs hover:bg-orange-600 print:border print:border-black print:bg-black print:text-white"
-            : "text-muted-foreground hover:bg-accent hover:text-foreground"
-        }`}
+            ? "bg-orange-500 text-white font-bold shadow-xs hover:bg-orange-600 print:border print:border-black print:bg-black print:text-white print:font-bold"
+            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-300 print:text-neutral-400"
+        } print:px-1.5 print:py-0 print:text-[6.5pt]`}
       >
-        Sí
+        {value === "Si" ? "✓ Sí" : "Sí"}
       </button>
       <button
         type="button"
         onClick={() => onChange(value === "No" ? "" : "No")}
-        className={`rounded px-2.5 py-0.5 text-xs font-semibold transition-colors print:px-1.5 print:py-0 print:text-[7pt] ${
+        className={`rounded px-2.5 py-0.5 text-xs font-semibold transition-colors ${
           value === "No"
-            ? "bg-emerald-600 text-white font-bold shadow-xs hover:bg-emerald-700 print:border print:border-black print:bg-gray-200 print:text-black"
-            : "text-muted-foreground hover:bg-accent hover:text-foreground"
-        }`}
+            ? "bg-emerald-600 text-white font-bold shadow-xs hover:bg-emerald-700 print:border-2 print:border-black print:bg-neutral-200 print:text-black print:font-bold"
+            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-300 print:text-neutral-400"
+        } print:px-1.5 print:py-0 print:text-[6.5pt]`}
       >
-        No
+        {value === "No" ? "✓ No" : "No"}
       </button>
     </div>
   );
@@ -236,22 +281,33 @@ export function Opciones({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-1">
-      {options.map((o) => (
-        <label
-          key={o}
-          className="flex cursor-pointer select-none items-center gap-1.5 text-sm text-foreground touch-manipulation"
-        >
-          <input
-            type="radio"
-            name={name}
-            checked={value === o}
-            onChange={() => onChange(o)}
-            className="h-4 w-4 accent-primary"
-          />
-          {o}
-        </label>
-      ))}
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      {options.map((o) => {
+        const seleccionado = value === o;
+        return (
+          <label
+            key={o}
+            className="flex cursor-pointer select-none items-center gap-1 text-xs text-foreground touch-manipulation sm:text-sm print:text-[6.5pt]"
+          >
+            <input
+              type="radio"
+              name={name}
+              checked={seleccionado}
+              onChange={() => onChange(o)}
+              className="h-3.5 w-3.5 accent-primary print:hidden"
+            />
+            {/* Indicador visual de impresión: círculo marcado nítido */}
+            <span
+              className={`hidden h-2.5 w-2.5 shrink-0 items-center justify-center rounded-full border border-black text-[5pt] font-black leading-none print:inline-flex ${
+                seleccionado ? "bg-black text-white" : "bg-white"
+              }`}
+            >
+              {seleccionado ? "•" : ""}
+            </span>
+            <span className={seleccionado ? "font-bold text-black" : "text-neutral-700"}>{o}</span>
+          </label>
+        );
+      })}
     </div>
   );
 }
@@ -272,8 +328,10 @@ export function FilaOpciones({
   extra?: ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-1 items-center gap-1 border-b border-border/60 py-1.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4">
-      <span className="text-sm text-foreground">{label}</span>
+    <div className="grid grid-cols-1 items-center gap-1 border-b border-border/60 py-1.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4 print:border-border/30 print:py-0.5">
+      <span className="text-sm text-foreground print:text-[6.5pt] print:leading-tight">
+        {label}
+      </span>
       <Opciones name={name} options={options} value={value} onChange={onChange} />
       {extra}
     </div>
@@ -290,21 +348,32 @@ export function CasillasMultiples({
   onToggle: (v: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
-      {options.map((o) => (
-        <label
-          key={o}
-          className="flex cursor-pointer select-none items-center gap-2 text-sm text-foreground touch-manipulation"
-        >
-          <input
-            type="checkbox"
-            checked={values.includes(o)}
-            onChange={() => onToggle(o)}
-            className="h-4 w-4 accent-primary"
-          />
-          {o}
-        </label>
-      ))}
+    <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3 print:gap-x-3 print:gap-y-0.5">
+      {options.map((o) => {
+        const checked = values.includes(o);
+        return (
+          <label
+            key={o}
+            className="flex cursor-pointer select-none items-center gap-1.5 text-xs text-foreground touch-manipulation sm:text-sm print:text-[6.5pt]"
+          >
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={() => onToggle(o)}
+              className="h-3.5 w-3.5 accent-primary print:hidden"
+            />
+            {/* Casilla de impresión nítida */}
+            <span
+              className={`hidden h-2.5 w-2.5 shrink-0 items-center justify-center rounded-xs border border-black text-[5.5pt] font-black leading-none print:inline-flex ${
+                checked ? "bg-black text-white font-bold" : "bg-white"
+              }`}
+            >
+              {checked ? "✓" : ""}
+            </span>
+            <span className={checked ? "font-bold text-black" : "text-neutral-800"}>{o}</span>
+          </label>
+        );
+      })}
     </div>
   );
 }
@@ -455,8 +524,8 @@ export function SelectorFechaNacimiento({
         </select>
       </div>
 
-      {/* Vista de impresión: texto limpio y perfectamente encuadrado */}
-      <div className="hidden h-7 items-center rounded border border-input px-2 text-xs font-medium text-foreground print:flex">
+      {/* Vista de impresión: texto limpio y perfectamente encuadrado con la misma línea y tipografía */}
+      <div className="hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0.5 text-[6.5pt] leading-tight text-black whitespace-pre-wrap break-words print:block">
         {textoImpresion}
       </div>
     </div>
