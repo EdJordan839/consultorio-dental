@@ -296,14 +296,12 @@ export function Opciones({
               onChange={() => onChange(o)}
               className="h-3.5 w-3.5 accent-primary print:hidden"
             />
-            {/* Indicador visual de impresión: círculo marcado nítido */}
+            {/* Indicador visual de impresión: círculo completamente negro sólido */}
             <span
-              className={`hidden h-2.5 w-2.5 shrink-0 items-center justify-center rounded-full border border-black text-[5pt] font-black leading-none print:inline-flex ${
-                seleccionado ? "bg-black text-white" : "bg-white"
+              className={`hidden h-2.5 w-2.5 shrink-0 rounded-full border border-black print:inline-flex ${
+                seleccionado ? "bg-black" : "bg-white"
               }`}
-            >
-              {seleccionado ? "•" : ""}
-            </span>
+            />
             <span className={seleccionado ? "font-bold text-black" : "text-neutral-700"}>{o}</span>
           </label>
         );
