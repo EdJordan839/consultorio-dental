@@ -267,10 +267,14 @@ export function Exploracion({
         />
       </Seccion>
 
-      <div className="pt-8 text-center print:break-inside-avoid">
-        <div className="mx-auto mb-2 max-w-sm border-t border-foreground" />
-        <p className="text-xs font-semibold text-foreground">{CONSULTORIO.firmaDoctor}</p>
-        <p className="text-xs text-muted-foreground">{CONSULTORIO.firmaDoctorCed}</p>
+      <div className="pt-8 text-center print:pt-2 print:break-inside-avoid">
+        <div className="mx-auto mb-2 max-w-sm border-t border-black print:mb-0.5 print:max-w-xs" />
+        <p className="text-xs font-semibold text-foreground print:text-[6pt] print:leading-tight">
+          {CONSULTORIO.firmaDoctor}
+        </p>
+        <p className="text-xs text-muted-foreground print:text-[5pt] print:leading-tight">
+          {CONSULTORIO.firmaDoctorCed}
+        </p>
       </div>
     </div>
   );

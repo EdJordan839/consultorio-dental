@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronUp, Menu, RotateCcw } from "lucide-react";
 import { HistoriaClinica } from "@/components/clinica/HistoriaClinica";
 import { Exploracion } from "@/components/clinica/Exploracion";
-import { DialogoImpresion } from "@/components/clinica/DialogoImpresion";
 import { imprimirEnUnaHoja } from "@/lib/impresion";
 import { esNavegadorIntegradoIOS } from "@/lib/dispositivo";
 import { useTema } from "@/hooks/useTema";
@@ -44,7 +43,6 @@ function Index() {
   const [nombre, setNombre] = useState("");
   const [fecha, setFecha] = useState("");
   const [claveFormulario, setClaveFormulario] = useState(0);
-  const [avisoAbierto, setAvisoAbierto] = useState(false);
   const areaRef = useRef<HTMLDivElement>(null);
 
   const reiniciarFormulario = () => {
@@ -121,7 +119,7 @@ function Index() {
                 <button
                   type="button"
                   id="boton-imprimir-compacto"
-                  onClick={() => setAvisoAbierto(true)}
+                  onClick={ejecutarImpresionDirecta}
                   className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:opacity-90"
                 >
                   Imprimir {paso === 1 ? "historia clínica" : "exploración"}
@@ -186,7 +184,7 @@ function Index() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setAvisoAbierto(true)}
+                    onClick={ejecutarImpresionDirecta}
                     className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90"
                   >
                     Imprimir {paso === 1 ? "historia clínica" : "exploración"}
@@ -215,14 +213,6 @@ function Index() {
           )}
         </div>
       </div>
-      <DialogoImpresion
-        abierto={avisoAbierto}
-        onCancelar={() => setAvisoAbierto(false)}
-        onConfirmar={() => {
-          setAvisoAbierto(false);
-          ejecutarImpresionDirecta();
-        }}
-      />
     </div>
   );
 }

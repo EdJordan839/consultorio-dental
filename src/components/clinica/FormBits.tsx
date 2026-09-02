@@ -21,8 +21,10 @@ export function Campo({
   className?: string;
 }) {
   return (
-    <div className={`flex flex-col gap-0.5 ${className}`}>
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+    <div className={`flex flex-col gap-0.5 print:gap-0 ${className}`}>
+      <span className="text-xs font-medium text-muted-foreground print:text-[5.5pt] print:leading-none print:text-black">
+        {label}
+      </span>
       {children}
     </div>
   );
@@ -52,7 +54,7 @@ export function Texto({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0.5 text-[6.5pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[14px] w-full border-b border-black/80 px-0.5 py-0 text-[6pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
         {value ? String(value) : ""}
       </div>
@@ -94,7 +96,7 @@ export function TextoNumerico({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0.5 text-[6.5pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[14px] w-full border-b border-black/80 px-0.5 py-0 text-[6pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
         {value ? String(value) : ""}
       </div>
@@ -129,7 +131,7 @@ export function AreaTexto({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[22px] w-full border-b border-black/80 px-0.5 py-0.5 text-[6.5pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[14px] w-full border-b border-black/80 px-0.5 py-0 text-[6pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
         {value ? String(value) : ""}
       </div>
@@ -186,7 +188,7 @@ export function AreaTextoCompacta({
         {...props}
       />
       <div
-        className={`hidden min-h-[14px] w-full border-b border-black/80 px-0.5 py-0.5 text-[6.5pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[12px] w-full border-b border-black/80 px-0.5 py-0 text-[6pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
         {value ? String(value) : ""}
       </div>
@@ -287,7 +289,7 @@ export function Opciones({
         return (
           <label
             key={o}
-            className="flex cursor-pointer select-none items-center gap-1 text-xs text-foreground touch-manipulation sm:text-sm print:gap-0.5 print:text-[6.5pt]"
+            className="flex cursor-pointer select-none items-center gap-1 text-xs text-foreground touch-manipulation sm:text-sm print:gap-0.5 print:text-[5.8pt]"
           >
             <input
               type="radio"
@@ -298,7 +300,7 @@ export function Opciones({
             />
             {/* Indicador visual de impresión: círculo completamente negro sólido */}
             <span
-              className={`hidden h-2.5 w-2.5 shrink-0 rounded-full border border-black print:inline-flex ${
+              className={`hidden h-2.5 w-2.5 shrink-0 rounded-full border border-black print:inline-flex print:h-2 print:w-2 ${
                 seleccionado ? "bg-black" : "bg-white"
               }`}
             />
@@ -326,8 +328,8 @@ export function FilaOpciones({
   extra?: ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-1 items-center gap-1 border-b border-border/60 py-1.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4 print:grid-cols-[1fr_auto] print:gap-1 print:border-border/30 print:py-0.5">
-      <span className="text-sm text-foreground print:text-[6.5pt] print:leading-tight">
+    <div className="grid grid-cols-1 items-center gap-1 border-b border-border/60 py-1.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4 print:grid-cols-[1fr_auto] print:gap-1 print:border-border/30 print:py-[1px]">
+      <span className="text-sm text-foreground print:text-[5.8pt] print:leading-tight">
         {label}
       </span>
       <Opciones name={name} options={options} value={value} onChange={onChange} />
@@ -523,7 +525,7 @@ export function SelectorFechaNacimiento({
       </div>
 
       {/* Vista de impresión: texto limpio y perfectamente encuadrado con la misma línea y tipografía */}
-      <div className="hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0.5 text-[6.5pt] leading-tight text-black whitespace-pre-wrap break-words print:block">
+      <div className="hidden min-h-[14px] w-full border-b border-black/80 px-0.5 py-0 text-[6pt] leading-tight text-black whitespace-pre-wrap break-words print:block">
         {textoImpresion}
       </div>
     </div>
