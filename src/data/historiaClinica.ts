@@ -3,7 +3,7 @@
 export const CONSULTORIO = {
   titulo: "HISTORIA CLINICA GENERAL",
   nombre: "Consultorio dental Dr. Saul David Porras Balderrama",
-  domicilio: "Domicilio: Calle Ignacio Allende 3618 Linnss #31020 Chihuahua, Chih.",
+  domicilio: "Domicilio: Calle Ignacio Allende #3618 Linss 31020 Chihuahua, Chih.",
   cedula: "Cédula Profesional: 10890148",
   telefono: "Teléfono: 6141328041",
   responsable: "Responsable Sanitario: Dr. Saul David Porras Balderrama",
@@ -51,6 +51,74 @@ export const HEREDOFAMILIARES = [
 ];
 
 export const NO_PATOLOGICOS = ["Inmunizaciones", "Control de signos vitales y somatometría"];
+
+export interface SignoVitalDef {
+  id: string;
+  etiqueta: string;
+  unidad: string;
+  placeholder: string;
+  ancho?: string;
+  inputMode?: "numeric" | "decimal" | "text";
+}
+
+export const SIGNOS_VITALES: SignoVitalDef[] = [
+  {
+    id: "spo2",
+    etiqueta: "SpO2",
+    unidad: "SpO2",
+    placeholder: "98",
+    inputMode: "numeric",
+    ancho: "w-14",
+  },
+  {
+    id: "ppm",
+    etiqueta: "Pulso",
+    unidad: "ppm",
+    placeholder: "80",
+    inputMode: "numeric",
+    ancho: "w-14",
+  },
+  {
+    id: "rpm",
+    etiqueta: "Resp.",
+    unidad: "rpm",
+    placeholder: "18",
+    inputMode: "numeric",
+    ancho: "w-14",
+  },
+  {
+    id: "mmhg",
+    etiqueta: "P.A.",
+    unidad: "mmHg",
+    placeholder: "120/80",
+    inputMode: "text",
+    ancho: "w-20",
+  },
+  {
+    id: "temp",
+    etiqueta: "Temp.",
+    unidad: "°C",
+    placeholder: "36.5",
+    inputMode: "decimal",
+    ancho: "w-14",
+  },
+  {
+    id: "mts",
+    etiqueta: "Talla",
+    unidad: "mts",
+    placeholder: "1.70",
+    inputMode: "decimal",
+    ancho: "w-14",
+  },
+  {
+    id: "kg",
+    etiqueta: "Peso",
+    unidad: "kg",
+    placeholder: "70",
+    inputMode: "decimal",
+    ancho: "w-14",
+  },
+];
 
 export const PATOLOGICOS = [
   "Hospitalizaciones en los últimos 2 años",
