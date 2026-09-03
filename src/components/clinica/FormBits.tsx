@@ -454,11 +454,7 @@ export function SelectorFechaNacimiento({
     return edad >= 0 && edad <= 125 ? String(edad) : undefined;
   };
 
-  const manejarCambio = (
-    nuevoDiaRaw?: string,
-    nuevoMesRaw?: string,
-    nuevoAnioRaw?: string,
-  ) => {
+  const manejarCambio = (nuevoDiaRaw?: string, nuevoMesRaw?: string, nuevoAnioRaw?: string) => {
     const nuevoDia = nuevoDiaRaw ?? "";
     const nuevoMes = nuevoMesRaw ?? "";
     const nuevoAnio = nuevoAnioRaw ?? "";
