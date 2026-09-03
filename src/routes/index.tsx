@@ -6,7 +6,6 @@ import { Exploracion } from "@/components/clinica/Exploracion";
 import {
   imprimirEnUnaHoja,
   requiereAbrirPestanaCompleta,
-  urlImpresionPestanaCompleta,
 } from "@/lib/impresion";
 import { useTema } from "@/hooks/useTema";
 
@@ -44,8 +43,6 @@ function Index() {
   const [haIntentadoImprimir, setHaIntentadoImprimir] = useState(false);
   const [necesitaPestana, setNecesitaPestana] = useState(false);
   const [pestanaBloqueada, setPestanaBloqueada] = useState(false);
-  const [listoParaImprimir, setListoParaImprimir] = useState(false);
-  const [urlPestana, setUrlPestana] = useState("#");
   const [confirmandoReinicio, setConfirmandoReinicio] = useState(false);
   const { tema, alternar, montado } = useTema();
   const [nombre, setNombre] = useState("");
@@ -64,11 +61,6 @@ function Index() {
   // Fecha actual y detección de entorno (iOS embebido / pestaña completa)
   useEffect(() => {
     setNecesitaPestana(requiereAbrirPestanaCompleta());
-    setUrlPestana(urlImpresionPestanaCompleta());
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      setListoParaImprimir(params.get("imprimir") === "1");
-    }
     setFecha((f) => {
       if (f) return f;
       const d = new Date();
@@ -91,37 +83,17 @@ function Index() {
       {necesitaPestana && (
         <div className="border-b border-primary/20 bg-primary/10 px-4 py-2 text-center text-xs text-foreground print:hidden">
           <span>
-            En iPhone/iPad la impresión se abre en una pestaña completa de Safari.{" "}
+            En iPhone/iPad se abrirá una copia con tus datos. En esa copia usa{" "}
+            <strong>Compartir → Imprimir</strong>; el sitio no solicitará impresión automática.{" "}
             {pestanaBloqueada && (
               <>
-                Si no se abrió,{" "}
-                <a
-                  href={urlPestana}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold underline hover:text-primary"
-                >
-                  ábrela aquí
-                </a>{" "}
-                o usa <strong>Compartir → Imprimir</strong> en Safari.
+                Safari bloqueó la nueva pestaña. Autoriza las ventanas emergentes para este sitio
+                y vuelve a tocar Imprimir.
               </>
             )}
           </span>
         </div>
       )}
-
-      {listoParaImprimir && (
-        <div className="border-b border-border bg-card px-4 py-3 text-center print:hidden">
-          <button
-            type="button"
-            onClick={ejecutarImpresionDirecta}
-            className="w-full max-w-md rounded-lg bg-primary px-5 py-3 text-base font-semibold text-primary-foreground shadow-sm hover:opacity-90"
-          >
-            Imprimir ahora
-          </button>
-        </div>
-      )}
-
 
       <div id="marco-impresion" className="mx-auto max-w-5xl">
         <div
