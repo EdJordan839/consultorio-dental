@@ -557,7 +557,7 @@ export function Odontograma({
               type="button"
               onClick={() => toggleSeleccionDiente(d)}
               title={`Clic para seleccionar diente ${d}`}
-              className={`w-full rounded border px-0.5 py-0.5 text-[10px] font-semibold transition-all print:border-none print:bg-transparent print:p-0 print:text-[6.2pt] print:font-bold print:shadow-none ${
+              className={`w-full rounded border px-0.5 py-1 text-[11px] font-bold transition-all print:border-none print:bg-transparent print:p-0 print:text-[8pt] print:font-extrabold print:leading-none print:shadow-none ${
                 estaSeleccionado
                   ? "border-primary bg-primary text-primary-foreground shadow-sm ring-1 ring-primary"
                   : "border-border/80 bg-background text-foreground hover:border-primary/50 hover:bg-accent shadow-[0_1px_1px_rgba(0,0,0,0.03)]"
@@ -568,7 +568,7 @@ export function Odontograma({
             <select
               value={valores[d] ?? ""}
               onChange={(e) => cambioIndividual(d, e.target.value, valores, setValores, esSuperior)}
-              className={`w-full rounded border px-0.5 py-1 text-center text-[11px] font-medium transition-colors print:hidden ${
+              className={`w-full rounded border px-0.5 py-1 text-center text-xs font-semibold transition-colors print:hidden ${
                 valores[d]
                   ? "border-primary/50 bg-primary/5 text-foreground"
                   : "border-input bg-background text-foreground"
@@ -581,7 +581,7 @@ export function Odontograma({
                 </option>
               ))}
             </select>
-            <div className="hidden w-full text-center text-[6.5pt] font-semibold text-black border-b border-black/80 print:block">
+            <div className="hidden w-full text-center text-[7.8pt] font-extrabold text-black border-b border-black print:block print:leading-none print:py-0.5">
               {valores[d] || "-"}
             </div>
           </div>
@@ -890,11 +890,11 @@ export function Odontograma({
 
       {fila(DIENTES_SUPERIORES, superior, setSuperior, true)}
 
-      <div className="relative w-full overflow-hidden rounded-md border border-border bg-white print:rounded-none print:border-black/60 print:max-h-[145px] flex items-center justify-center">
+      <div className="relative w-full overflow-hidden rounded-md border border-border bg-white print:rounded-none print:border-black print:max-h-[215px] flex items-center justify-center">
         <img
           src={odontoAsset.url}
           alt="Odontograma: arcadas superior e inferior con numeración dental"
-          className="w-full select-none print:max-h-[145px] print:w-auto print:object-contain"
+          className="w-full select-none print:max-h-[215px] print:w-full print:object-contain"
           draggable={false}
           referrerPolicy="no-referrer"
         />
@@ -912,7 +912,7 @@ export function Odontograma({
 
       {/* Convenciones y nomenclatura */}
       <div className="rounded-md border border-border/70 bg-card p-2.5 print:rounded-none print:border-black/50 print:p-1 print:bg-transparent">
-        <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground print:text-[6pt] print:leading-tight print:text-black print:gap-x-2">
+        <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground print:text-[6.8pt] print:leading-tight print:text-black print:gap-x-2.5">
           <span className="font-semibold text-foreground print:text-black">
             Nomenclatura clínica:
           </span>
