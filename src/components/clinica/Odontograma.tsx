@@ -889,27 +889,30 @@ export function Odontograma({
         </div>
       </div>
 
-      {fila(DIENTES_SUPERIORES, superior, setSuperior, true)}
+      {/* Contenedor unificado del odontograma con columnas alineadas y proporción calibrada para consulta e impresión */}
+      <div className="mx-auto w-full max-w-2xl space-y-1 print:max-w-[132mm] print:space-y-0.5">
+        {fila(DIENTES_SUPERIORES, superior, setSuperior, true)}
 
-      <div className="relative w-full overflow-hidden rounded-md border border-border bg-white print:rounded-none print:border-black">
-        <img
-          src={odontoAsset.url}
-          alt="Odontograma: arcadas superior e inferior con numeración dental"
-          className="block w-full select-none"
-          draggable={false}
-          referrerPolicy="no-referrer"
-        />
-        <canvas
-          ref={canvasRef}
-          onPointerDown={inicio}
-          onPointerMove={mover}
-          onPointerUp={fin}
-          onPointerLeave={fin}
-          className="absolute inset-0 h-full w-full cursor-crosshair touch-none"
-        />
+        <div className="relative w-full overflow-hidden rounded-md border border-border bg-white print:rounded-none print:border-black">
+          <img
+            src={odontoAsset.url}
+            alt="Odontograma: arcadas superior e inferior con numeración dental"
+            className="block w-full select-none"
+            draggable={false}
+            referrerPolicy="no-referrer"
+          />
+          <canvas
+            ref={canvasRef}
+            onPointerDown={inicio}
+            onPointerMove={mover}
+            onPointerUp={fin}
+            onPointerLeave={fin}
+            className="absolute inset-0 h-full w-full cursor-crosshair touch-none"
+          />
+        </div>
+
+        {fila(DIENTES_INFERIORES, inferior, setInferior, false)}
       </div>
-
-      {fila(DIENTES_INFERIORES, inferior, setInferior, false)}
 
       {/* Convenciones y nomenclatura */}
       <div className="rounded-md border border-border/70 bg-card p-2.5 print:rounded-none print:border-black print:p-1 print:bg-transparent">
