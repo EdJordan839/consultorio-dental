@@ -891,11 +891,11 @@ export function Odontograma({
 
       {fila(DIENTES_SUPERIORES, superior, setSuperior, true)}
 
-      <div className="relative w-full overflow-hidden rounded-md border border-border bg-white print:rounded-none print:border-black print:max-h-[150px] flex items-center justify-center">
+      <div className="relative w-full overflow-hidden rounded-md border border-border bg-white print:rounded-none print:border-black">
         <img
           src={odontoAsset.url}
           alt="Odontograma: arcadas superior e inferior con numeración dental"
-          className="block w-full select-none print:max-h-[150px] print:w-auto print:object-contain"
+          className="block w-full select-none"
           draggable={false}
           referrerPolicy="no-referrer"
         />
