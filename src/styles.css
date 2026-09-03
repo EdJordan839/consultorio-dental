@@ -195,22 +195,22 @@
 
   @page {
     size: letter portrait;
-    margin: 4mm 5mm 3mm 5mm;
+    margin: 6mm 7mm 5mm 7mm;
   }
 
   html,
   body {
     background: #fff;
     color: #000;
-    font-size: 6pt;
+    font-size: 7.8pt;
+    line-height: 1.25;
     width: auto !important;
     height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;
   }
 
-  /* Maquetación física estable: sin zoom ni transformaciones, para que
-     Chromium y Safari no contabilicen alturas originales ni dividan en dos páginas. */
+  /* Maquetación física estable que aprovecha y cubre toda la hoja Carta */
   #marco-impresion {
     width: 100%;
     max-width: none;
@@ -234,50 +234,54 @@
     page-break-after: avoid !important;
   }
 
-  /* Compactación estricta para garantizar 1 sola página */
+  /* Espaciado proporcional y equilibrado para cubrir la totalidad de la hoja */
   #area-impresion > * {
-    margin-top: 0.08rem !important;
-    margin-bottom: 0.08rem !important;
+    margin-top: 0.22rem !important;
+    margin-bottom: 0.22rem !important;
   }
 
   #area-impresion section {
     border-radius: 4px !important;
+    border: 1px solid #000 !important;
   }
 
   #area-impresion section > div {
-    padding: 0.1rem 0.35rem !important;
+    padding: 0.22rem 0.45rem !important;
   }
 
   #area-impresion section > h2 {
-    padding: 0.04rem 0.35rem !important;
-    font-size: 6pt !important;
-    line-height: 1.05 !important;
-    letter-spacing: 0.02em !important;
+    padding: 0.12rem 0.45rem !important;
+    font-size: 7.5pt !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+    letter-spacing: 0.025em !important;
   }
 
   #area-impresion header {
-    padding: 0.12rem 0.35rem !important;
+    padding: 0.25rem 0.45rem !important;
     border-radius: 4px !important;
+    border: 1px solid #000 !important;
   }
 
   #area-impresion header h1 {
-    font-size: 8.5pt !important;
-    line-height: 1.05 !important;
-    margin-bottom: 0.04rem !important;
+    font-size: 11pt !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    margin-bottom: 0.1rem !important;
   }
 
   #area-impresion .space-y-4 > * + *,
   #area-impresion .space-y-3 > * + *,
   #area-impresion .space-y-2 > * + * {
-    margin-top: 0.08rem !important;
+    margin-top: 0.18rem !important;
   }
 
   #area-impresion .pt-8 {
-    padding-top: 0.25rem !important;
+    padding-top: 0.5rem !important;
   }
 
   #area-impresion .gap-8 {
-    gap: 0.5rem !important;
+    gap: 0.75rem !important;
   }
 
   input:not([type="radio"]):not([type="checkbox"]),

@@ -57,12 +57,12 @@ export function HistoriaClinica({
 
   return (
     <div className="space-y-3 print:space-y-1.5">
-      <header className="rounded-lg border border-border bg-card p-3 print:rounded-none print:border-black/50 print:p-1 print:break-inside-avoid">
-        <h1 className="text-center text-lg font-bold tracking-wide text-foreground print:text-[8pt] print:leading-tight sm:text-xl">
+      <header className="rounded-lg border border-border bg-card p-3 print:rounded-none print:border-black print:p-1.5 print:break-inside-avoid">
+        <h1 className="text-center text-lg font-bold tracking-wide text-foreground print:text-[11pt] print:leading-tight sm:text-xl">
           {CONSULTORIO.titulo}
         </h1>
-        <div className="mt-2 grid gap-2 md:grid-cols-2 print:mt-0.5 print:gap-1">
-          <div className="text-xs leading-4.5 text-muted-foreground print:text-[5.5pt] print:leading-tight print:text-black">
+        <div className="mt-2 grid gap-2 md:grid-cols-2 print:mt-1 print:gap-1.5">
+          <div className="text-xs leading-4.5 text-muted-foreground print:text-[7pt] print:leading-tight print:text-black">
             <p className="font-semibold text-foreground print:text-black">{CONSULTORIO.nombre}</p>
             <p>{CONSULTORIO.domicilio}</p>
             <p>
@@ -71,8 +71,8 @@ export function HistoriaClinica({
             <p>{CONSULTORIO.responsable}</p>
             <RelojDispositivo className="mt-0.5 print:mt-0" />
           </div>
-          <div className="flex flex-col justify-between rounded-md border border-border p-2 print:rounded-none print:border-black/40 print:p-1">
-            <p className="text-xs font-semibold text-foreground print:text-[5.5pt] print:leading-tight print:text-black">
+          <div className="flex flex-col justify-between rounded-md border border-border p-2 print:rounded-none print:border-black/60 print:p-1.5">
+            <p className="text-xs font-semibold text-foreground print:text-[7.5pt] print:leading-tight print:text-black">
               {CONSULTORIO.alergiasTitulo}
             </p>
             <AreaTexto
@@ -82,7 +82,7 @@ export function HistoriaClinica({
               className="mt-1 print:mt-0"
             />
             {alergiaMedicamento && (
-              <p className="mt-1 rounded bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive print:mt-0.5 print:bg-transparent print:p-0 print:text-[5pt] print:text-black">
+              <p className="mt-1 rounded bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive print:mt-0.5 print:bg-transparent print:p-0 print:text-[7pt] print:text-black">
                 {alergiaMedicamento}
               </p>
             )}
@@ -240,24 +240,24 @@ export function HistoriaClinica({
             return (
               <div
                 key={l}
-                className={`flex flex-col justify-between rounded-md border p-2 text-xs transition-colors print:rounded-none print:border-black/30 print:p-0.5 ${
+                className={`flex flex-col justify-between rounded-md border p-2 text-xs transition-colors print:rounded-none print:border-black/30 print:p-1 ${
                   esSi
                     ? "border-primary/40 bg-primary/5"
                     : "border-border/60 bg-secondary/15 hover:border-border"
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-xs font-medium leading-tight text-foreground print:text-[5.8pt] print:text-black">
+                  <span className="text-xs font-medium leading-tight text-foreground print:text-[7.2pt] print:text-black">
                     {l}
                   </span>
                   <SelectorSiNo value={val(`ap_${l}`)} onChange={set(`ap_${l}`)} />
                 </div>
-                <div className="mt-1.5 print:mt-0">
+                <div className="mt-1.5 print:mt-0.5">
                   <AreaTextoCompacta
                     value={val(`apObs_${l}`)}
                     placeholder="Observaciones / medicamentos..."
                     onChange={(e) => set(`apObs_${l}`)(e.target.value)}
-                    className="min-h-[28px] bg-background px-2 py-1 text-xs print:min-h-0 print:py-0 print:text-[6pt]"
+                    className="min-h-[28px] bg-background px-2 py-1 text-xs print:min-h-0 print:py-0 print:text-[7.5pt]"
                   />
                 </div>
               </div>
@@ -266,7 +266,7 @@ export function HistoriaClinica({
 
           {/* Ginecológico */}
           <div
-            className={`flex flex-col justify-between rounded-md border p-2 text-xs transition-colors print:rounded-none print:border-black/30 print:p-0.5 ${
+            className={`flex flex-col justify-between rounded-md border p-2 text-xs transition-colors print:rounded-none print:border-black/30 print:p-1 ${
               val("gineco") === "Si"
                 ? "border-primary/40 bg-primary/5"
                 : "border-border/60 bg-secondary/15 hover:border-border"
@@ -274,21 +274,21 @@ export function HistoriaClinica({
           >
             <div className="flex items-center justify-between gap-1">
               <div>
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground print:text-[5pt]">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground print:text-[6.5pt]">
                   {GINECOLOGICO_TITULO}
                 </span>
-                <span className="text-xs font-medium leading-tight text-foreground print:text-[5.8pt] print:text-black">
+                <span className="text-xs font-medium leading-tight text-foreground print:text-[7.2pt] print:text-black">
                   {GINECOLOGICO_PREGUNTA}
                 </span>
               </div>
               <SelectorSiNo value={val("gineco")} onChange={set("gineco")} />
             </div>
-            <div className="mt-1.5 print:mt-0">
+            <div className="mt-1.5 print:mt-0.5">
               <AreaTextoCompacta
                 value={val("ginecoObs")}
                 placeholder="Observaciones..."
                 onChange={(e) => set("ginecoObs")(e.target.value)}
-                className="min-h-[28px] bg-background px-2 py-1 text-xs print:min-h-0 print:py-0 print:text-[6pt]"
+                className="min-h-[28px] bg-background px-2 py-1 text-xs print:min-h-0 print:py-0 print:text-[7.5pt]"
               />
             </div>
           </div>
@@ -320,8 +320,8 @@ export function HistoriaClinica({
               ))}
               {i === 2 && (
                 <>
-                  <div className="flex items-center gap-2 border-b border-border/60 py-1.5 print:border-black/20 print:py-[1px]">
-                    <span className="text-sm text-foreground print:text-[5.8pt] print:shrink-0">
+                  <div className="flex items-center gap-2 border-b border-border/60 py-1.5 print:border-black/20 print:py-[2px]">
+                    <span className="text-sm text-foreground print:text-[7.2pt] print:shrink-0">
                       {OTRA_LABEL}
                     </span>
                     <Texto value={val("otra")} onChange={(e) => set("otra")(e.target.value)} />
@@ -346,23 +346,23 @@ export function HistoriaClinica({
           value={val("observaciones")}
           placeholder="Observaciones generales, recomendaciones o indicaciones..."
           onChange={(e) => set("observaciones")(e.target.value)}
-          className="min-h-[36px] print:min-h-[14px]"
+          className="min-h-[36px] print:min-h-[16px]"
         />
       </Seccion>
 
-      <div className="grid grid-cols-2 gap-4 pt-4 print:gap-4 print:pt-1.5 print:break-inside-avoid">
+      <div className="grid grid-cols-2 gap-4 pt-4 print:gap-4 print:pt-3 print:break-inside-avoid">
         <div className="text-center">
-          <div className="mx-auto mb-1.5 w-4/5 border-t border-black print:mb-0.5 print:w-3/4" />
-          <p className="text-xs text-foreground print:text-[5.8pt] print:leading-tight">
+          <div className="mx-auto mb-1.5 w-4/5 border-t border-black print:mb-1 print:w-3/4" />
+          <p className="text-xs text-foreground print:text-[7.5pt] print:leading-tight">
             {CONSULTORIO.firmaPaciente}
           </p>
         </div>
         <div className="text-center">
-          <div className="mx-auto mb-1.5 w-4/5 border-t border-black print:mb-0.5 print:w-3/4" />
-          <p className="text-xs font-semibold text-foreground print:text-[5.8pt] print:leading-tight">
+          <div className="mx-auto mb-1.5 w-4/5 border-t border-black print:mb-1 print:w-3/4" />
+          <p className="text-xs font-semibold text-foreground print:text-[7.5pt] print:leading-tight">
             {CONSULTORIO.firmaDoctor}
           </p>
-          <p className="text-xs text-muted-foreground print:text-[5pt] print:leading-tight">
+          <p className="text-xs text-muted-foreground print:text-[6.5pt] print:leading-tight">
             {CONSULTORIO.firmaDoctorCed}
           </p>
         </div>

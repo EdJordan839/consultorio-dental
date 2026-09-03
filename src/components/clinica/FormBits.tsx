@@ -22,7 +22,7 @@ export function Campo({
 }) {
   return (
     <div className={`flex flex-col gap-0.5 print:gap-0 ${className}`}>
-      <span className="text-xs font-medium text-muted-foreground print:text-[5.5pt] print:leading-none print:text-black">
+      <span className="text-xs font-medium text-muted-foreground print:text-[7pt] print:font-semibold print:leading-tight print:text-black">
         {label}
       </span>
       {children}
@@ -54,7 +54,7 @@ export function Texto({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[14px] w-full border-b border-black/80 px-0.5 py-0 text-[6pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
         {value ? String(value) : ""}
       </div>
@@ -96,7 +96,7 @@ export function TextoNumerico({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[14px] w-full border-b border-black/80 px-0.5 py-0 text-[6pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
         {value ? String(value) : ""}
       </div>
@@ -131,7 +131,7 @@ export function AreaTexto({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[14px] w-full border-b border-black/80 px-0.5 py-0 text-[6pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[18px] w-full border-b border-black/80 px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
         {value ? String(value) : ""}
       </div>
@@ -188,7 +188,7 @@ export function AreaTextoCompacta({
         {...props}
       />
       <div
-        className={`hidden min-h-[12px] w-full border-b border-black/80 px-0.5 py-0 text-[6pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
         {value ? String(value) : ""}
       </div>
@@ -224,7 +224,7 @@ export function Lista({
         ))}
       </select>
       <div
-        className={`hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0.5 text-[6.5pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0.5 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
         {value || ""}
       </div>
@@ -243,7 +243,7 @@ export function SelectorSiNo({
 }) {
   return (
     <div
-      className={`inline-flex shrink-0 select-none items-center rounded-md border border-input bg-background/90 p-0.5 shadow-xs touch-manipulation print:border-none print:bg-transparent print:p-0 print:gap-1.5 ${className}`}
+      className={`inline-flex shrink-0 select-none items-center rounded-md border border-input bg-background/90 p-0.5 shadow-xs touch-manipulation print:border-none print:bg-transparent print:p-0 print:gap-2 ${className}`}
     >
       <button
         type="button"
@@ -251,8 +251,8 @@ export function SelectorSiNo({
         className={`rounded px-2.5 py-0.5 text-xs font-semibold transition-colors ${
           value === "Si"
             ? "bg-orange-500 text-white font-bold shadow-xs hover:bg-orange-600 print:border print:border-black print:bg-black print:text-white print:font-bold"
-            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-300 print:text-neutral-400"
-        } print:px-1.5 print:py-0 print:text-[6.5pt]`}
+            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-400 print:text-neutral-500"
+        } print:px-2 print:py-0.5 print:text-[7.5pt]`}
       >
         {value === "Si" ? "✓ Sí" : "Sí"}
       </button>
@@ -262,8 +262,8 @@ export function SelectorSiNo({
         className={`rounded px-2.5 py-0.5 text-xs font-semibold transition-colors ${
           value === "No"
             ? "bg-emerald-600 text-white font-bold shadow-xs hover:bg-emerald-700 print:border-2 print:border-black print:bg-neutral-200 print:text-black print:font-bold"
-            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-300 print:text-neutral-400"
-        } print:px-1.5 print:py-0 print:text-[6.5pt]`}
+            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-400 print:text-neutral-500"
+        } print:px-2 print:py-0.5 print:text-[7.5pt]`}
       >
         {value === "No" ? "✓ No" : "No"}
       </button>
@@ -283,13 +283,13 @@ export function Opciones({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 print:flex-nowrap print:gap-x-1.5 print:gap-y-0 print:shrink-0">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 print:flex-nowrap print:gap-x-2 print:gap-y-0 print:shrink-0">
       {options.map((o) => {
         const seleccionado = value === o;
         return (
           <label
             key={o}
-            className="flex cursor-pointer select-none items-center gap-1 text-xs text-foreground touch-manipulation sm:text-sm print:gap-0.5 print:text-[5.8pt]"
+            className="flex cursor-pointer select-none items-center gap-1 text-xs text-foreground touch-manipulation sm:text-sm print:gap-1 print:text-[7.2pt]"
           >
             <input
               type="radio"
@@ -300,7 +300,7 @@ export function Opciones({
             />
             {/* Indicador visual de impresión: círculo completamente negro sólido */}
             <span
-              className={`hidden h-2.5 w-2.5 shrink-0 rounded-full border border-black print:inline-flex print:h-2 print:w-2 ${
+              className={`hidden h-2.5 w-2.5 shrink-0 rounded-full border border-black print:inline-flex print:h-2.5 print:w-2.5 ${
                 seleccionado ? "bg-black" : "bg-white"
               }`}
             />
@@ -328,8 +328,8 @@ export function FilaOpciones({
   extra?: ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-1 items-center gap-1 border-b border-border/60 py-1.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4 print:grid-cols-[1fr_auto] print:gap-1 print:border-border/30 print:py-[1px]">
-      <span className="text-sm text-foreground print:text-[5.8pt] print:leading-tight">
+    <div className="grid grid-cols-1 items-center gap-1 border-b border-border/60 py-1.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4 print:grid-cols-[1fr_auto] print:gap-1.5 print:border-border/40 print:py-[2px]">
+      <span className="text-sm text-foreground print:text-[7.2pt] print:leading-tight">
         {label}
       </span>
       <Opciones name={name} options={options} value={value} onChange={onChange} />
@@ -348,13 +348,13 @@ export function CasillasMultiples({
   onToggle: (v: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3 print:gap-x-3 print:gap-y-0.5">
+    <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3 print:gap-x-3 print:gap-y-1">
       {options.map((o) => {
         const checked = values.includes(o);
         return (
           <label
             key={o}
-            className="flex cursor-pointer select-none items-center gap-1.5 text-xs text-foreground touch-manipulation sm:text-sm print:text-[6.5pt]"
+            className="flex cursor-pointer select-none items-center gap-1.5 text-xs text-foreground touch-manipulation sm:text-sm print:text-[7.2pt]"
           >
             <input
               type="checkbox"
@@ -364,7 +364,7 @@ export function CasillasMultiples({
             />
             {/* Casilla de impresión nítida */}
             <span
-              className={`hidden h-2.5 w-2.5 shrink-0 items-center justify-center rounded-xs border border-black text-[5.5pt] font-black leading-none print:inline-flex ${
+              className={`hidden h-2.5 w-2.5 shrink-0 items-center justify-center rounded-xs border border-black text-[6pt] font-black leading-none print:inline-flex print:h-3 print:w-3 ${
                 checked ? "bg-black text-white font-bold" : "bg-white"
               }`}
             >
@@ -528,7 +528,7 @@ export function SelectorFechaNacimiento({
       </div>
 
       {/* Vista de impresión: texto limpio y perfectamente encuadrado con la misma línea y tipografía */}
-      <div className="hidden min-h-[14px] w-full border-b border-black/80 px-0.5 py-0 text-[6pt] leading-tight text-black whitespace-pre-wrap break-words print:block">
+      <div className="hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block">
         {textoImpresion}
       </div>
     </div>

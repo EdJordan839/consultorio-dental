@@ -566,7 +566,7 @@ export function Odontograma({
                 </option>
               ))}
             </select>
-            <div className="hidden w-full text-center text-[6pt] font-semibold text-black border-b border-black/60 print:block">
+            <div className="hidden w-full text-center text-[7.5pt] font-semibold text-black border-b border-black/80 print:block">
               {valores[d] || "-"}
             </div>
           </div>

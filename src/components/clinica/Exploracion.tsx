@@ -123,12 +123,12 @@ export function Exploracion({
   };
 
   return (
-    <div className="space-y-4 print:space-y-1">
-      <header className="rounded-lg border border-border bg-card p-4 print:rounded-none print:border-black/50 print:p-1 print:break-inside-avoid">
-        <h1 className="text-center text-xl font-bold tracking-wide text-foreground print:text-[8pt] print:leading-tight">
+    <div className="space-y-4 print:space-y-1.5">
+      <header className="rounded-lg border border-border bg-card p-4 print:rounded-none print:border-black print:p-1.5 print:break-inside-avoid">
+        <h1 className="text-center text-xl font-bold tracking-wide text-foreground print:text-[11pt] print:leading-tight">
           {EXPLORACION_TITULO}
         </h1>
-        <div className="mt-3 text-xs leading-5 text-muted-foreground print:mt-0.5 print:text-[5.5pt] print:leading-tight print:text-black">
+        <div className="mt-3 text-xs leading-5 text-muted-foreground print:mt-1 print:text-[7pt] print:leading-tight print:text-black">
           <p className="font-semibold text-foreground print:text-black">
             {CONSULTORIO_EXPLORACION.nombre}
           </p>
@@ -139,7 +139,7 @@ export function Exploracion({
           <p>{CONSULTORIO_EXPLORACION.responsable}</p>
           <RelojDispositivo className="mt-1 print:mt-0" />
         </div>
-        <div className="mt-3 grid gap-3 md:grid-cols-3 print:mt-0.5 print:gap-1.5">
+        <div className="mt-3 grid gap-3 md:grid-cols-3 print:mt-1 print:gap-1.5">
           <Campo label="Nombres y apellidos" className="md:col-span-2 print:col-span-2">
             <Texto value={nombre} onChange={(e) => setNombre(e.target.value)} />
           </Campo>
@@ -269,12 +269,12 @@ export function Exploracion({
         />
       </Seccion>
 
-      <div className="pt-8 text-center print:pt-2 print:break-inside-avoid">
-        <div className="mx-auto mb-2 max-w-sm border-t border-black print:mb-0.5 print:max-w-xs" />
-        <p className="text-xs font-semibold text-foreground print:text-[6pt] print:leading-tight">
+      <div className="pt-8 text-center print:pt-4 print:break-inside-avoid">
+        <div className="mx-auto mb-2 max-w-sm border-t border-black print:mb-1 print:max-w-xs" />
+        <p className="text-xs font-semibold text-foreground print:text-[7.5pt] print:leading-tight">
           {CONSULTORIO.firmaDoctor}
         </p>
-        <p className="text-xs text-muted-foreground print:text-[5pt] print:leading-tight">
+        <p className="text-xs text-muted-foreground print:text-[6.5pt] print:leading-tight">
           {CONSULTORIO.firmaDoctorCed}
         </p>
       </div>
