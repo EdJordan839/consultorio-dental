@@ -111,27 +111,30 @@ export function Exploracion({
   };
 
   return (
-    <div className="space-y-4 print:space-y-1">
-      <header className="rounded-lg border border-border bg-card p-4 print:rounded-none print:border-black print:p-1.5 print:break-inside-avoid">
-        <h1 className="text-center text-xl font-bold tracking-wide text-foreground print:text-[10pt] print:leading-tight">
+    <div className="space-y-2.5 print:space-y-1">
+      <header className="rounded-md border border-border bg-card p-2.5 sm:p-3 shadow-xs print:rounded-none print:border-black print:p-1.5 print:break-inside-avoid print:shadow-none">
+        <h1 className="text-center text-lg sm:text-xl font-bold tracking-wide text-foreground print:text-[10pt] print:leading-tight">
           {EXPLORACION_TITULO}
         </h1>
-        <div className="mt-2 grid gap-2 md:grid-cols-2 print:mt-1 print:grid-cols-2 print:gap-1.5">
-          <div className="text-xs leading-4.5 text-muted-foreground print:text-[6.8pt] print:leading-tight print:text-black">
-            <p className="font-semibold text-foreground print:text-black">
-              {CONSULTORIO_EXPLORACION.nombre}
-            </p>
-            <p>{CONSULTORIO_EXPLORACION.domicilio}</p>
-            <p>
-              {CONSULTORIO_EXPLORACION.cedula} &nbsp; {CONSULTORIO_EXPLORACION.telefono}
-            </p>
-            <p>{CONSULTORIO_EXPLORACION.responsable}</p>
-            <RelojDispositivo className="mt-0.5 print:mt-0" />
-          </div>
-          <div className="flex flex-col justify-end gap-1.5 print:gap-1">
+        <div className="mt-1.5 text-xs leading-4 text-muted-foreground print:mt-1 print:text-[6.8pt] print:leading-tight print:text-black">
+          <p className="font-semibold text-foreground print:text-black">
+            {CONSULTORIO_EXPLORACION.nombre}
+          </p>
+          <p>{CONSULTORIO_EXPLORACION.domicilio}</p>
+          <p>
+            {CONSULTORIO_EXPLORACION.cedula} &nbsp; {CONSULTORIO_EXPLORACION.telefono}
+          </p>
+          <p>{CONSULTORIO_EXPLORACION.responsable}</p>
+          <RelojDispositivo className="mt-0.5 print:mt-0" />
+        </div>
+
+        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-4 print:mt-1 print:grid-cols-4 print:gap-1.5">
+          <div className="sm:col-span-3 print:col-span-3">
             <Campo label="Nombres y apellidos">
               <Texto value={nombre} onChange={(e) => setNombre(e.target.value)} />
             </Campo>
+          </div>
+          <div className="sm:col-span-1 print:col-span-1">
             <Campo label="Fecha">
               <Texto type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
             </Campo>
@@ -139,9 +142,9 @@ export function Exploracion({
         </div>
       </header>
 
-      {/* Bloque de Exploración Física: 2 columnas en impresión y pantalla ancha */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 print:grid-cols-2 print:gap-1.5">
-        <div className="space-y-3 print:space-y-1">
+      {/* Bloque de Exploración Física: 2 columnas (Izquierda: Inspección, Palpación, ATM. Derecha: Tejidos blandos, Tejidos duros) */}
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2 print:grid-cols-2 print:gap-1.5">
+        <div className="space-y-2 print:space-y-1">
           <Seccion titulo="Inspección general">
             {INSPECCION_GENERAL.map((f) => (
               <FilaOpciones
@@ -153,7 +156,7 @@ export function Exploracion({
                 onChange={set(`ig_${f.label}`)}
               />
             ))}
-            <div className="pt-1.5 print:pt-0.5">
+            <div className="pt-1 print:pt-0.5">
               <Campo label="Anotaciones / Observaciones">
                 <Texto value={val("ig_obs")} onChange={(e) => set("ig_obs")(e.target.value)} />
               </Campo>
@@ -161,7 +164,7 @@ export function Exploracion({
           </Seccion>
 
           <Seccion titulo="Palpación">
-            <p className="text-sm font-semibold text-foreground print:text-[6.8pt] print:leading-tight">
+            <p className="text-xs sm:text-sm font-semibold text-foreground print:text-[6.8pt] print:leading-tight">
               Ganglios linfáticos
             </p>
             {PALPACION.map((f) => (
@@ -174,7 +177,7 @@ export function Exploracion({
                 onChange={set(`pa_${f.label}`)}
               />
             ))}
-            <div className="pt-1.5 print:pt-0.5">
+            <div className="pt-1 print:pt-0.5">
               <Campo label="Anotaciones / Observaciones">
                 <Texto value={val("pa_obs")} onChange={(e) => set("pa_obs")(e.target.value)} />
               </Campo>
@@ -192,7 +195,7 @@ export function Exploracion({
                 onChange={set(`atm_${f.label}`)}
               />
             ))}
-            <div className="pt-1.5 print:pt-0.5">
+            <div className="pt-1 print:pt-0.5">
               <Campo label="Anotaciones / Observaciones">
                 <Texto value={val("atm_obs")} onChange={(e) => set("atm_obs")(e.target.value)} />
               </Campo>
@@ -200,7 +203,7 @@ export function Exploracion({
           </Seccion>
         </div>
 
-        <div className="space-y-3 print:space-y-1">
+        <div className="space-y-2 print:space-y-1">
           <Seccion titulo="Tejidos blandos">
             {TEJIDOS_BLANDOS.map((f) => (
               <FilaOpciones
@@ -212,7 +215,7 @@ export function Exploracion({
                 onChange={set(`tb_${f.label}`)}
               />
             ))}
-            <div className="pt-1.5 print:pt-0.5">
+            <div className="pt-1 print:pt-0.5">
               <Campo label="Anotaciones / Observaciones">
                 <Texto value={val("tb_obs")} onChange={(e) => set("tb_obs")(e.target.value)} />
               </Campo>
@@ -230,7 +233,7 @@ export function Exploracion({
                 onChange={set(`td_${f.label}`)}
               />
             ))}
-            <div className="pt-1.5 print:pt-0.5">
+            <div className="pt-1 print:pt-0.5">
               <Campo label="Anotaciones / Observaciones">
                 <Texto value={val("td_obs")} onChange={(e) => set("td_obs")(e.target.value)} />
               </Campo>
@@ -247,15 +250,15 @@ export function Exploracion({
         />
       </Seccion>
 
-      {/* Diagnóstico y Plan de tratamiento: 2 columnas en impresión y pantalla ancha */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 print:grid-cols-2 print:gap-1.5">
+      {/* Diagnóstico arriba y Plan de tratamiento abajo en filas completas */}
+      <div className="space-y-2 print:space-y-1">
         <Seccion titulo="Diagnóstico">
           <CasillasMultiples
             options={DIAGNOSTICO_OPCIONES}
             values={diagnostico}
             onToggle={toggle(diagnostico, setDiagnostico)}
           />
-          <div className="pt-1.5 print:pt-0.5">
+          <div className="pt-1 print:pt-0.5">
             <AreaTexto
               rows={2}
               value={val("diagnosticoTexto")}
@@ -270,7 +273,7 @@ export function Exploracion({
             values={plan}
             onToggle={toggle(plan, setPlan)}
           />
-          <div className="pt-1.5 print:pt-0.5">
+          <div className="pt-1 print:pt-0.5">
             <AreaTexto
               rows={2}
               value={val("planTexto")}
@@ -280,7 +283,7 @@ export function Exploracion({
         </Seccion>
       </div>
 
-      <div className="pt-4 text-center print:pt-1.5 print:break-inside-avoid">
+      <div className="pt-2.5 text-center print:pt-1.5 print:break-inside-avoid">
         <div className="mx-auto mb-1 max-w-sm border-t border-black print:mb-0.5 print:max-w-xs" />
         <p className="text-xs font-semibold text-foreground print:text-[7pt] print:leading-tight">
           {CONSULTORIO.firmaDoctor}

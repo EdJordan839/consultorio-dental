@@ -554,87 +554,41 @@ export function Odontograma({
                 : ""
             }`}
           >
-            {esSuperior ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => toggleSeleccionDiente(d)}
-                  title={`Clic para seleccionar diente ${d}`}
-                  className={`w-full rounded border px-0.5 py-1 text-xs font-bold transition-all print:border-none print:bg-transparent print:p-0 print:text-[9pt] print:font-black print:leading-none print:shadow-none ${
-                    estaSeleccionado
-                      ? "border-primary bg-primary text-primary-foreground shadow-sm ring-1 ring-primary"
-                      : "border-border/80 bg-background text-foreground hover:border-primary/50 hover:bg-accent shadow-[0_1px_1px_rgba(0,0,0,0.03)]"
-                  }`}
-                >
-                  {d}
-                </button>
-                <select
-                  value={valores[d] ?? ""}
-                  onChange={(e) =>
-                    cambioIndividual(d, e.target.value, valores, setValores, esSuperior)
-                  }
-                  className={`w-full rounded border px-0.5 py-1 text-center text-xs font-semibold transition-colors print:hidden ${
-                    valores[d]
-                      ? "border-primary/50 bg-primary/5 text-foreground"
-                      : "border-input bg-background text-foreground"
-                  }`}
-                >
-                  <option value=""></option>
-                  {NOMENCLATURA_OPCIONES.map((o) => (
-                    <option key={o.codigo} value={o.codigo}>
-                      {o.codigo}
-                    </option>
-                  ))}
-                </select>
-                <div
-                  className={`hidden w-full text-center text-[9pt] font-black border-b border-black print:block print:leading-none print:py-0.5 ${
-                    tieneValor ? "text-black" : "text-black/60"
-                  }`}
-                >
-                  {valores[d] || "-"}
-                </div>
-              </>
-            ) : (
-              <>
-                <div
-                  className={`hidden w-full text-center text-[9pt] font-black border-t border-black print:block print:leading-none print:py-0.5 ${
-                    tieneValor ? "text-black" : "text-black/60"
-                  }`}
-                >
-                  {valores[d] || "-"}
-                </div>
-                <select
-                  value={valores[d] ?? ""}
-                  onChange={(e) =>
-                    cambioIndividual(d, e.target.value, valores, setValores, esSuperior)
-                  }
-                  className={`w-full rounded border px-0.5 py-1 text-center text-xs font-semibold transition-colors print:hidden ${
-                    valores[d]
-                      ? "border-primary/50 bg-primary/5 text-foreground"
-                      : "border-input bg-background text-foreground"
-                  }`}
-                >
-                  <option value=""></option>
-                  {NOMENCLATURA_OPCIONES.map((o) => (
-                    <option key={o.codigo} value={o.codigo}>
-                      {o.codigo}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  onClick={() => toggleSeleccionDiente(d)}
-                  title={`Clic para seleccionar diente ${d}`}
-                  className={`w-full rounded border px-0.5 py-1 text-xs font-bold transition-all print:border-none print:bg-transparent print:p-0 print:text-[9pt] print:font-black print:leading-none print:shadow-none ${
-                    estaSeleccionado
-                      ? "border-primary bg-primary text-primary-foreground shadow-sm ring-1 ring-primary"
-                      : "border-border/80 bg-background text-foreground hover:border-primary/50 hover:bg-accent shadow-[0_1px_1px_rgba(0,0,0,0.03)]"
-                  }`}
-                >
-                  {d}
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={() => toggleSeleccionDiente(d)}
+              title={`Clic para seleccionar diente ${d}`}
+              className={`w-full rounded border px-0.5 py-0.5 text-xs font-bold transition-all print:border-none print:bg-transparent print:p-0 print:text-[7.5pt] print:font-black print:leading-none print:shadow-none ${
+                estaSeleccionado
+                  ? "border-primary bg-primary text-primary-foreground shadow-sm ring-1 ring-primary"
+                  : "border-border/80 bg-background text-foreground hover:border-primary/50 hover:bg-accent shadow-[0_1px_1px_rgba(0,0,0,0.03)]"
+              }`}
+            >
+              {d}
+            </button>
+            <select
+              value={valores[d] ?? ""}
+              onChange={(e) => cambioIndividual(d, e.target.value, valores, setValores, esSuperior)}
+              className={`w-full rounded border px-0.5 py-1 text-center text-xs font-semibold transition-colors print:hidden ${
+                valores[d]
+                  ? "border-primary/50 bg-primary/5 text-foreground"
+                  : "border-input bg-background text-foreground"
+              }`}
+            >
+              <option value=""></option>
+              {NOMENCLATURA_OPCIONES.map((o) => (
+                <option key={o.codigo} value={o.codigo}>
+                  {o.codigo}
+                </option>
+              ))}
+            </select>
+            <div
+              className={`hidden w-full text-center text-[7.5pt] font-black border-b border-black print:block print:leading-none print:py-0.5 ${
+                tieneValor ? "text-black" : "text-black/60"
+              }`}
+            >
+              {valores[d] || "-"}
+            </div>
           </div>
         );
       })}
@@ -642,12 +596,12 @@ export function Odontograma({
   );
 
   return (
-    <div className="space-y-3 print:space-y-0.5">
+    <div className="space-y-2 print:space-y-0.5">
       {/* Barra de herramientas odontológicas */}
-      <div className="space-y-2.5 rounded-lg border border-border bg-secondary/40 p-3 print:hidden">
+      <div className="space-y-2 rounded-md border border-border bg-secondary/30 p-2 sm:p-2.5 print:hidden">
         {/* Selector de modo y símbolos */}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-foreground">Símbolos y marcas:</span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-semibold text-foreground">Símbolos:</span>
 
           <div className="flex flex-wrap items-center gap-1">
             {HERRAMIENTAS_SIMBOLOS.map((simbolo) => {
@@ -661,9 +615,9 @@ export function Odontograma({
                     setHerramienta(simbolo.id);
                     setBorrador(false);
                   }}
-                  className={`flex h-8 w-8 items-center justify-center rounded-md text-xs font-medium transition-all ${
+                  className={`flex h-7 w-7 items-center justify-center rounded text-xs font-medium transition-all ${
                     activo
-                      ? "bg-primary text-primary-foreground shadow-sm ring-1 ring-primary"
+                      ? "bg-primary text-primary-foreground shadow-xs ring-1 ring-primary"
                       : "bg-background text-foreground hover:bg-accent hover:text-accent-foreground border border-border"
                   }`}
                 >
@@ -684,13 +638,13 @@ export function Odontograma({
                 setHerramienta("pincel");
                 setBorrador(false);
               }}
-              className={`flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium ${
+              className={`flex items-center gap-1 rounded px-2 py-1 text-xs font-medium ${
                 !borrador && herramienta === "pincel"
-                  ? "bg-primary text-primary-foreground shadow-sm"
+                  ? "bg-primary text-primary-foreground shadow-xs"
                   : "bg-background text-foreground hover:bg-accent border border-border"
               }`}
             >
-              <Pencil className="h-3.5 w-3.5" />
+              <Pencil className="h-3 w-3" />
               <span>Trazo libre</span>
             </button>
 
@@ -701,13 +655,13 @@ export function Odontograma({
                 setHerramienta("linea");
                 setBorrador(false);
               }}
-              className={`flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium ${
+              className={`flex items-center gap-1 rounded px-2 py-1 text-xs font-medium ${
                 !borrador && herramienta === "linea"
-                  ? "bg-primary text-primary-foreground shadow-sm"
+                  ? "bg-primary text-primary-foreground shadow-xs"
                   : "bg-background text-foreground hover:bg-accent border border-border"
               }`}
             >
-              <Minus className="h-3.5 w-3.5" />
+              <Minus className="h-3 w-3" />
               <span>Línea recta</span>
             </button>
 
@@ -715,24 +669,24 @@ export function Odontograma({
               type="button"
               title="Borrador"
               onClick={() => setBorrador((b) => !b)}
-              className={`flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium ${
+              className={`flex items-center gap-1 rounded px-2 py-1 text-xs font-medium ${
                 borrador
-                  ? "bg-destructive text-destructive-foreground shadow-sm"
+                  ? "bg-destructive text-destructive-foreground shadow-xs"
                   : "bg-background text-foreground hover:bg-accent border border-border"
               }`}
             >
-              <Eraser className="h-3.5 w-3.5" />
+              <Eraser className="h-3 w-3" />
               <span>Borrador</span>
             </button>
           </div>
         </div>
 
         {/* Selector de color, tamaño y acciones */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-1.5">
           {/* Paleta de colores */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <span className="text-xs text-muted-foreground font-medium">Color:</span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               {COLORES.map((c) => (
                 <button
                   key={c.valor}
@@ -742,7 +696,7 @@ export function Odontograma({
                     setColor(c.valor);
                     setBorrador(false);
                   }}
-                  className={`h-6 w-6 rounded-full border-2 transition-transform hover:scale-110 ${
+                  className={`h-5 w-5 rounded-full border transition-transform hover:scale-110 ${
                     color === c.valor && !borrador
                       ? "border-foreground ring-2 ring-primary/40 scale-105"
                       : "border-border/60"
@@ -754,46 +708,46 @@ export function Odontograma({
           </div>
 
           {/* Ajustes de tamaño y grosor */}
-          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
             {!borrador && herramienta !== "pincel" && herramienta !== "linea" && (
-              <label className="flex items-center gap-1.5">
-                <span>Tamaño símbolo:</span>
+              <label className="flex items-center gap-1">
+                <span>Tamaño:</span>
                 <input
                   type="range"
                   min={12}
                   max={45}
                   value={tamanoSimbolo}
                   onChange={(e) => setTamanoSimbolo(Number(e.target.value))}
-                  className="h-1.5 w-20 cursor-pointer accent-primary"
+                  className="h-1.5 w-16 cursor-pointer accent-primary"
                 />
-                <span className="w-5 text-foreground font-mono">{tamanoSimbolo}</span>
+                <span className="w-4 text-foreground font-mono">{tamanoSimbolo}</span>
               </label>
             )}
 
-            <label className="flex items-center gap-1.5">
-              <span>Grosor de trazo:</span>
+            <label className="flex items-center gap-1">
+              <span>Grosor:</span>
               <input
                 type="range"
                 min={2}
                 max={12}
                 value={grosor}
                 onChange={(e) => setGrosor(Number(e.target.value))}
-                className="h-1.5 w-20 cursor-pointer accent-primary"
+                className="h-1.5 w-16 cursor-pointer accent-primary"
               />
-              <span className="w-4 text-foreground font-mono">{grosor}</span>
+              <span className="w-3 text-foreground font-mono">{grosor}</span>
             </label>
           </div>
 
           {/* Deshacer y Limpiar */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               title="Deshacer última marca"
               onClick={deshacer}
               disabled={historial.length <= 1}
-              className="flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-xs text-foreground hover:bg-accent disabled:opacity-40 disabled:pointer-events-none"
+              className="flex items-center gap-1 rounded border border-border bg-background px-2 py-0.5 text-xs text-foreground hover:bg-accent disabled:opacity-40 disabled:pointer-events-none"
             >
-              <Undo2 className="h-3.5 w-3.5" />
+              <Undo2 className="h-3 w-3" />
               <span>Deshacer</span>
             </button>
 
@@ -801,42 +755,39 @@ export function Odontograma({
               type="button"
               title="Limpiar todo el odontograma"
               onClick={limpiar}
-              className="flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-xs text-foreground hover:bg-destructive hover:text-destructive-foreground transition-colors"
+              className="flex items-center gap-1 rounded border border-border bg-background px-2 py-0.5 text-xs text-foreground hover:bg-destructive hover:text-destructive-foreground transition-colors"
             >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>Limpiar todo</span>
+              <Trash2 className="h-3 w-3" />
+              <span>Limpiar</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* Barra de acción masiva / múltiple selección de dientes */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-primary/20 bg-primary/5 p-2.5 text-xs print:hidden">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold text-foreground">
-            Aplicación múltiple a varios dientes:
-          </span>
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
-            {dientesSeleccionados.length}{" "}
-            {dientesSeleccionados.length === 1 ? "diente seleccionado" : "dientes seleccionados"}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/20 bg-primary/5 p-2 text-xs print:hidden">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="font-semibold text-foreground">Aplicación múltiple:</span>
+          <span className="rounded-full bg-primary/10 px-1.5 py-0.5 font-medium text-primary text-[11px]">
+            {dientesSeleccionados.length} sel.
           </span>
 
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={seleccionarTodos}
-              className={`rounded border px-2 py-1 text-[11px] font-medium transition-colors ${
+              className={`rounded border px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
                 modoSeleccion === "todos" && dientesSeleccionados.length === 32
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-background text-foreground hover:bg-accent"
               }`}
             >
-              Todos (32)
+              Todos
             </button>
             <button
               type="button"
               onClick={seleccionarArcadaSuperior}
-              className={`rounded border px-2 py-1 text-[11px] font-medium transition-colors ${
+              className={`rounded border px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
                 modoSeleccion === "superior" &&
                 dientesSeleccionados.length === 16 &&
                 DIENTES_SUPERIORES.every((d) => dientesSeleccionados.includes(d))
@@ -844,12 +795,12 @@ export function Odontograma({
                   : "border-border bg-background text-foreground hover:bg-accent"
               }`}
             >
-              Arcada superior
+              Superior
             </button>
             <button
               type="button"
               onClick={seleccionarArcadaInferior}
-              className={`rounded border px-2 py-1 text-[11px] font-medium transition-colors ${
+              className={`rounded border px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
                 modoSeleccion === "inferior" &&
                 dientesSeleccionados.length === 16 &&
                 DIENTES_INFERIORES.every((d) => dientesSeleccionados.includes(d))
@@ -857,44 +808,43 @@ export function Odontograma({
                   : "border-border bg-background text-foreground hover:bg-accent"
               }`}
             >
-              Arcada inferior
+              Inferior
             </button>
             <button
               type="button"
               onClick={seleccionLibre}
               title="Selecciona o deselecciona manualmente haciendo clic en los números de los dientes"
-              className={`rounded border px-2 py-1 text-[11px] font-medium transition-colors ${
+              className={`rounded border px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
                 modoSeleccion === "libre"
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-background text-foreground hover:bg-accent"
               }`}
             >
-              Selección libre
+              Libre
             </button>
             {dientesSeleccionados.length > 0 && (
               <button
                 type="button"
                 onClick={deseleccionarTodos}
-                className="rounded border border-border bg-background px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground"
+                className="rounded border border-border bg-background px-1.5 py-0.5 text-[11px] text-muted-foreground hover:text-foreground"
               >
-                Limpiar selección
+                Limpiar
               </button>
             )}
           </div>
         </div>
 
         {/* Selector de condición masiva */}
-        <div className="flex items-center gap-1.5">
-          <span className="text-muted-foreground">Valor a aplicar:</span>
+        <div className="flex items-center gap-1">
+          <span className="text-muted-foreground text-[11px]">Valor:</span>
           <select
             value={valorMasivo}
             onChange={(e) => {
               setValorMasivo(e.target.value);
-              // Al cambiar el valor a aplicar, limpiar selección para que no queden seleccionados los dientes anteriores
               setDientesSeleccionados([]);
               setModoSeleccion("libre");
             }}
-            className="rounded border border-input bg-background px-2 py-1 text-xs font-semibold text-foreground"
+            className="rounded border border-input bg-background px-1.5 py-0.5 text-xs font-semibold text-foreground"
           >
             {NOMENCLATURA_OPCIONES.map((o) => (
               <option key={o.codigo} value={o.codigo}>
@@ -907,15 +857,15 @@ export function Odontograma({
             type="button"
             onClick={() => aplicarValorMasivo()}
             disabled={dientesSeleccionados.length === 0}
-            className="rounded bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-40 disabled:pointer-events-none"
+            className="rounded bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-40 disabled:pointer-events-none"
           >
-            Aplicar a seleccionados
+            Aplicar
             {dientesSeleccionados.length > 0 ? ` (${dientesSeleccionados.length})` : ""}
           </button>
         </div>
 
         {/* Checkbox para sincronizar automáticamente a Diagnóstico */}
-        <div className="flex w-full items-center justify-end gap-1.5 border-t border-primary/10 pt-1.5 text-[11px] text-muted-foreground">
+        <div className="flex w-full items-center justify-end gap-1.5 border-t border-primary/10 pt-1 text-[11px] text-muted-foreground">
           <label className="flex cursor-pointer items-center gap-1.5 hover:text-foreground">
             <input
               type="checkbox"
@@ -932,7 +882,7 @@ export function Odontograma({
               className="h-3.5 w-3.5 rounded border-primary accent-primary"
             />
             <span>
-              Transferir automáticamente los hallazgos del odontograma a{" "}
+              Transferir hallazgos a{" "}
               <strong className="font-semibold text-foreground">Diagnóstico</strong>
             </span>
           </label>
@@ -941,11 +891,11 @@ export function Odontograma({
 
       {fila(DIENTES_SUPERIORES, superior, setSuperior, true)}
 
-      <div className="relative w-full overflow-hidden rounded-md border border-border bg-white print:rounded-none print:border-black">
+      <div className="relative w-full overflow-hidden rounded-md border border-border bg-white print:rounded-none print:border-black print:max-h-[150px] flex items-center justify-center">
         <img
           src={odontoAsset.url}
           alt="Odontograma: arcadas superior e inferior con numeración dental"
-          className="block w-full select-none"
+          className="block w-full select-none print:max-h-[150px] print:w-auto print:object-contain"
           draggable={false}
           referrerPolicy="no-referrer"
         />

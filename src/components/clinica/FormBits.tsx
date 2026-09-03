@@ -2,11 +2,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-border bg-card print:break-inside-avoid">
-      <h2 className="rounded-t-lg border-b border-border bg-secondary px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wide text-secondary-foreground print:px-2 print:py-0.5">
+    <section className="rounded-md border border-border bg-card shadow-xs print:rounded-none print:border-black print:break-inside-avoid print:shadow-none">
+      <h2 className="rounded-t-md border-b border-border bg-secondary/80 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-secondary-foreground print:px-1.5 print:py-0.5 print:text-[7pt]">
         {titulo}
       </h2>
-      <div className="space-y-2.5 p-3 sm:p-3.5 print:p-1.5">{children}</div>
+      <div className="space-y-1.5 p-2 sm:p-2.5 print:p-1">{children}</div>
     </section>
   );
 }
@@ -31,7 +31,7 @@ export function Campo({
 }
 
 const inputBase =
-  "w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-sm text-foreground outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30";
+  "w-full rounded border border-input bg-background px-2 py-1 text-xs sm:text-sm text-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring/40";
 
 export function Texto({
   autoComplete = "off",
@@ -283,20 +283,20 @@ export function Opciones({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 print:flex-nowrap print:gap-x-1.5 print:gap-y-0 print:shrink-0">
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 print:flex-nowrap print:gap-x-1.5 print:gap-y-0 print:shrink-0">
       {options.map((o) => {
         const seleccionado = value === o;
         return (
           <label
             key={o}
-            className="flex cursor-pointer select-none items-center gap-1 text-xs text-foreground touch-manipulation sm:text-sm print:gap-0.5 print:text-[6.8pt] print:leading-tight"
+            className="flex cursor-pointer select-none items-center gap-1 text-xs text-foreground touch-manipulation print:gap-0.5 print:text-[6.8pt] print:leading-tight"
           >
             <input
               type="radio"
               name={name}
               checked={seleccionado}
               onChange={() => onChange(o)}
-              className="h-3.5 w-3.5 accent-primary print:hidden"
+              className="h-3 w-3 accent-primary print:hidden"
             />
             {/* Indicador visual de impresión: círculo completamente negro sólido */}
             <span
@@ -304,7 +304,7 @@ export function Opciones({
                 seleccionado ? "bg-black" : "bg-white"
               }`}
             />
-            <span className={seleccionado ? "font-bold text-black" : "text-neutral-700"}>{o}</span>
+            <span className={seleccionado ? "font-bold text-black" : "text-foreground"}>{o}</span>
           </label>
         );
       })}
@@ -328,8 +328,8 @@ export function FilaOpciones({
   extra?: ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-1 items-center gap-1 border-b border-border/60 py-1.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4 print:grid-cols-[1fr_auto] print:gap-1 print:border-border/30 print:py-[1px]">
-      <span className="text-sm text-foreground print:text-[6.8pt] print:leading-tight">
+    <div className="grid grid-cols-1 items-center gap-1 border-b border-border/50 py-1 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-2.5 print:grid-cols-[1fr_auto] print:gap-1 print:border-border/30 print:py-[1px]">
+      <span className="text-xs sm:text-sm font-medium text-foreground print:text-[6.8pt] print:leading-tight">
         {label}
       </span>
       <Opciones name={name} options={options} value={value} onChange={onChange} />
@@ -348,19 +348,19 @@ export function CasillasMultiples({
   onToggle: (v: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-2 sm:print:grid-cols-3 print:gap-x-2 print:gap-y-0.5">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-0.5 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-2 sm:print:grid-cols-3 print:gap-x-2 print:gap-y-0.5">
       {options.map((o) => {
         const checked = values.includes(o);
         return (
           <label
             key={o}
-            className="flex cursor-pointer select-none items-center gap-1.5 text-xs text-foreground touch-manipulation sm:text-sm print:gap-1 print:text-[6.8pt] print:leading-tight"
+            className="flex cursor-pointer select-none items-center gap-1.5 text-xs text-foreground touch-manipulation print:gap-1 print:text-[6.8pt] print:leading-tight"
           >
             <input
               type="checkbox"
               checked={checked}
               onChange={() => onToggle(o)}
-              className="h-3.5 w-3.5 accent-primary print:hidden"
+              className="h-3 w-3 accent-primary print:hidden"
             />
             {/* Casilla de impresión nítida */}
             <span
@@ -370,7 +370,7 @@ export function CasillasMultiples({
             >
               {checked ? "✓" : ""}
             </span>
-            <span className={checked ? "font-bold text-black" : "text-neutral-800"}>{o}</span>
+            <span className={checked ? "font-bold text-black" : "text-foreground"}>{o}</span>
           </label>
         );
       })}
