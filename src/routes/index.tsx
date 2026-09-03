@@ -1,11 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ChevronUp, Download, ExternalLink, Menu, Printer } from "lucide-react";
+import { ChevronUp, ExternalLink, Menu, Printer } from "lucide-react";
 import { HistoriaClinica } from "@/components/clinica/HistoriaClinica";
 import { Exploracion } from "@/components/clinica/Exploracion";
 import { gestionarImpresion, imprimirEnUnaHoja } from "@/lib/impresion";
 import { esDispositivoIOS, esIOSEmbebido } from "@/lib/dispositivo";
-import { exportarAPDF } from "@/lib/pdf";
 import { useTema } from "@/hooks/useTema";
 
 export const Route = createFileRoute("/")({
@@ -38,7 +37,6 @@ export const Route = createFileRoute("/")({
 function Index() {
   const [paso, setPaso] = useState<1 | 2>(1);
   const [mostrarBarra, setMostrarBarra] = useState(false);
-  const [generandoPDF, setGenerandoPDF] = useState(false);
   const [confirmandoReinicio, setConfirmandoReinicio] = useState(false);
   const { tema, alternar, montado } = useTema();
   const [nombre, setNombre] = useState("");
@@ -94,21 +92,6 @@ function Index() {
     }
   };
 
-  const manejarDescargarPDF = async () => {
-    if (!areaRef.current || generandoPDF) return;
-    setGenerandoPDF(true);
-    try {
-      const slug = nombre ? nombre.trim().replace(/\s+/g, "_") : "paciente";
-      const fechaDoc = fecha || "fecha";
-      const tipo = paso === 1 ? "historia_clinica" : "exploracion_odontograma";
-      await exportarAPDF(areaRef.current, `${tipo}_${slug}_${fechaDoc}.pdf`);
-    } catch (err) {
-      console.error("Error al exportar PDF:", err);
-    } finally {
-      setGenerandoPDF(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-background print:min-h-0">
       <div id="marco-impresion" className="mx-auto max-w-5xl">
@@ -121,13 +104,13 @@ function Index() {
           {modoImprimirPestana && (
             <div className="mb-4 rounded-lg border border-primary/30 bg-primary/10 p-4 text-foreground print:hidden">
               <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-                <div>
+                <div className="max-w-xl">
                   <p className="text-sm font-semibold">
                     Vista completa para imprimir en iPhone / iPad
                   </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Pulsa &ldquo;Imprimir ahora&rdquo; para abrir AirPrint directamente sin bloqueos
-                    de Safari.
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Pulsa &ldquo;Imprimir ahora&rdquo;. Si Safari te muestra el aviso de
+                    confirmación, pulsa <strong>Permitir</strong> para abrir AirPrint.
                   </p>
                 </div>
                 <button
@@ -185,18 +168,6 @@ function Index() {
             </button>
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                id="boton-descargar-pdf-compacto"
-                onClick={manejarDescargarPDF}
-                disabled={generandoPDF}
-                title="Descargar archivo PDF"
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-accent disabled:opacity-60"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>{generandoPDF ? "Generando..." : "Descargar PDF"}</span>
-              </button>
-
               {!mostrarBarra && (
                 <button
                   type="button"
@@ -268,15 +239,6 @@ function Index() {
                     className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
                   >
                     {montado ? (tema === "dark" ? "Claro" : "Oscuro") : "Oscuro"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={manejarDescargarPDF}
-                    disabled={generandoPDF}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-60"
-                  >
-                    <Download className="h-4 w-4" />
-                    <span>{generandoPDF ? "Generando..." : "Descargar PDF"}</span>
                   </button>
                   <button
                     type="button"

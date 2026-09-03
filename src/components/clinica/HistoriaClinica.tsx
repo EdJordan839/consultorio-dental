@@ -123,6 +123,20 @@ export function HistoriaClinica({
               onChange={set("estadoCivil")}
             />
           </Campo>
+          <Campo label="Lugar de nacimiento" className="md:col-span-3 print:col-span-3">
+            <Texto
+              value={val("lugarNacimiento")}
+              placeholder="Ciudad, estado..."
+              onChange={(e) => set("lugarNacimiento")(e.target.value)}
+            />
+          </Campo>
+          <Campo label="Lugar de residencia" className="md:col-span-3 print:col-span-3">
+            <Texto
+              value={val("lugarResidencia")}
+              placeholder="Ciudad, estado..."
+              onChange={(e) => set("lugarResidencia")(e.target.value)}
+            />
+          </Campo>
           <Campo label="Domicilio" className="col-span-full md:col-span-6 print:col-span-6">
             <Texto
               value={val("domicilio")}
