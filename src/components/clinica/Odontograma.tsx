@@ -118,6 +118,7 @@ const HERRAMIENTAS_SIMBOLOS: SimboloConfig[] = [
 ];
 
 interface OdontogramaProps {
+  onSincronizarDiagnostico?: (estadoDientes: Record<string, string>) => void;
   onSincronizarTratamientos?: (estadoDientes: Record<string, string>) => void;
   onActualizarTratamiento?: (info: {
     dientes: string[];
@@ -128,6 +129,7 @@ interface OdontogramaProps {
 }
 
 export function Odontograma({
+  onSincronizarDiagnostico,
   onSincronizarTratamientos,
   onActualizarTratamiento,
 }: OdontogramaProps = {}) {
@@ -456,10 +458,11 @@ export function Odontograma({
   const aplicarValorMasivo = (valor: string = valorMasivo) => {
     if (dientesSeleccionados.length === 0) return;
 
+    const seleccionActual = [...dientesSeleccionados];
     const nuevoSuperior = { ...superior };
     const nuevoInferior = { ...inferior };
 
-    dientesSeleccionados.forEach((diente) => {
+    seleccionActual.forEach((diente) => {
       if (DIENTES_SUPERIORES.includes(diente)) {
         nuevoSuperior[diente] = valor;
       } else if (DIENTES_INFERIORES.includes(diente)) {
@@ -470,8 +473,15 @@ export function Odontograma({
     setSuperior(nuevoSuperior);
     setInferior(nuevoInferior);
 
+    // Limpiar selección automáticamente al aplicar para que no queden pegados los dientes seleccionados
+    setDientesSeleccionados([]);
+    setModoSeleccion("libre");
+
     if (pasarAPlanAuto) {
       const estadoCompleto = { ...nuevoSuperior, ...nuevoInferior };
+      if (onSincronizarDiagnostico) {
+        onSincronizarDiagnostico(estadoCompleto);
+      }
       if (onSincronizarTratamientos) {
         onSincronizarTratamientos(estadoCompleto);
       }
@@ -479,7 +489,7 @@ export function Odontograma({
         const opcion = NOMENCLATURA_OPCIONES.find((o) => o.codigo === valor);
         const desc = opcion ? opcion.etiqueta : valor;
         onActualizarTratamiento({
-          dientes: [...dientesSeleccionados].sort((a, b) => Number(a) - Number(b)),
+          dientes: [...seleccionActual].sort((a, b) => Number(a) - Number(b)),
           codigo: valor,
           descripcion: desc,
           accion: "aplicar",
@@ -503,6 +513,9 @@ export function Odontograma({
         ? { ...inferior, ...nuevosValores }
         : { ...superior, ...nuevosValores };
 
+      if (onSincronizarDiagnostico) {
+        onSincronizarDiagnostico(estadoCompleto);
+      }
       if (onSincronizarTratamientos) {
         onSincronizarTratamientos(estadoCompleto);
       }
@@ -526,7 +539,7 @@ export function Odontograma({
     esSuperior: boolean,
   ) => (
     <div
-      className="grid grid-cols-16 gap-1"
+      className="grid grid-cols-16 gap-1 print:gap-0.5"
       style={{ gridTemplateColumns: "repeat(16, minmax(0,1fr))" }}
     >
       {dientes.map((d) => {
@@ -534,15 +547,17 @@ export function Odontograma({
         return (
           <div
             key={d}
-            className={`flex flex-col items-center gap-0.5 rounded p-0.5 transition-colors ${
-              estaSeleccionado ? "bg-primary/15 ring-1 ring-primary" : ""
+            className={`flex flex-col items-center gap-0.5 rounded p-0.5 transition-colors print:p-0 print:gap-0 ${
+              estaSeleccionado
+                ? "bg-primary/15 ring-1 ring-primary print:bg-transparent print:ring-0"
+                : ""
             }`}
           >
             <button
               type="button"
               onClick={() => toggleSeleccionDiente(d)}
               title={`Clic para seleccionar diente ${d}`}
-              className={`w-full rounded border px-0.5 py-0.5 text-[10px] font-semibold transition-all ${
+              className={`w-full rounded border px-0.5 py-0.5 text-[10px] font-semibold transition-all print:border-none print:bg-transparent print:p-0 print:text-[6.2pt] print:font-bold print:shadow-none ${
                 estaSeleccionado
                   ? "border-primary bg-primary text-primary-foreground shadow-sm ring-1 ring-primary"
                   : "border-border/80 bg-background text-foreground hover:border-primary/50 hover:bg-accent shadow-[0_1px_1px_rgba(0,0,0,0.03)]"
@@ -566,7 +581,7 @@ export function Odontograma({
                 </option>
               ))}
             </select>
-            <div className="hidden w-full text-center text-[7.5pt] font-semibold text-black border-b border-black/80 print:block">
+            <div className="hidden w-full text-center text-[6.5pt] font-semibold text-black border-b border-black/80 print:block">
               {valores[d] || "-"}
             </div>
           </div>
@@ -576,7 +591,7 @@ export function Odontograma({
   );
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 print:space-y-0.5">
       {/* Barra de herramientas odontológicas */}
       <div className="space-y-2.5 rounded-lg border border-border bg-secondary/40 p-3 print:hidden">
         {/* Selector de modo y símbolos */}
@@ -822,7 +837,12 @@ export function Odontograma({
           <span className="text-muted-foreground">Valor a aplicar:</span>
           <select
             value={valorMasivo}
-            onChange={(e) => setValorMasivo(e.target.value)}
+            onChange={(e) => {
+              setValorMasivo(e.target.value);
+              // Al cambiar el valor a aplicar, limpiar selección para que no queden seleccionados los dientes anteriores
+              setDientesSeleccionados([]);
+              setModoSeleccion("libre");
+            }}
             className="rounded border border-input bg-background px-2 py-1 text-xs font-semibold text-foreground"
           >
             {NOMENCLATURA_OPCIONES.map((o) => (
@@ -839,10 +859,11 @@ export function Odontograma({
             className="rounded bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-40 disabled:pointer-events-none"
           >
             Aplicar a seleccionados
+            {dientesSeleccionados.length > 0 ? ` (${dientesSeleccionados.length})` : ""}
           </button>
         </div>
 
-        {/* Checkbox para sincronizar automáticamente al plan de tratamiento */}
+        {/* Checkbox para sincronizar automáticamente a Diagnóstico */}
         <div className="flex w-full items-center justify-end gap-1.5 border-t border-primary/10 pt-1.5 text-[11px] text-muted-foreground">
           <label className="flex cursor-pointer items-center gap-1.5 hover:text-foreground">
             <input
@@ -851,15 +872,17 @@ export function Odontograma({
               onChange={(e) => {
                 const activo = e.target.checked;
                 setPasarAPlanAuto(activo);
-                if (activo && onSincronizarTratamientos) {
-                  onSincronizarTratamientos({ ...superior, ...inferior });
+                if (activo) {
+                  const estado = { ...superior, ...inferior };
+                  if (onSincronizarDiagnostico) onSincronizarDiagnostico(estado);
+                  if (onSincronizarTratamientos) onSincronizarTratamientos(estado);
                 }
               }}
               className="h-3.5 w-3.5 rounded border-primary accent-primary"
             />
             <span>
-              Transferir automáticamente los dientes y tratamientos seleccionados al{" "}
-              <strong className="font-semibold text-foreground">Plan de tratamiento</strong>
+              Transferir automáticamente los hallazgos del odontograma a{" "}
+              <strong className="font-semibold text-foreground">Diagnóstico</strong>
             </span>
           </label>
         </div>
@@ -867,11 +890,11 @@ export function Odontograma({
 
       {fila(DIENTES_SUPERIORES, superior, setSuperior, true)}
 
-      <div className="relative w-full overflow-hidden rounded-md border border-border bg-white">
+      <div className="relative w-full overflow-hidden rounded-md border border-border bg-white print:rounded-none print:border-black/60 print:max-h-[145px] flex items-center justify-center">
         <img
           src={odontoAsset.url}
           alt="Odontograma: arcadas superior e inferior con numeración dental"
-          className="w-full select-none"
+          className="w-full select-none print:max-h-[145px] print:w-auto print:object-contain"
           draggable={false}
           referrerPolicy="no-referrer"
         />
@@ -888,9 +911,11 @@ export function Odontograma({
       {fila(DIENTES_INFERIORES, inferior, setInferior, false)}
 
       {/* Convenciones y nomenclatura */}
-      <div className="rounded-md border border-border/70 bg-card p-2.5">
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          <span className="font-semibold text-foreground">Nomenclatura clínica:</span>
+      <div className="rounded-md border border-border/70 bg-card p-2.5 print:rounded-none print:border-black/50 print:p-1 print:bg-transparent">
+        <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground print:text-[6pt] print:leading-tight print:text-black print:gap-x-2">
+          <span className="font-semibold text-foreground print:text-black">
+            Nomenclatura clínica:
+          </span>
           {NOMENCLATURA.map((n) => (
             <span key={n}>{n}</span>
           ))}

@@ -38,7 +38,7 @@ function Index() {
   const [paso, setPaso] = useState<1 | 2>(1);
   const [mostrarBarra, setMostrarBarra] = useState(false);
   const [confirmandoReinicio, setConfirmandoReinicio] = useState(false);
-  const { tema, alternar, montado } = useTema();
+  useTema();
   const [nombre, setNombre] = useState("");
   const [fecha, setFecha] = useState("");
   const [claveFormulario, setClaveFormulario] = useState(0);
@@ -230,15 +230,6 @@ function Index() {
                     }`}
                   >
                     {confirmandoReinicio ? "¿Confirmar nuevo paciente?" : "Nuevo paciente"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={alternar}
-                    aria-label={tema === "dark" ? "Activar modo claro" : "Activar modo oscuro"}
-                    title={tema === "dark" ? "Claro" : "Oscuro"}
-                    className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
-                  >
-                    {montado ? (tema === "dark" ? "Claro" : "Oscuro") : "Oscuro"}
                   </button>
                   <button
                     type="button"

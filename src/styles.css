@@ -195,15 +195,15 @@
 
   @page {
     size: letter portrait;
-    margin: 6mm 7mm 5mm 7mm;
+    margin: 5mm 6mm 5mm 6mm;
   }
 
   html,
   body {
     background: #fff;
     color: #000;
-    font-size: 7.8pt;
-    line-height: 1.25;
+    font-size: 7.2pt;
+    line-height: 1.2;
     width: auto !important;
     height: auto !important;
     min-height: 0 !important;
@@ -236,52 +236,52 @@
 
   /* Espaciado proporcional y equilibrado para cubrir la totalidad de la hoja */
   #area-impresion > * {
-    margin-top: 0.22rem !important;
-    margin-bottom: 0.22rem !important;
+    margin-top: 0.15rem !important;
+    margin-bottom: 0.15rem !important;
   }
 
   #area-impresion section {
-    border-radius: 4px !important;
+    border-radius: 3px !important;
     border: 1px solid #000 !important;
   }
 
   #area-impresion section > div {
-    padding: 0.22rem 0.45rem !important;
+    padding: 0.15rem 0.35rem !important;
   }
 
   #area-impresion section > h2 {
-    padding: 0.12rem 0.45rem !important;
-    font-size: 7.5pt !important;
+    padding: 0.08rem 0.35rem !important;
+    font-size: 7pt !important;
     font-weight: 700 !important;
     line-height: 1.15 !important;
-    letter-spacing: 0.025em !important;
+    letter-spacing: 0.02em !important;
   }
 
   #area-impresion header {
-    padding: 0.25rem 0.45rem !important;
-    border-radius: 4px !important;
+    padding: 0.2rem 0.35rem !important;
+    border-radius: 3px !important;
     border: 1px solid #000 !important;
   }
 
   #area-impresion header h1 {
-    font-size: 11pt !important;
+    font-size: 10pt !important;
     font-weight: 800 !important;
     line-height: 1.15 !important;
-    margin-bottom: 0.1rem !important;
+    margin-bottom: 0.05rem !important;
   }
 
   #area-impresion .space-y-4 > * + *,
   #area-impresion .space-y-3 > * + *,
   #area-impresion .space-y-2 > * + * {
-    margin-top: 0.18rem !important;
+    margin-top: 0.12rem !important;
   }
 
   #area-impresion .pt-8 {
-    padding-top: 0.5rem !important;
+    padding-top: 0.35rem !important;
   }
 
   #area-impresion .gap-8 {
-    gap: 0.75rem !important;
+    gap: 0.5rem !important;
   }
 
   input:not([type="radio"]):not([type="checkbox"]),

@@ -1,33 +1,24 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect } from "react";
 
-type Tema = "light" | "dark";
 const CLAVE = "tema-consultorio";
 
-/** Modo día/noche: recuerda la preferencia y arranca según el dispositivo. */
+/**
+ * Modo claro permanente: desactiva y remueve completamente el modo oscuro
+ * para que la aplicación siempre mantenga el estilo clínico claro sin activarse solo.
+ */
 export function useTema() {
-  const [tema, setTema] = useState<Tema>("light");
-  const [montado, setMontado] = useState(false);
-
   useEffect(() => {
-    const guardado = localStorage.getItem(CLAVE) as Tema | null;
-    const inicial: Tema =
-      guardado === "light" || guardado === "dark"
-        ? guardado
-        : window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
-    setTema(inicial);
-    setMontado(true);
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.remove("dark");
+      document.documentElement.style.colorScheme = "light";
+      try {
+        localStorage.removeItem(CLAVE);
+        localStorage.setItem(CLAVE, "light");
+      } catch {
+        // Ignorar en caso de restricciones de almacenamiento
+      }
+    }
   }, []);
 
-  useEffect(() => {
-    if (!montado) return;
-    document.documentElement.classList.toggle("dark", tema === "dark");
-    document.documentElement.style.colorScheme = tema;
-    localStorage.setItem(CLAVE, tema);
-  }, [tema, montado]);
-
-  const alternar = useCallback(() => setTema((t) => (t === "dark" ? "light" : "dark")), []);
-
-  return { tema, alternar, montado };
+  return { tema: "light" as const, alternar: () => {}, montado: true };
 }

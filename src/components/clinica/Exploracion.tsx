@@ -35,30 +35,21 @@ export function Exploracion({
   const toggle = (list: string[], setList: (v: string[]) => void) => (o: string) =>
     setList(list.includes(o) ? list.filter((x) => x !== o) : [...list, o]);
 
-  const handleSincronizarTratamientosDesdeOdontograma = (estadoDientes: Record<string, string>) => {
-    // Mapear código odontológico a opciones de checkboxes del plan si coincide
-    const mapeoPlan: Record<string, string> = {
-      S: "Sellador ionomero de vidrio",
-      R: "Restauración resina fotocurable",
-      A: "Restauración de amalgama",
-      Cr: "Corona zirconia",
-      PU: "Puente de zirconia",
-    };
-
-    // Agrupar dientes por código activo (excluyendo vacíos y 'Sa' = Sano)
+  const handleSincronizarDiagnosticoDesdeOdontograma = (estadoDientes: Record<string, string>) => {
+    // Agrupar dientes por código activo del odontograma (excluyendo vacíos y 'Sa' = Sano)
     const gruposPorCodigo: Record<string, string[]> = {};
     Object.entries(estadoDientes).forEach(([diente, cod]) => {
-      if (!cod || cod === "Sa") return; // Sano o vacío no requiere tratamiento en el plan
+      if (!cod || cod === "Sa") return; // Sano o vacío no genera hallazgo patológico
       if (!gruposPorCodigo[cod]) {
         gruposPorCodigo[cod] = [];
       }
       gruposPorCodigo[cod].push(diente);
     });
 
-    // Generar las líneas de texto del odontograma en orden
+    // Generar las líneas de hallazgos diagnósticos del odontograma en orden
     const lineasOdontograma: string[] = [];
     NOMENCLATURA_OPCIONES.forEach((opc) => {
-      if (opc.codigo === "Sa") return; // No generar línea de tratamiento para Sano
+      if (opc.codigo === "Sa") return;
       const dientes = gruposPorCodigo[opc.codigo];
       if (dientes && dientes.length > 0) {
         const dientesOrdenados = [...dientes].sort((a, b) => Number(a) - Number(b));
@@ -78,34 +69,31 @@ export function Exploracion({
       }
     });
 
-    // Actualizar checkboxes del plan basados en los códigos activos actuales
-    const nuevosChecksPlan: string[] = [];
-    Object.keys(gruposPorCodigo).forEach((cod) => {
-      const opcionCheck = mapeoPlan[cod];
-      if (opcionCheck) {
-        nuevosChecksPlan.push(opcionCheck);
-      }
-    });
+    // Diagnóstico: sincronizar automáticamente casillas según los hallazgos del odontograma
+    // C -> Caries, N/P -> Anodoncia (ausencia dental)
+    const tieneCaries = Boolean(gruposPorCodigo["C"] && gruposPorCodigo["C"].length > 0);
+    const tieneAusentes = Boolean(gruposPorCodigo["N/P"] && gruposPorCodigo["N/P"].length > 0);
 
-    setPlan((prev) => {
-      // Conservar opciones que el doctor haya marcado manualmente que no provengan del mapeo automático
-      const manuales = prev.filter((item) => !Object.values(mapeoPlan).includes(item));
-      return Array.from(new Set([...manuales, ...nuevosChecksPlan]));
-    });
-
-    // Diagnóstico: sincronizar automáticamente "Caries" según haya o no dientes con caries (C)
-    const hayCaries = Boolean(gruposPorCodigo["C"] && gruposPorCodigo["C"].length > 0);
     setDiagnostico((prev) => {
-      if (hayCaries) {
-        return prev.includes("Caries") ? prev : [...prev, "Caries"];
-      } else {
-        return prev.filter((item) => item !== "Caries");
+      let actualizado = [...prev];
+      if (tieneCaries && !actualizado.includes("Caries")) {
+        actualizado.push("Caries");
+      } else if (!tieneCaries) {
+        actualizado = actualizado.filter((item) => item !== "Caries");
       }
+
+      if (tieneAusentes && !actualizado.includes("Anodoncia")) {
+        actualizado.push("Anodoncia");
+      } else if (!tieneAusentes) {
+        actualizado = actualizado.filter((item) => item !== "Anodoncia");
+      }
+
+      return actualizado;
     });
 
-    // Actualizar texto del plan de tratamiento conservando notas manuales adicionales del doctor
+    // Actualizar texto del DIAGNÓSTICO conservando notas manuales adicionales del doctor
     setCampos((prevCampos) => {
-      const actual = prevCampos["planTexto"] || "";
+      const actual = prevCampos["diagnosticoTexto"] || "";
       const lineasActuales = actual.split("\n");
       const notasManuales = lineasActuales
         .filter(
@@ -117,164 +105,187 @@ export function Exploracion({
       const todasLasLineas = [...lineasOdontograma, ...notasManuales];
       return {
         ...prevCampos,
-        planTexto: todasLasLineas.join("\n"),
+        diagnosticoTexto: todasLasLineas.join("\n"),
       };
     });
   };
 
   return (
-    <div className="space-y-4 print:space-y-1.5">
+    <div className="space-y-4 print:space-y-1">
       <header className="rounded-lg border border-border bg-card p-4 print:rounded-none print:border-black print:p-1.5 print:break-inside-avoid">
-        <h1 className="text-center text-xl font-bold tracking-wide text-foreground print:text-[11pt] print:leading-tight">
+        <h1 className="text-center text-xl font-bold tracking-wide text-foreground print:text-[10pt] print:leading-tight">
           {EXPLORACION_TITULO}
         </h1>
-        <div className="mt-3 text-xs leading-5 text-muted-foreground print:mt-1 print:text-[7pt] print:leading-tight print:text-black">
-          <p className="font-semibold text-foreground print:text-black">
-            {CONSULTORIO_EXPLORACION.nombre}
-          </p>
-          <p>{CONSULTORIO_EXPLORACION.domicilio}</p>
-          <p>
-            {CONSULTORIO_EXPLORACION.cedula} &nbsp; {CONSULTORIO_EXPLORACION.telefono}
-          </p>
-          <p>{CONSULTORIO_EXPLORACION.responsable}</p>
-          <RelojDispositivo className="mt-1 print:mt-0" />
-        </div>
-        <div className="mt-3 grid gap-3 md:grid-cols-3 print:mt-1 print:gap-1.5">
-          <Campo label="Nombres y apellidos" className="md:col-span-2 print:col-span-2">
-            <Texto value={nombre} onChange={(e) => setNombre(e.target.value)} />
-          </Campo>
-          <Campo label="Fecha" className="print:col-span-1">
-            <Texto type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
-          </Campo>
+        <div className="mt-2 grid gap-2 md:grid-cols-2 print:mt-1 print:grid-cols-2 print:gap-1.5">
+          <div className="text-xs leading-4.5 text-muted-foreground print:text-[6.8pt] print:leading-tight print:text-black">
+            <p className="font-semibold text-foreground print:text-black">
+              {CONSULTORIO_EXPLORACION.nombre}
+            </p>
+            <p>{CONSULTORIO_EXPLORACION.domicilio}</p>
+            <p>
+              {CONSULTORIO_EXPLORACION.cedula} &nbsp; {CONSULTORIO_EXPLORACION.telefono}
+            </p>
+            <p>{CONSULTORIO_EXPLORACION.responsable}</p>
+            <RelojDispositivo className="mt-0.5 print:mt-0" />
+          </div>
+          <div className="flex flex-col justify-end gap-1.5 print:gap-1">
+            <Campo label="Nombres y apellidos">
+              <Texto value={nombre} onChange={(e) => setNombre(e.target.value)} />
+            </Campo>
+            <Campo label="Fecha">
+              <Texto type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
+            </Campo>
+          </div>
         </div>
       </header>
 
-      <Seccion titulo="Inspección general">
-        {INSPECCION_GENERAL.map((f) => (
-          <FilaOpciones
-            key={f.label}
-            label={f.label}
-            name={`ig_${f.label}`}
-            options={f.options}
-            value={val(`ig_${f.label}`)}
-            onChange={set(`ig_${f.label}`)}
-          />
-        ))}
-        <div className="pt-2">
-          <Campo label="Anotaciones / Observaciones">
-            <Texto value={val("ig_obs")} onChange={(e) => set("ig_obs")(e.target.value)} />
-          </Campo>
-        </div>
-      </Seccion>
+      {/* Bloque de Exploración Física: 2 columnas en impresión y pantalla ancha */}
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 print:grid-cols-2 print:gap-1.5">
+        <div className="space-y-3 print:space-y-1">
+          <Seccion titulo="Inspección general">
+            {INSPECCION_GENERAL.map((f) => (
+              <FilaOpciones
+                key={f.label}
+                label={f.label}
+                name={`ig_${f.label}`}
+                options={f.options}
+                value={val(`ig_${f.label}`)}
+                onChange={set(`ig_${f.label}`)}
+              />
+            ))}
+            <div className="pt-1.5 print:pt-0.5">
+              <Campo label="Anotaciones / Observaciones">
+                <Texto value={val("ig_obs")} onChange={(e) => set("ig_obs")(e.target.value)} />
+              </Campo>
+            </div>
+          </Seccion>
 
-      <Seccion titulo="Palpación">
-        <p className="text-sm font-semibold text-foreground">Ganglios linfáticos</p>
-        {PALPACION.map((f) => (
-          <FilaOpciones
-            key={f.label}
-            label={f.label}
-            name={`pa_${f.label}`}
-            options={f.options}
-            value={val(`pa_${f.label}`)}
-            onChange={set(`pa_${f.label}`)}
-          />
-        ))}
-        <div className="pt-2">
-          <Campo label="Anotaciones / Observaciones">
-            <Texto value={val("pa_obs")} onChange={(e) => set("pa_obs")(e.target.value)} />
-          </Campo>
-        </div>
-      </Seccion>
+          <Seccion titulo="Palpación">
+            <p className="text-sm font-semibold text-foreground print:text-[6.8pt] print:leading-tight">
+              Ganglios linfáticos
+            </p>
+            {PALPACION.map((f) => (
+              <FilaOpciones
+                key={f.label}
+                label={f.label}
+                name={`pa_${f.label}`}
+                options={f.options}
+                value={val(`pa_${f.label}`)}
+                onChange={set(`pa_${f.label}`)}
+              />
+            ))}
+            <div className="pt-1.5 print:pt-0.5">
+              <Campo label="Anotaciones / Observaciones">
+                <Texto value={val("pa_obs")} onChange={(e) => set("pa_obs")(e.target.value)} />
+              </Campo>
+            </div>
+          </Seccion>
 
-      <Seccion titulo="Articulación temporomandibular">
-        {ATM.map((f) => (
-          <FilaOpciones
-            key={f.label}
-            label={f.label}
-            name={`atm_${f.label}`}
-            options={f.options}
-            value={val(`atm_${f.label}`)}
-            onChange={set(`atm_${f.label}`)}
-          />
-        ))}
-        <div className="pt-2">
-          <Campo label="Anotaciones / Observaciones">
-            <Texto value={val("atm_obs")} onChange={(e) => set("atm_obs")(e.target.value)} />
-          </Campo>
+          <Seccion titulo="Articulación temporomandibular">
+            {ATM.map((f) => (
+              <FilaOpciones
+                key={f.label}
+                label={f.label}
+                name={`atm_${f.label}`}
+                options={f.options}
+                value={val(`atm_${f.label}`)}
+                onChange={set(`atm_${f.label}`)}
+              />
+            ))}
+            <div className="pt-1.5 print:pt-0.5">
+              <Campo label="Anotaciones / Observaciones">
+                <Texto value={val("atm_obs")} onChange={(e) => set("atm_obs")(e.target.value)} />
+              </Campo>
+            </div>
+          </Seccion>
         </div>
-      </Seccion>
 
-      <Seccion titulo="Tejidos blandos">
-        {TEJIDOS_BLANDOS.map((f) => (
-          <FilaOpciones
-            key={f.label}
-            label={f.label}
-            name={`tb_${f.label}`}
-            options={f.options}
-            value={val(`tb_${f.label}`)}
-            onChange={set(`tb_${f.label}`)}
-          />
-        ))}
-        <div className="pt-2">
-          <Campo label="Anotaciones / Observaciones">
-            <Texto value={val("tb_obs")} onChange={(e) => set("tb_obs")(e.target.value)} />
-          </Campo>
+        <div className="space-y-3 print:space-y-1">
+          <Seccion titulo="Tejidos blandos">
+            {TEJIDOS_BLANDOS.map((f) => (
+              <FilaOpciones
+                key={f.label}
+                label={f.label}
+                name={`tb_${f.label}`}
+                options={f.options}
+                value={val(`tb_${f.label}`)}
+                onChange={set(`tb_${f.label}`)}
+              />
+            ))}
+            <div className="pt-1.5 print:pt-0.5">
+              <Campo label="Anotaciones / Observaciones">
+                <Texto value={val("tb_obs")} onChange={(e) => set("tb_obs")(e.target.value)} />
+              </Campo>
+            </div>
+          </Seccion>
+
+          <Seccion titulo="Tejidos duros">
+            {TEJIDOS_DUROS.map((f) => (
+              <FilaOpciones
+                key={f.label}
+                label={f.label}
+                name={`td_${f.label}`}
+                options={f.options}
+                value={val(`td_${f.label}`)}
+                onChange={set(`td_${f.label}`)}
+              />
+            ))}
+            <div className="pt-1.5 print:pt-0.5">
+              <Campo label="Anotaciones / Observaciones">
+                <Texto value={val("td_obs")} onChange={(e) => set("td_obs")(e.target.value)} />
+              </Campo>
+            </div>
+          </Seccion>
         </div>
-      </Seccion>
+      </div>
 
-      <Seccion titulo="Tejidos duros">
-        {TEJIDOS_DUROS.map((f) => (
-          <FilaOpciones
-            key={f.label}
-            label={f.label}
-            name={`td_${f.label}`}
-            options={f.options}
-            value={val(`td_${f.label}`)}
-            onChange={set(`td_${f.label}`)}
-          />
-        ))}
-        <div className="pt-2">
-          <Campo label="Anotaciones / Observaciones">
-            <Texto value={val("td_obs")} onChange={(e) => set("td_obs")(e.target.value)} />
-          </Campo>
-        </div>
-        <div className="pt-3">
-          <Odontograma onSincronizarTratamientos={handleSincronizarTratamientosDesdeOdontograma} />
-        </div>
-      </Seccion>
-
-      <Seccion titulo="Diagnóstico">
-        <CasillasMultiples
-          options={DIAGNOSTICO_OPCIONES}
-          values={diagnostico}
-          onToggle={toggle(diagnostico, setDiagnostico)}
-        />
-        <AreaTexto
-          rows={2}
-          value={val("diagnosticoTexto")}
-          onChange={(e) => set("diagnosticoTexto")(e.target.value)}
-        />
-      </Seccion>
-
-      <Seccion titulo="Plan de tratamiento">
-        <CasillasMultiples
-          options={PLAN_TRATAMIENTO_OPCIONES}
-          values={plan}
-          onToggle={toggle(plan, setPlan)}
-        />
-        <AreaTexto
-          rows={2}
-          value={val("planTexto")}
-          onChange={(e) => set("planTexto")(e.target.value)}
+      {/* Sección Odontograma */}
+      <Seccion titulo="Odontograma">
+        <Odontograma
+          onSincronizarDiagnostico={handleSincronizarDiagnosticoDesdeOdontograma}
+          onSincronizarTratamientos={handleSincronizarDiagnosticoDesdeOdontograma}
         />
       </Seccion>
 
-      <div className="pt-8 text-center print:pt-4 print:break-inside-avoid">
-        <div className="mx-auto mb-2 max-w-sm border-t border-black print:mb-1 print:max-w-xs" />
-        <p className="text-xs font-semibold text-foreground print:text-[7.5pt] print:leading-tight">
+      {/* Diagnóstico y Plan de tratamiento: 2 columnas en impresión y pantalla ancha */}
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 print:grid-cols-2 print:gap-1.5">
+        <Seccion titulo="Diagnóstico">
+          <CasillasMultiples
+            options={DIAGNOSTICO_OPCIONES}
+            values={diagnostico}
+            onToggle={toggle(diagnostico, setDiagnostico)}
+          />
+          <div className="pt-1.5 print:pt-0.5">
+            <AreaTexto
+              rows={2}
+              value={val("diagnosticoTexto")}
+              onChange={(e) => set("diagnosticoTexto")(e.target.value)}
+            />
+          </div>
+        </Seccion>
+
+        <Seccion titulo="Plan de tratamiento">
+          <CasillasMultiples
+            options={PLAN_TRATAMIENTO_OPCIONES}
+            values={plan}
+            onToggle={toggle(plan, setPlan)}
+          />
+          <div className="pt-1.5 print:pt-0.5">
+            <AreaTexto
+              rows={2}
+              value={val("planTexto")}
+              onChange={(e) => set("planTexto")(e.target.value)}
+            />
+          </div>
+        </Seccion>
+      </div>
+
+      <div className="pt-4 text-center print:pt-1.5 print:break-inside-avoid">
+        <div className="mx-auto mb-1 max-w-sm border-t border-black print:mb-0.5 print:max-w-xs" />
+        <p className="text-xs font-semibold text-foreground print:text-[7pt] print:leading-tight">
           {CONSULTORIO.firmaDoctor}
         </p>
-        <p className="text-xs text-muted-foreground print:text-[6.5pt] print:leading-tight">
+        <p className="text-xs text-muted-foreground print:text-[6.2pt] print:leading-tight">
           {CONSULTORIO.firmaDoctorCed}
         </p>
       </div>

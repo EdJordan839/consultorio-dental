@@ -262,7 +262,6 @@ export function HistoriaClinica({
             <Campo label="Inmunizaciones">
               <Texto
                 value={val("np_Inmunizaciones")}
-                placeholder="Ej. Esquema completo..."
                 onChange={(e) => set("np_Inmunizaciones")(e.target.value)}
               />
             </Campo>
@@ -450,7 +449,6 @@ export function HistoriaClinica({
         <AreaTextoCompacta
           rows={1}
           value={val("observaciones")}
-          placeholder="Observaciones generales, recomendaciones o indicaciones..."
           onChange={(e) => set("observaciones")(e.target.value)}
           className="min-h-[36px] print:min-h-[16px]"
         />

@@ -283,13 +283,13 @@ export function Opciones({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 print:flex-nowrap print:gap-x-2 print:gap-y-0 print:shrink-0">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 print:flex-nowrap print:gap-x-1.5 print:gap-y-0 print:shrink-0">
       {options.map((o) => {
         const seleccionado = value === o;
         return (
           <label
             key={o}
-            className="flex cursor-pointer select-none items-center gap-1 text-xs text-foreground touch-manipulation sm:text-sm print:gap-1 print:text-[7.2pt]"
+            className="flex cursor-pointer select-none items-center gap-1 text-xs text-foreground touch-manipulation sm:text-sm print:gap-0.5 print:text-[6.8pt] print:leading-tight"
           >
             <input
               type="radio"
@@ -300,7 +300,7 @@ export function Opciones({
             />
             {/* Indicador visual de impresión: círculo completamente negro sólido */}
             <span
-              className={`hidden h-2.5 w-2.5 shrink-0 rounded-full border border-black print:inline-flex print:h-2.5 print:w-2.5 ${
+              className={`hidden h-2 w-2 shrink-0 rounded-full border border-black print:inline-flex ${
                 seleccionado ? "bg-black" : "bg-white"
               }`}
             />
@@ -328,8 +328,8 @@ export function FilaOpciones({
   extra?: ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-1 items-center gap-1 border-b border-border/60 py-1.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4 print:grid-cols-[1fr_auto] print:gap-1.5 print:border-border/40 print:py-[2px]">
-      <span className="text-sm text-foreground print:text-[7.2pt] print:leading-tight">
+    <div className="grid grid-cols-1 items-center gap-1 border-b border-border/60 py-1.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4 print:grid-cols-[1fr_auto] print:gap-1 print:border-border/30 print:py-[1px]">
+      <span className="text-sm text-foreground print:text-[6.8pt] print:leading-tight">
         {label}
       </span>
       <Opciones name={name} options={options} value={value} onChange={onChange} />
@@ -348,13 +348,13 @@ export function CasillasMultiples({
   onToggle: (v: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3 print:gap-x-3 print:gap-y-1">
+    <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-2 sm:print:grid-cols-3 print:gap-x-2 print:gap-y-0.5">
       {options.map((o) => {
         const checked = values.includes(o);
         return (
           <label
             key={o}
-            className="flex cursor-pointer select-none items-center gap-1.5 text-xs text-foreground touch-manipulation sm:text-sm print:text-[7.2pt]"
+            className="flex cursor-pointer select-none items-center gap-1.5 text-xs text-foreground touch-manipulation sm:text-sm print:gap-1 print:text-[6.8pt] print:leading-tight"
           >
             <input
               type="checkbox"
@@ -364,7 +364,7 @@ export function CasillasMultiples({
             />
             {/* Casilla de impresión nítida */}
             <span
-              className={`hidden h-2.5 w-2.5 shrink-0 items-center justify-center rounded-xs border border-black text-[6pt] font-black leading-none print:inline-flex print:h-3 print:w-3 ${
+              className={`hidden h-2.5 w-2.5 shrink-0 items-center justify-center rounded-xs border border-black text-[5.5pt] font-black leading-none print:inline-flex ${
                 checked ? "bg-black text-white font-bold" : "bg-white"
               }`}
             >
