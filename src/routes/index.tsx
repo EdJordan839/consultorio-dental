@@ -3,9 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronUp, Menu, RotateCcw } from "lucide-react";
 import { HistoriaClinica } from "@/components/clinica/HistoriaClinica";
 import { Exploracion } from "@/components/clinica/Exploracion";
-import { imprimirEnUnaHoja } from "@/lib/impresion";
-import { esNavegadorIntegradoIOS } from "@/lib/dispositivo";
+import {
+  imprimirEnUnaHoja,
+  requiereAbrirPestanaCompleta,
+  urlImpresionPestanaCompleta,
+} from "@/lib/impresion";
 import { useTema } from "@/hooks/useTema";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -38,8 +42,10 @@ function Index() {
   const [paso, setPaso] = useState<1 | 2>(1);
   const [mostrarBarra, setMostrarBarra] = useState(false);
   const [haIntentadoImprimir, setHaIntentadoImprimir] = useState(false);
-  const [esInAppIOS, setEsInAppIOS] = useState(false);
-  const [esIframe, setEsIframe] = useState(false);
+  const [necesitaPestana, setNecesitaPestana] = useState(false);
+  const [pestanaBloqueada, setPestanaBloqueada] = useState(false);
+  const [listoParaImprimir, setListoParaImprimir] = useState(false);
+  const [urlPestana, setUrlPestana] = useState("#");
   const [confirmandoReinicio, setConfirmandoReinicio] = useState(false);
   const { tema, alternar, montado } = useTema();
   const [nombre, setNombre] = useState("");
@@ -55,15 +61,13 @@ function Index() {
     setClaveFormulario((k) => k + 1);
   };
 
-  // Fecha actual y detección de entorno (navegador integrado o iframe)
+  // Fecha actual y detección de entorno (iOS embebido / pestaña completa)
   useEffect(() => {
-    setEsInAppIOS(esNavegadorIntegradoIOS());
+    setNecesitaPestana(requiereAbrirPestanaCompleta());
+    setUrlPestana(urlImpresionPestanaCompleta());
     if (typeof window !== "undefined") {
-      try {
-        setEsIframe(window.self !== window.top);
-      } catch {
-        setEsIframe(true);
-      }
+      const params = new URLSearchParams(window.location.search);
+      setListoParaImprimir(params.get("imprimir") === "1");
     }
     setFecha((f) => {
       if (f) return f;
@@ -74,44 +78,50 @@ function Index() {
   }, []);
 
   const ejecutarImpresionDirecta = () => {
-    // 1. Invocar inmediatamente la impresión de manera síncrona dentro del gesto táctil del usuario
-    imprimirEnUnaHoja(areaRef.current);
-    // 2. Notificar el estado en el siguiente tick para no interrumpir el hilo de eventos de Safari
+    // Llamada síncrona dentro del gesto del usuario (imprime o abre pestaña completa)
+    const resultado = imprimirEnUnaHoja();
     setTimeout(() => {
-      setHaIntentadoImprimir(true);
+      setPestanaBloqueada(resultado === "bloqueado" && requiereAbrirPestanaCompleta());
+      if (resultado === "impreso") setHaIntentadoImprimir(true);
     }, 150);
   };
 
   return (
     <div className="min-h-screen bg-background print:min-h-0">
-      {/* Indicación contextual amigable si está dentro de un navegador integrado o iframe en iOS */}
-      {(esInAppIOS || esIframe) && (
+      {necesitaPestana && (
         <div className="border-b border-primary/20 bg-primary/10 px-4 py-2 text-center text-xs text-foreground print:hidden">
           <span>
-            {esInAppIOS ? (
+            En iPhone/iPad la impresión se abre en una pestaña completa de Safari.{" "}
+            {pestanaBloqueada && (
               <>
-                Para imprimir en iPhone/iPad, si tu app no abre la vista de impresión, abre esta
-                página en <strong>Safari</strong>.
-              </>
-            ) : (
-              <>
-                💡 En iPhone/iPad: Si Safari muestra{" "}
-                <em>&ldquo;Se impidió que este sitio imprima automáticamente&rdquo;</em>, pulsa{" "}
-                <strong>&ldquo;Permitir&rdquo;</strong> para abrir AirPrint / PDF. O bien{" "}
+                Si no se abrió,{" "}
                 <a
-                  href={typeof window !== "undefined" ? window.location.href : "#"}
+                  href={urlPestana}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold underline hover:text-primary"
                 >
-                  ábrelo directamente en pestaña completa
-                </a>
-                .
+                  ábrela aquí
+                </a>{" "}
+                o usa <strong>Compartir → Imprimir</strong> en Safari.
               </>
             )}
           </span>
         </div>
       )}
+
+      {listoParaImprimir && (
+        <div className="border-b border-border bg-card px-4 py-3 text-center print:hidden">
+          <button
+            type="button"
+            onClick={ejecutarImpresionDirecta}
+            className="w-full max-w-md rounded-lg bg-primary px-5 py-3 text-base font-semibold text-primary-foreground shadow-sm hover:opacity-90"
+          >
+            Imprimir ahora
+          </button>
+        </div>
+      )}
+
 
       <div id="marco-impresion" className="mx-auto max-w-5xl">
         <div
