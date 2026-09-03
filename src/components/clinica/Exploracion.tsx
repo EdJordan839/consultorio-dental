@@ -123,25 +123,27 @@ export function Exploracion({
   };
 
   return (
-    <div className="space-y-4">
-      <header className="rounded-lg border border-border bg-card p-4 print:break-inside-avoid">
-        <h1 className="text-center text-xl font-bold tracking-wide text-foreground">
+    <div className="space-y-4 print:space-y-1">
+      <header className="rounded-lg border border-border bg-card p-4 print:rounded-none print:border-black/50 print:p-1 print:break-inside-avoid">
+        <h1 className="text-center text-xl font-bold tracking-wide text-foreground print:text-[8pt] print:leading-tight">
           {EXPLORACION_TITULO}
         </h1>
-        <div className="mt-3 text-xs leading-5 text-muted-foreground">
-          <p className="font-semibold text-foreground">{CONSULTORIO_EXPLORACION.nombre}</p>
+        <div className="mt-3 text-xs leading-5 text-muted-foreground print:mt-0.5 print:text-[5.5pt] print:leading-tight print:text-black">
+          <p className="font-semibold text-foreground print:text-black">
+            {CONSULTORIO_EXPLORACION.nombre}
+          </p>
           <p>{CONSULTORIO_EXPLORACION.domicilio}</p>
           <p>
             {CONSULTORIO_EXPLORACION.cedula} &nbsp; {CONSULTORIO_EXPLORACION.telefono}
           </p>
           <p>{CONSULTORIO_EXPLORACION.responsable}</p>
-          <RelojDispositivo className="mt-1" />
+          <RelojDispositivo className="mt-1 print:mt-0" />
         </div>
-        <div className="mt-3 grid gap-3 md:grid-cols-3">
-          <Campo label="Nombres y apellidos" className="md:col-span-2">
+        <div className="mt-3 grid gap-3 md:grid-cols-3 print:mt-0.5 print:gap-1.5">
+          <Campo label="Nombres y apellidos" className="md:col-span-2 print:col-span-2">
             <Texto value={nombre} onChange={(e) => setNombre(e.target.value)} />
           </Campo>
-          <Campo label="Fecha">
+          <Campo label="Fecha" className="print:col-span-1">
             <Texto type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
           </Campo>
         </div>

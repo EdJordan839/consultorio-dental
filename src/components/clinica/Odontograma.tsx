@@ -553,7 +553,7 @@ export function Odontograma({
             <select
               value={valores[d] ?? ""}
               onChange={(e) => cambioIndividual(d, e.target.value, valores, setValores, esSuperior)}
-              className={`w-full rounded border px-0.5 py-1 text-center text-[11px] font-medium transition-colors ${
+              className={`w-full rounded border px-0.5 py-1 text-center text-[11px] font-medium transition-colors print:hidden ${
                 valores[d]
                   ? "border-primary/50 bg-primary/5 text-foreground"
                   : "border-input bg-background text-foreground"
@@ -566,6 +566,9 @@ export function Odontograma({
                 </option>
               ))}
             </select>
+            <div className="hidden w-full text-center text-[6pt] font-semibold text-black border-b border-black/60 print:block">
+              {valores[d] || "-"}
+            </div>
           </div>
         );
       })}
@@ -870,6 +873,7 @@ export function Odontograma({
           alt="Odontograma: arcadas superior e inferior con numeración dental"
           className="w-full select-none"
           draggable={false}
+          referrerPolicy="no-referrer"
         />
         <canvas
           ref={canvasRef}

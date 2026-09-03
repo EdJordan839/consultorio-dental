@@ -147,14 +147,14 @@ export function HistoriaClinica({
               onChange={(e) => set("referido")(e.target.value)}
             />
           </Campo>
-          <Campo label="Contacto en caso de emergencia" className="md:col-span-3 print:col-span-3">
+          <Campo label="Contacto de emergencia" className="md:col-span-2 print:col-span-2">
             <Texto
               value={val("contacto")}
-              placeholder="Nombre del contacto"
+              placeholder="Nombre"
               onChange={(e) => set("contacto")(e.target.value)}
             />
           </Campo>
-          <Campo label="Teléfono de contacto" className="md:col-span-3 print:col-span-3">
+          <Campo label="Teléfono de contacto" className="md:col-span-2 print:col-span-2">
             <TextoNumerico
               tipo="telefono"
               value={val("telefonoContacto")}
@@ -165,15 +165,15 @@ export function HistoriaClinica({
             label="Motivo de consulta"
             className={
               val("motivoConsulta") === "Otro"
-                ? "col-span-full md:col-span-3 print:col-span-3"
-                : "col-span-full md:col-span-6 print:col-span-6"
+                ? "col-span-full md:col-span-2 print:col-span-2"
+                : "col-span-full md:col-span-2 print:col-span-2"
             }
           >
             <Lista
               options={MOTIVO_CONSULTA}
               value={val("motivoConsulta")}
               onChange={set("motivoConsulta")}
-              placeholder="-- Seleccione motivo de consulta --"
+              placeholder="-- Motivo --"
             />
           </Campo>
           {val("motivoConsulta") === "Otro" && (

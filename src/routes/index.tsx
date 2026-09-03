@@ -39,6 +39,8 @@ function Index() {
   const [mostrarBarra, setMostrarBarra] = useState(false);
   const [haIntentadoImprimir, setHaIntentadoImprimir] = useState(false);
   const [esInAppIOS, setEsInAppIOS] = useState(false);
+  const [esIframe, setEsIframe] = useState(false);
+  const [confirmandoReinicio, setConfirmandoReinicio] = useState(false);
   const { tema, alternar, montado } = useTema();
   const [nombre, setNombre] = useState("");
   const [fecha, setFecha] = useState("");
@@ -53,9 +55,16 @@ function Index() {
     setClaveFormulario((k) => k + 1);
   };
 
-  // Fecha actual y detección de navegador integrado
+  // Fecha actual y detección de entorno (navegador integrado o iframe)
   useEffect(() => {
     setEsInAppIOS(esNavegadorIntegradoIOS());
+    if (typeof window !== "undefined") {
+      try {
+        setEsIframe(window.self !== window.top);
+      } catch {
+        setEsIframe(true);
+      }
+    }
     setFecha((f) => {
       if (f) return f;
       const d = new Date();
@@ -65,18 +74,41 @@ function Index() {
   }, []);
 
   const ejecutarImpresionDirecta = () => {
-    setHaIntentadoImprimir(true);
+    // 1. Invocar inmediatamente la impresión de manera síncrona dentro del gesto táctil del usuario
     imprimirEnUnaHoja(areaRef.current);
+    // 2. Notificar el estado en el siguiente tick para no interrumpir el hilo de eventos de Safari
+    setTimeout(() => {
+      setHaIntentadoImprimir(true);
+    }, 150);
   };
 
   return (
     <div className="min-h-screen bg-background print:min-h-0">
-      {/* Indicación discreta si está dentro de un navegador integrado en iOS (WhatsApp, Facebook, etc.) */}
-      {esInAppIOS && (
-        <div className="border-b border-amber-500/20 bg-amber-500/10 px-4 py-2 text-center text-xs text-amber-900 print:hidden dark:text-amber-200">
+      {/* Indicación contextual amigable si está dentro de un navegador integrado o iframe en iOS */}
+      {(esInAppIOS || esIframe) && (
+        <div className="border-b border-primary/20 bg-primary/10 px-4 py-2 text-center text-xs text-foreground print:hidden">
           <span>
-            Para imprimir correctamente, si tu aplicación no abre la vista de impresión, abre esta
-            página en <strong>Safari</strong>.
+            {esInAppIOS ? (
+              <>
+                Para imprimir en iPhone/iPad, si tu app no abre la vista de impresión, abre esta
+                página en <strong>Safari</strong>.
+              </>
+            ) : (
+              <>
+                💡 En iPhone/iPad: Si Safari muestra{" "}
+                <em>&ldquo;Se impidió que este sitio imprima automáticamente&rdquo;</em>, pulsa{" "}
+                <strong>&ldquo;Permitir&rdquo;</strong> para abrir AirPrint / PDF. O bien{" "}
+                <a
+                  href={typeof window !== "undefined" ? window.location.href : "#"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold underline hover:text-primary"
+                >
+                  ábrelo directamente en pestaña completa
+                </a>
+                .
+              </>
+            )}
           </span>
         </div>
       )}
@@ -160,18 +192,22 @@ function Index() {
                   <button
                     type="button"
                     onClick={() => {
-                      if (
-                        window.confirm(
-                          "¿Deseas vaciar el formulario para iniciar un nuevo paciente?",
-                        )
-                      ) {
+                      if (confirmandoReinicio) {
                         reiniciarFormulario();
+                        setConfirmandoReinicio(false);
+                      } else {
+                        setConfirmandoReinicio(true);
+                        setTimeout(() => setConfirmandoReinicio(false), 4000);
                       }
                     }}
                     title="Vaciar formulario para nuevo paciente"
-                    className="rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
+                    className={`rounded-md border px-3 py-1.5 text-sm font-medium transition-colors ${
+                      confirmandoReinicio
+                        ? "border-destructive bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        : "border-border bg-background text-foreground hover:bg-muted"
+                    }`}
                   >
-                    Nuevo paciente
+                    {confirmandoReinicio ? "¿Confirmar nuevo paciente?" : "Nuevo paciente"}
                   </button>
                   <button
                     type="button"
