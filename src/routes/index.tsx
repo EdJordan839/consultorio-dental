@@ -3,9 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronUp, Menu, RotateCcw } from "lucide-react";
 import { HistoriaClinica } from "@/components/clinica/HistoriaClinica";
 import { Exploracion } from "@/components/clinica/Exploracion";
-import { imprimirEnUnaHoja } from "@/lib/impresion";
-import { esNavegadorIntegradoIOS } from "@/lib/dispositivo";
+import {
+  imprimirEnUnaHoja,
+  requiereAbrirPestanaCompleta,
+  urlImpresionPestanaCompleta,
+} from "@/lib/impresion";
 import { useTema } from "@/hooks/useTema";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
