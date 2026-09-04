@@ -54,9 +54,9 @@ export function Texto({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[16px] w-full border-b border-black px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
-        {value ? String(value) : ""}
+        {value ? String(value) : "\u00A0"}
       </div>
     </>
   );
@@ -96,9 +96,9 @@ export function TextoNumerico({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[16px] w-full border-b border-black px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
-        {value ? String(value) : ""}
+        {value ? String(value) : "\u00A0"}
       </div>
     </>
   );
@@ -188,9 +188,9 @@ export function AreaTextoCompacta({
         {...props}
       />
       <div
-        className={`hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[16px] w-full border-b border-black px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
-        {value ? String(value) : ""}
+        {value ? String(value) : "\u00A0"}
       </div>
     </>
   );
@@ -224,9 +224,9 @@ export function Lista({
         ))}
       </select>
       <div
-        className={`hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0.5 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[16px] w-full border-b border-black px-0.5 py-0.5 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
-        {value || ""}
+        {value ? String(value) : "\u00A0"}
       </div>
     </>
   );
@@ -342,39 +342,83 @@ export function CasillasMultiples({
   options,
   values,
   onToggle,
+  soloSeleccionadosEnImpresion = true,
 }: {
   options: string[];
   values: string[];
   onToggle: (v: string) => void;
+  soloSeleccionadosEnImpresion?: boolean;
 }) {
+  const seleccionados = options.filter((o) => values.includes(o));
+
   return (
-    <div className="grid grid-cols-1 gap-x-4 gap-y-0.5 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-2 sm:print:grid-cols-3 print:gap-x-2 print:gap-y-0.5">
-      {options.map((o) => {
-        const checked = values.includes(o);
-        return (
-          <label
-            key={o}
-            className="flex cursor-pointer select-none items-center gap-1.5 text-xs text-foreground touch-manipulation print:gap-1 print:text-[6.8pt] print:leading-tight"
-          >
-            <input
-              type="checkbox"
-              checked={checked}
-              onChange={() => onToggle(o)}
-              className="h-3 w-3 accent-primary print:hidden"
-            />
-            {/* Casilla de impresión nítida */}
-            <span
-              className={`hidden h-2.5 w-2.5 shrink-0 items-center justify-center rounded-xs border border-black text-[5.5pt] font-black leading-none print:inline-flex ${
-                checked ? "bg-black text-white font-bold" : "bg-white"
+    <>
+      {/* Vista en pantalla: cuadrícula completa interactiva */}
+      <div className="grid grid-cols-1 gap-x-4 gap-y-0.5 sm:grid-cols-2 lg:grid-cols-3 print:hidden">
+        {options.map((o) => {
+          const checked = values.includes(o);
+          return (
+            <label
+              key={o}
+              className={`flex cursor-pointer select-none items-center gap-1.5 rounded px-1.5 py-0.5 text-xs transition-colors touch-manipulation ${
+                checked
+                  ? "bg-primary/10 font-semibold text-foreground ring-1 ring-primary/30"
+                  : "text-foreground hover:bg-muted/60"
               }`}
             >
-              {checked ? "✓" : ""}
-            </span>
-            <span className={checked ? "font-bold text-black" : "text-foreground"}>{o}</span>
-          </label>
-        );
-      })}
-    </div>
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={() => onToggle(o)}
+                className="h-3.5 w-3.5 accent-primary"
+              />
+              <span className={checked ? "font-bold text-foreground" : "text-foreground"}>{o}</span>
+            </label>
+          );
+        })}
+      </div>
+
+      {/* Vista de impresión profesional */}
+      <div className="hidden print:block">
+        {soloSeleccionadosEnImpresion ? (
+          seleccionados.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[7.2pt] leading-tight text-black">
+              {seleccionados.map((o) => (
+                <span key={o} className="inline-flex items-center gap-1 font-bold">
+                  <span className="inline-flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-xs bg-black text-[5.5pt] font-black leading-none text-white">
+                    ✓
+                  </span>
+                  <span>{o}</span>
+                </span>
+              ))}
+            </div>
+          ) : (
+            <div className="text-[7pt] italic text-black/60">(Sin casillas seleccionadas)</div>
+          )
+        ) : (
+          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 sm:grid-cols-3">
+            {options.map((o) => {
+              const checked = values.includes(o);
+              return (
+                <label
+                  key={o}
+                  className="flex items-center gap-1 text-[6.8pt] leading-tight text-black"
+                >
+                  <span
+                    className={`inline-flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-xs border border-black text-[5.5pt] font-black leading-none ${
+                      checked ? "bg-black font-bold text-white" : "bg-white"
+                    }`}
+                  >
+                    {checked ? "✓" : ""}
+                  </span>
+                  <span className={checked ? "font-bold text-black" : "text-black/80"}>{o}</span>
+                </label>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 

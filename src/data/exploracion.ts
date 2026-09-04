@@ -74,6 +74,36 @@ export const NOMENCLATURA_OPCIONES = [
   { codigo: "Ca", etiqueta: "Ca (Carilla)" },
 ];
 
+export const NOMENCLATURA_TRATAMIENTOS = [
+  "Prof = Profilaxis",
+  "SIV = Sellador",
+  "RIV = Rest. ionómero",
+  "RF = Resina",
+  "AM = Amalgama",
+  "ES = Extr. simple",
+  "EC = Extr. cirugía",
+  "CZ = Corona",
+  "PZ = Puente",
+  "Prot = Prótesis",
+  "G = Guarda",
+  "Sa = Sin tx / Sano",
+];
+
+export const NOMENCLATURA_TRATAMIENTOS_OPCIONES = [
+  { codigo: "Sa", etiqueta: "Sa (Sin tx / Sano)" },
+  { codigo: "Prof", etiqueta: "Prof (Profilaxis)" },
+  { codigo: "SIV", etiqueta: "SIV (Sellador ionómero)" },
+  { codigo: "RIV", etiqueta: "RIV (Restauración ionómero)" },
+  { codigo: "RF", etiqueta: "RF (Resina fotocurable)" },
+  { codigo: "AM", etiqueta: "AM (Amalgama)" },
+  { codigo: "ES", etiqueta: "ES (Extracción simple)" },
+  { codigo: "EC", etiqueta: "EC (Extracción quirúrgica)" },
+  { codigo: "CZ", etiqueta: "CZ (Corona zirconia)" },
+  { codigo: "PZ", etiqueta: "PZ (Puente zirconia)" },
+  { codigo: "Prot", etiqueta: "Prot (Prótesis)" },
+  { codigo: "G", etiqueta: "G (Guarda)" },
+];
+
 export const DIENTES_SUPERIORES = [
   "18",
   "17",

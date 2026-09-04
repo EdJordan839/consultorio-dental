@@ -5,6 +5,8 @@ import {
   DIENTES_SUPERIORES,
   NOMENCLATURA,
   NOMENCLATURA_OPCIONES,
+  NOMENCLATURA_TRATAMIENTOS,
+  NOMENCLATURA_TRATAMIENTOS_OPCIONES,
 } from "@/data/exploracion";
 import {
   Pencil,
@@ -24,9 +26,9 @@ import {
 } from "lucide-react";
 
 const COLORES = [
-  { nombre: "Rojo (Por realizar)", valor: "#dc2626" },
-  { nombre: "Azul (Existente)", valor: "#2563eb" },
-  { nombre: "Verde", valor: "#16a34a" },
+  { nombre: "Rojo (Por realizar / Caries)", valor: "#dc2626" },
+  { nombre: "Azul (Existente / Terminado)", valor: "#2563eb" },
+  { nombre: "Verde (Preventivo / Sano)", valor: "#16a34a" },
   { nombre: "Amarillo", valor: "#eab308" },
   { nombre: "Naranja", valor: "#ea580c" },
   { nombre: "Morado", valor: "#7c3aed" },
@@ -118,6 +120,7 @@ const HERRAMIENTAS_SIMBOLOS: SimboloConfig[] = [
 ];
 
 interface OdontogramaProps {
+  tipo?: "diagnostico" | "tratamiento";
   onSincronizarDiagnostico?: (estadoDientes: Record<string, string>) => void;
   onSincronizarTratamientos?: (estadoDientes: Record<string, string>) => void;
   onActualizarTratamiento?: (info: {
@@ -129,13 +132,20 @@ interface OdontogramaProps {
 }
 
 export function Odontograma({
+  tipo = "diagnostico",
   onSincronizarDiagnostico,
   onSincronizarTratamientos,
   onActualizarTratamiento,
 }: OdontogramaProps = {}) {
+  const esTratamiento = tipo === "tratamiento";
+  const nomenclaturaLista = esTratamiento ? NOMENCLATURA_TRATAMIENTOS : NOMENCLATURA;
+  const opcionesNomenclatura = esTratamiento
+    ? NOMENCLATURA_TRATAMIENTOS_OPCIONES
+    : NOMENCLATURA_OPCIONES;
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [herramienta, setHerramienta] = useState<TipoHerramienta>("diagonal");
-  const [color, setColor] = useState<string>("#dc2626");
+  const [color, setColor] = useState<string>(esTratamiento ? "#2563eb" : "#dc2626");
   const [grosor, setGrosor] = useState(5);
   const [tamanoSimbolo, setTamanoSimbolo] = useState(24);
   const [borrador, setBorrador] = useState(false);
@@ -148,7 +158,7 @@ export function Odontograma({
   const [modoSeleccion, setModoSeleccion] = useState<"todos" | "superior" | "inferior" | "libre">(
     "libre",
   );
-  const [valorMasivo, setValorMasivo] = useState<string>("C");
+  const [valorMasivo, setValorMasivo] = useState<string>(esTratamiento ? "RF" : "C");
   const [pasarAPlanAuto, setPasarAPlanAuto] = useState<boolean>(true);
 
   const dibujando = useRef(false);
@@ -486,7 +496,7 @@ export function Odontograma({
         onSincronizarTratamientos(estadoCompleto);
       }
       if (valor && onActualizarTratamiento) {
-        const opcion = NOMENCLATURA_OPCIONES.find((o) => o.codigo === valor);
+        const opcion = opcionesNomenclatura.find((o) => o.codigo === valor);
         const desc = opcion ? opcion.etiqueta : valor;
         onActualizarTratamiento({
           dientes: [...seleccionActual].sort((a, b) => Number(a) - Number(b)),
@@ -520,7 +530,7 @@ export function Odontograma({
         onSincronizarTratamientos(estadoCompleto);
       }
       if (nuevoValor && onActualizarTratamiento) {
-        const opcion = NOMENCLATURA_OPCIONES.find((o) => o.codigo === nuevoValor);
+        const opcion = opcionesNomenclatura.find((o) => o.codigo === nuevoValor);
         const desc = opcion ? opcion.etiqueta : nuevoValor;
         onActualizarTratamiento({
           dientes: [diente],
@@ -576,7 +586,7 @@ export function Odontograma({
               }`}
             >
               <option value=""></option>
-              {NOMENCLATURA_OPCIONES.map((o) => (
+              {opcionesNomenclatura.map((o) => (
                 <option key={o.codigo} value={o.codigo}>
                   {o.codigo}
                 </option>
@@ -846,7 +856,7 @@ export function Odontograma({
             }}
             className="rounded border border-input bg-background px-1.5 py-0.5 text-xs font-semibold text-foreground"
           >
-            {NOMENCLATURA_OPCIONES.map((o) => (
+            {opcionesNomenclatura.map((o) => (
               <option key={o.codigo} value={o.codigo}>
                 {o.etiqueta}
               </option>
@@ -864,7 +874,7 @@ export function Odontograma({
           </button>
         </div>
 
-        {/* Checkbox para sincronizar automáticamente a Diagnóstico */}
+        {/* Checkbox para sincronizar automáticamente a Diagnóstico o Plan de Tratamiento */}
         <div className="flex w-full items-center justify-end gap-1.5 border-t border-primary/10 pt-1 text-[11px] text-muted-foreground">
           <label className="flex cursor-pointer items-center gap-1.5 hover:text-foreground">
             <input
@@ -883,7 +893,9 @@ export function Odontograma({
             />
             <span>
               Transferir hallazgos a{" "}
-              <strong className="font-semibold text-foreground">Diagnóstico</strong>
+              <strong className="font-semibold text-foreground">
+                {esTratamiento ? "Plan de tratamiento" : "Diagnóstico"}
+              </strong>
             </span>
           </label>
         </div>
@@ -918,9 +930,9 @@ export function Odontograma({
       <div className="rounded-md border border-border/70 bg-card p-2.5 print:rounded-none print:border-black print:p-1 print:bg-transparent">
         <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground print:text-[7pt] print:leading-tight print:text-black print:gap-x-2.5">
           <span className="font-semibold text-foreground print:text-black">
-            Nomenclatura clínica:
+            {esTratamiento ? "Nomenclatura de tratamientos:" : "Nomenclatura clínica:"}
           </span>
-          {NOMENCLATURA.map((n) => (
+          {nomenclaturaLista.map((n) => (
             <span key={n}>{n}</span>
           ))}
         </div>

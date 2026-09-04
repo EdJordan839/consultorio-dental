@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CheckCheck, RotateCcw } from "lucide-react";
 import {
   AreaTexto,
   AreaTextoCompacta,
@@ -32,6 +33,16 @@ import {
 
 type Str = Record<string, string>;
 
+const TODAS_ENFERMEDADES = [...ENFERMEDADES_COL1, ...ENFERMEDADES_COL2, ...ENFERMEDADES_COL3];
+
+function crearValoresIniciales(): Str {
+  const init: Str = {};
+  for (const enf of TODAS_ENFERMEDADES) {
+    init[`enf_${enf}`] = "No";
+  }
+  return init;
+}
+
 function extraerSignoAntiguo(texto: string, unidad: string): string {
   if (!texto) return "";
   const uEsc = unidad.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -51,9 +62,54 @@ export function HistoriaClinica({
   fecha: string;
   setFecha: (v: string) => void;
 }) {
-  const [campos, setCampos] = useState<Str>({});
+  const [campos, setCampos] = useState<Str>(crearValoresIniciales);
   const set = (k: string) => (v: string) => setCampos((c) => ({ ...c, [k]: v }));
   const val = (k: string) => campos[k] ?? "";
+
+  const marcarTodasEnfermedadesNo = () => {
+    setCampos((c) => {
+      const nuevo = { ...c };
+      TODAS_ENFERMEDADES.forEach((enf) => {
+        nuevo[`enf_${enf}`] = "No";
+      });
+      return nuevo;
+    });
+  };
+
+  const limpiarTodasEnfermedades = () => {
+    setCampos((c) => {
+      const nuevo = { ...c };
+      TODAS_ENFERMEDADES.forEach((enf) => {
+        delete nuevo[`enf_${enf}`];
+      });
+      return nuevo;
+    });
+  };
+
+  const marcarTodosPatologicosNo = () => {
+    setCampos((c) => {
+      const nuevo = { ...c };
+      PATOLOGICOS.forEach((pat) => {
+        nuevo[`ap_${pat}`] = "No";
+      });
+      return nuevo;
+    });
+  };
+
+  const limpiarTodosPatologicos = () => {
+    setCampos((c) => {
+      const nuevo = { ...c };
+      PATOLOGICOS.forEach((pat) => {
+        delete nuevo[`ap_${pat}`];
+      });
+      return nuevo;
+    });
+  };
+
+  const enfermedadesConSi = TODAS_ENFERMEDADES.filter((enf) => val(`enf_${enf}`) === "Si");
+  const enfermedadesConNo = TODAS_ENFERMEDADES.filter((enf) => val(`enf_${enf}`) === "No");
+  const patologicosConSi = PATOLOGICOS.filter((pat) => val(`ap_${pat}`) === "Si");
+  const patologicosConNo = PATOLOGICOS.filter((pat) => val(`ap_${pat}`) === "No");
 
   const valSigno = (id: string, unidad: string) => {
     const v = val(`sv_${id}`);
@@ -321,6 +377,46 @@ export function HistoriaClinica({
       </Seccion>
 
       <Seccion titulo="ANTECEDENTES PERSONALES PATOLÓGICOS">
+        {/* Barra de acción rápida para Antecedentes Personales Patológicos */}
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-border/70 bg-secondary/30 px-2.5 py-1.5 text-xs print:hidden">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="font-semibold text-foreground">Acción rápida:</span>
+            {patologicosConSi.length > 0 ? (
+              <span className="rounded bg-amber-500/15 px-2 py-0.5 font-bold text-amber-700 dark:text-amber-400">
+                {patologicosConSi.length} con Sí
+              </span>
+            ) : patologicosConNo.length === PATOLOGICOS.length ? (
+              <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-400">
+                ✓ Todos en "No"
+              </span>
+            ) : (
+              <span className="text-muted-foreground">
+                {patologicosConNo.length} de {PATOLOGICOS.length} en "No"
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={marcarTodosPatologicosNo}
+              className="inline-flex cursor-pointer items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-95"
+              title="Pone todos los antecedentes personales en 'No'"
+            >
+              <CheckCheck className="h-3.5 w-3.5" />
+              <span>Todos "No"</span>
+            </button>
+            <button
+              type="button"
+              onClick={limpiarTodosPatologicos}
+              className="inline-flex cursor-pointer items-center gap-1 rounded border border-input bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground shadow-xs transition-all hover:bg-accent hover:text-foreground active:scale-95"
+              title="Quitar selecciones de antecedentes personales"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Limpiar</span>
+            </button>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 print:grid-cols-2 print:gap-x-1.5 print:gap-y-0.5">
           {[...PATOLOGICOS].map((l) => {
             const esSi = val(`ap_${l}`) === "Si";
@@ -383,6 +479,47 @@ export function HistoriaClinica({
       </Seccion>
 
       <Seccion titulo={ENFERMEDADES_TITULO}>
+        {/* Barra de multiselección / acción masiva para Enfermedades */}
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/20 bg-primary/5 px-2.5 py-1.5 text-xs print:hidden">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="font-semibold text-foreground">Multiselección:</span>
+            {enfermedadesConSi.length > 0 ? (
+              <span className="rounded bg-amber-500/15 px-2 py-0.5 font-bold text-amber-700 dark:text-amber-400">
+                {enfermedadesConSi.length} con Sí ({enfermedadesConSi.slice(0, 2).join(", ")}
+                {enfermedadesConSi.length > 2 ? ` +${enfermedadesConSi.length - 2}` : ""})
+              </span>
+            ) : enfermedadesConNo.length === TODAS_ENFERMEDADES.length ? (
+              <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-400">
+                ✓ Todas en "No" (por defecto)
+              </span>
+            ) : (
+              <span className="text-muted-foreground">
+                {enfermedadesConNo.length} de {TODAS_ENFERMEDADES.length} en "No"
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={marcarTodasEnfermedadesNo}
+              className="inline-flex cursor-pointer items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-95"
+              title="Pone todas las enfermedades en 'No' con un solo toque"
+            >
+              <CheckCheck className="h-3.5 w-3.5" />
+              <span>Todas "No"</span>
+            </button>
+            <button
+              type="button"
+              onClick={limpiarTodasEnfermedades}
+              className="inline-flex cursor-pointer items-center gap-1 rounded border border-input bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground shadow-xs transition-all hover:bg-accent hover:text-foreground active:scale-95"
+              title="Quitar selecciones de enfermedades"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Limpiar</span>
+            </button>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 gap-2 md:grid-cols-3 md:divide-x md:divide-border/60 print:grid-cols-3 print:divide-x print:divide-black/20">
           {[ENFERMEDADES_COL1, ENFERMEDADES_COL2, ENFERMEDADES_COL3].map((col, i) => (
             <div

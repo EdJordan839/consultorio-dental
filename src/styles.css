@@ -218,8 +218,6 @@
     padding: 0;
     height: auto;
     overflow: visible;
-    break-after: avoid !important;
-    page-break-after: avoid !important;
   }
 
   #area-impresion {
@@ -230,8 +228,23 @@
     padding: 0;
     overflow: visible;
     transform: none;
-    break-after: avoid !important;
-    page-break-after: avoid !important;
+  }
+
+  .page-break,
+  .print-page-break {
+    page-break-before: always !important;
+    break-before: page !important;
+    clear: both !important;
+    display: block !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+
+  .hoja-impresion {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   /* Espaciado proporcional y equilibrado para cubrir la totalidad de la hoja */
