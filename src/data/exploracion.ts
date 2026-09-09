@@ -47,8 +47,37 @@ export const TEJIDOS_DUROS = [
   { label: "Encia", options: ENCIA },
   { label: "Recesiones", options: SI_NO },
   { label: "Movilidad", options: SI_NO },
-  { label: "Sensibilidad ", options: SI_NO },
+  { label: "Sensibilidad", options: SI_NO },
 ];
+
+export const VALORES_PREDETERMINADOS_EXPLORACION: Record<string, string> = {
+  // Inspección general
+  "ig_Asimetría facial": "Presente",
+  "ig_Lesiones en piel/labios": "Presente",
+
+  // Palpación (Ganglios linfáticos)
+  pa_Submandibulares: "Normales",
+  pa_Cervicales: "Normales",
+
+  // Articulación temporomandibular
+  "atm_Rango de apertura": "Normal",
+  "atm_Ruidos articulares": "No",
+  "atm_Dolor a la palpación": "No",
+
+  // Tejidos blandos
+  "tb_Mucosa (carrillos/labios)": "Normal",
+  "tb_Lengua/piso de boca": "Normal",
+  tb_Paladar: "Normal",
+
+  // Tejidos duros
+  "td_Higiene oral": "Buena",
+  "td_Presencia de placadentobacteriana/cálculo": "No",
+  td_Encia: "Sana",
+  td_Recesiones: "No",
+  td_Movilidad: "No",
+  td_Sensibilidad: "No",
+  "td_Sensibilidad ": "No",
+};
 
 export const NOMENCLATURA = [
   "C = Caries",

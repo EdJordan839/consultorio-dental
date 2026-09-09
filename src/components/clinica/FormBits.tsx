@@ -150,8 +150,11 @@ export function AreaTextoCompacta({
   value = "",
   onChange,
   placeholder = "",
+  mostrarPlaceholderEnImpresion = false,
   ...props
-}: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+}: React.TextareaHTMLAttributes<HTMLTextAreaElement> & {
+  mostrarPlaceholderEnImpresion?: boolean;
+}) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const ajustarAltura = () => {
@@ -190,7 +193,11 @@ export function AreaTextoCompacta({
       <div
         className={`hidden min-h-[16px] w-full border-b border-black px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
-        {value ? String(value) : "\u00A0"}
+        {value
+          ? String(value)
+          : mostrarPlaceholderEnImpresion && placeholder
+            ? placeholder
+            : "\u00A0"}
       </div>
     </>
   );

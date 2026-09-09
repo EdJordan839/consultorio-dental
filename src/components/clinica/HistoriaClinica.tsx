@@ -41,6 +41,9 @@ function crearValoresIniciales(): Str {
     recostado: "Si",
     gineco: "No",
   };
+  for (const pat of PATOLOGICOS) {
+    init[`ap_${pat}`] = "No";
+  }
   for (const enf of TODAS_ENFERMEDADES) {
     init[`enf_${enf}`] = "No";
   }
@@ -53,6 +56,143 @@ function extraerSignoAntiguo(texto: string, unidad: string): string {
   const re = new RegExp(`([0-9]+(?:[./][0-9]+)?)\\s*\\|?\\s*${uEsc}`, "i");
   const m = texto.match(re);
   return m ? m[1] : "";
+}
+
+function formatearPresionArterial(raw: string, prev: string = ""): string {
+  // Permite borrar la diagonal con backspace sin que se vuelva a agregar inmediatamente
+  if (prev.endsWith("/") && raw === prev.slice(0, -1)) {
+    return raw;
+  }
+
+  const limpio = raw.replace(/[^\d/]/g, "");
+  if (!limpio) return "";
+
+  if (limpio.includes("/")) {
+    const partes = limpio.split("/");
+    const sis = partes[0].slice(0, 3);
+    const dia = partes.slice(1).join("").replace(/\D/g, "").slice(0, 3);
+    if (limpio.endsWith("/") && !dia) {
+      return `${sis}/`;
+    }
+    return dia ? `${sis}/${dia}` : `${sis}/`;
+  }
+
+  const digitos = limpio.replace(/\D/g, "");
+  if (digitos.length <= 2) {
+    return digitos;
+  }
+
+  // Si inicia con 1 o 2 (ej. sistólica habitual 100-260 mmHg)
+  if (digitos.startsWith("1") || digitos.startsWith("2")) {
+    if (digitos.length === 3) {
+      return `${digitos}/`;
+    }
+    const sis = digitos.slice(0, 3);
+    const dia = digitos.slice(3, 6);
+    return dia ? `${sis}/${dia}` : `${sis}/`;
+  }
+
+  // Si inicia con 7, 8, 9 (ej. hipotensión 70-99 mmHg)
+  if (digitos.length >= 3) {
+    const sis = digitos.slice(0, 2);
+    const dia = digitos.slice(2, 5);
+    return dia ? `${sis}/${dia}` : `${sis}/`;
+  }
+
+  return digitos;
+}
+
+function formatearTemperatura(raw: string, prev: string = ""): string {
+  if (prev.endsWith(".") && raw === prev.slice(0, -1)) {
+    return raw;
+  }
+
+  const limpio = raw.replace(/[^\d.]/g, "");
+  if (!limpio) return "";
+
+  if (limpio.includes(".")) {
+    const partes = limpio.split(".");
+    const ent = partes[0].slice(0, 2);
+    const dec = partes.slice(1).join("").replace(/\D/g, "").slice(0, 1);
+    if (limpio.endsWith(".") && !dec) {
+      return `${ent}.`;
+    }
+    return dec ? `${ent}.${dec}` : ent;
+  }
+
+  const digitos = limpio.replace(/\D/g, "");
+  if (digitos.length <= 2) {
+    return digitos;
+  }
+
+  // 3 dígitos sin punto: ej. 365 -> 36.5, 370 -> 37.0
+  const ent = digitos.slice(0, 2);
+  const dec = digitos.slice(2, 3);
+  return `${ent}.${dec}`;
+}
+
+function formatearTalla(raw: string, prev: string = ""): string {
+  if (prev.endsWith(".") && raw === prev.slice(0, -1)) {
+    return raw;
+  }
+
+  const limpio = raw.replace(/[^\d.]/g, "");
+  if (!limpio) return "";
+
+  if (limpio.includes(".")) {
+    const partes = limpio.split(".");
+    const ent = partes[0].slice(0, 1);
+    const dec = partes.slice(1).join("").replace(/\D/g, "").slice(0, 2);
+    if (limpio.endsWith(".") && !dec) {
+      return `${ent}.`;
+    }
+    return dec ? `${ent}.${dec}` : ent;
+  }
+
+  const digitos = limpio.replace(/\D/g, "");
+  if (digitos.length <= 1) {
+    return digitos;
+  }
+
+  // 2 dígitos: ej. 17 -> 1.7
+  if (digitos.length === 2) {
+    return `${digitos[0]}.${digitos[1]}`;
+  }
+
+  // 3 o más dígitos: ej. 170 -> 1.70, 165 -> 1.65
+  const ent = digitos[0];
+  const dec = digitos.slice(1, 3);
+  return `${ent}.${dec}`;
+}
+
+function autoFormatearSigno(id: string, nuevo: string, anterior: string = ""): string {
+  if (id === "mmhg") return formatearPresionArterial(nuevo, anterior);
+  if (id === "temp") return formatearTemperatura(nuevo, anterior);
+  if (id === "mts") return formatearTalla(nuevo, anterior);
+  return nuevo;
+}
+
+function normalizarSignoAlSalir(id: string, valor: string): string {
+  if (!valor) return "";
+  if (id === "mts") {
+    if (/^\d\.\d$/.test(valor)) {
+      return `${valor}0`;
+    }
+    if (/^\d$/.test(valor)) {
+      return `${valor}.00`;
+    }
+  }
+  if (id === "temp") {
+    if (valor.endsWith(".")) {
+      return valor.slice(0, -1);
+    }
+  }
+  if (id === "mmhg") {
+    if (valor.endsWith("/")) {
+      return valor.slice(0, -1);
+    }
+  }
+  return valor;
 }
 
 export function HistoriaClinica({
@@ -128,11 +268,13 @@ export function HistoriaClinica({
 
   const actualizarSigno = (id: string, nuevoValor: string) => {
     setCampos((c) => {
-      const actualizados = { ...c, [`sv_${id}`]: nuevoValor };
+      const valorAnterior = c[`sv_${id}`] || "";
+      const valorFinal = autoFormatearSigno(id, nuevoValor, valorAnterior);
+      const actualizados = { ...c, [`sv_${id}`]: valorFinal };
       const resumen = SIGNOS_VITALES.map((s) => {
         const v =
           s.id === id
-            ? nuevoValor
+            ? valorFinal
             : actualizados[`sv_${s.id}`] ||
               extraerSignoAntiguo(c["np_Control de signos vitales y somatometría"] || "", s.unidad);
         return v ? `${v} | ${s.unidad}` : "";
@@ -252,10 +394,10 @@ export function HistoriaClinica({
               onChange={(e) => set("telefono")(e.target.value)}
             />
           </Campo>
-          <Campo label="Referido por" className="md:col-span-2 print:col-span-2">
+          <Campo label="Recomendado por" className="md:col-span-2 print:col-span-2">
             <Texto
               value={val("referido")}
-              placeholder="Ej. Facebook, recomendación..."
+              placeholder=""
               onChange={(e) => set("referido")(e.target.value)}
             />
           </Campo>
@@ -308,7 +450,8 @@ export function HistoriaClinica({
           {HEREDOFAMILIARES.map((l) => (
             <Campo key={l} label={l}>
               <AreaTextoCompacta
-                placeholder="Enfermedades o antecedentes..."
+                placeholder="Negados"
+                mostrarPlaceholderEnImpresion
                 value={val(`hf_${l}`)}
                 onChange={(e) => set(`hf_${l}`)(e.target.value)}
               />
@@ -349,6 +492,12 @@ export function HistoriaClinica({
                         value={valor}
                         placeholder={s.placeholder}
                         onChange={(e) => actualizarSigno(s.id, e.target.value)}
+                        onBlur={(e) => {
+                          const normalizado = normalizarSignoAlSalir(s.id, e.target.value);
+                          if (normalizado !== e.target.value) {
+                            actualizarSigno(s.id, normalizado);
+                          }
+                        }}
                         className={`h-8 ${s.ancho || "w-14"} px-1.5 text-center text-xs font-semibold text-foreground bg-transparent focus:outline-none`}
                       />
                       <span className="flex h-8 items-center border-l border-input bg-secondary/50 px-2 text-[11px] font-bold text-foreground select-none whitespace-nowrap">

@@ -16,6 +16,7 @@ import {
   PLAN_TRATAMIENTO_OPCIONES,
   TEJIDOS_BLANDOS,
   TEJIDOS_DUROS,
+  VALORES_PREDETERMINADOS_EXPLORACION,
 } from "@/data/exploracion";
 import { CheckCheck, RotateCcw } from "lucide-react";
 
@@ -30,7 +31,9 @@ export function Exploracion({
   fecha: string;
   setFecha: (v: string) => void;
 }) {
-  const [campos, setCampos] = useState<Record<string, string>>({});
+  const [campos, setCampos] = useState<Record<string, string>>(() => ({
+    ...VALORES_PREDETERMINADOS_EXPLORACION,
+  }));
   const set = (k: string) => (v: string) => setCampos((c) => ({ ...c, [k]: v }));
   const val = (k: string) => campos[k] ?? "";
 

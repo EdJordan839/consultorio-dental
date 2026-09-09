@@ -91,7 +91,7 @@ export const SIGNOS_VITALES: SignoVitalDef[] = [
     etiqueta: "P.A.",
     unidad: "mmHg",
     placeholder: "120/80",
-    inputMode: "text",
+    inputMode: "numeric",
     ancho: "w-20",
   },
   {
