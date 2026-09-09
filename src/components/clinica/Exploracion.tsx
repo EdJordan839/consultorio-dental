@@ -47,17 +47,36 @@ export function Exploracion({
   // Sincronización desde el Odontograma de Diagnóstico
   const handleSincronizarDiagnosticoDesdeOdontograma = (estadoDientes: Record<string, string>) => {
     const gruposPorCodigo: Record<string, string[]> = {};
+    const dientesConMultiplesHallazgos: Array<{ diente: string; codigos: string[] }> = [];
+
     Object.entries(estadoDientes).forEach(([diente, cod]) => {
       if (!cod || cod === "Sa") return;
-      if (!gruposPorCodigo[cod]) {
-        gruposPorCodigo[cod] = [];
+
+      // Descomponer códigos múltiples (ej. "A, C" o "A+C")
+      const codigos = cod
+        .split(/[,+]/)
+        .map((c) => c.trim())
+        .filter((c) => c && c !== "Sa");
+
+      if (codigos.length > 1) {
+        dientesConMultiplesHallazgos.push({ diente, codigos });
       }
-      gruposPorCodigo[cod].push(diente);
+
+      codigos.forEach((c) => {
+        if (!gruposPorCodigo[c]) {
+          gruposPorCodigo[c] = [];
+        }
+        if (!gruposPorCodigo[c].includes(diente)) {
+          gruposPorCodigo[c].push(diente);
+        }
+      });
     });
 
     const lineasOdontograma: string[] = [];
+
+    // Desglose por patología o hallazgo individual
     NOMENCLATURA_OPCIONES.forEach((opc) => {
-      if (opc.codigo === "Sa") return;
+      if (opc.codigo === "Sa" || opc.codigo.includes("+")) return;
       const dientes = gruposPorCodigo[opc.codigo];
       if (dientes && dientes.length > 0) {
         const dientesOrdenados = [...dientes].sort((a, b) => Number(a) - Number(b));
@@ -65,9 +84,11 @@ export function Exploracion({
       }
     });
 
+    // Diagnósticos o códigos no contemplados en NOMENCLATURA_OPCIONES estándar
     Object.entries(gruposPorCodigo).forEach(([cod, dientes]) => {
       if (
         cod !== "Sa" &&
+        !cod.includes("+") &&
         !NOMENCLATURA_OPCIONES.some((o) => o.codigo === cod) &&
         dientes.length > 0
       ) {
@@ -76,19 +97,45 @@ export function Exploracion({
       }
     });
 
+    // Resumen específico para piezas con diagnósticos compuestos (ej. Amalgama + Caries)
+    if (dientesConMultiplesHallazgos.length > 0) {
+      dientesConMultiplesHallazgos
+        .sort((a, b) => Number(a.diente) - Number(b.diente))
+        .forEach(({ diente, codigos }) => {
+          const nombres = codigos.map((c) => {
+            const opc = NOMENCLATURA_OPCIONES.find((o) => o.codigo === c);
+            return opc ? opc.etiqueta : c;
+          });
+          lineasOdontograma.push(`• Diente [${diente}] hallazgo combinado: ${nombres.join(" + ")}`);
+        });
+    }
+
     // Auto-marcar diagnósticos asociados
-    const tieneCaries = Boolean(gruposPorCodigo["C"] && gruposPorCodigo["C"].length > 0);
-    const tieneAusentes = Boolean(gruposPorCodigo["N/P"] && gruposPorCodigo["N/P"].length > 0);
+    const diagnosticosParaMarcar: string[] = [];
+    if (gruposPorCodigo["C"]?.length) diagnosticosParaMarcar.push("Caries");
+    if (gruposPorCodigo["N/P"]?.length) diagnosticosParaMarcar.push("Anodoncia");
+    if (gruposPorCodigo["Desg"]?.length) {
+      diagnosticosParaMarcar.push("Desgaste / Atrición");
+      diagnosticosParaMarcar.push("Bruxismo");
+    }
+    if (gruposPorCodigo["Ging"]?.length) diagnosticosParaMarcar.push("Gingivitis");
+    if (gruposPorCodigo["PC"]?.length) diagnosticosParaMarcar.push("Periodontitis crónica");
+    if (gruposPorCodigo["PA"]?.length) diagnosticosParaMarcar.push("Periodontitis apical");
+    if (gruposPorCodigo["Nec"]?.length) diagnosticosParaMarcar.push("Necrosis pulpar");
+    if (gruposPorCodigo["PRev"]?.length) diagnosticosParaMarcar.push("Pulpitis reversible");
+    if (gruposPorCodigo["PIrr"]?.length) diagnosticosParaMarcar.push("Pulpitis irreversible");
+    if (gruposPorCodigo["Fr"]?.length) diagnosticosParaMarcar.push("Fractura dental");
+    if (gruposPorCodigo["Sens"]?.length) diagnosticosParaMarcar.push("Sensibilidad dentinaria");
+    if (gruposPorCodigo["Fis"]?.length) diagnosticosParaMarcar.push("Diente fisurado");
+    if (gruposPorCodigo["Flu"]?.length) diagnosticosParaMarcar.push("Fluorosis");
+    if (gruposPorCodigo["Imp"]?.length) diagnosticosParaMarcar.push("Implante dental");
+    if (gruposPorCodigo["Prov"]?.length || gruposPorCodigo["RP"]?.length) {
+      diagnosticosParaMarcar.push("Restauración provisional");
+    }
 
     setDiagnostico((prev) => {
-      const actualizado = [...prev];
-      if (tieneCaries && !actualizado.includes("Caries")) {
-        actualizado.push("Caries");
-      }
-      if (tieneAusentes && !actualizado.includes("Anodoncia")) {
-        actualizado.push("Anodoncia");
-      }
-      return actualizado;
+      const actualizado = new Set([...prev, ...diagnosticosParaMarcar]);
+      return Array.from(actualizado);
     });
 
     setCampos((prevCampos) => {
@@ -97,7 +144,9 @@ export function Exploracion({
       const notasManuales = lineasActuales
         .filter(
           (linea) =>
-            !linea.trim().startsWith("• Dientes [") && !linea.trim().startsWith("Dientes ["),
+            !linea.trim().startsWith("• Dientes [") &&
+            !linea.trim().startsWith("Dientes [") &&
+            !linea.trim().startsWith("• Diente ["),
         )
         .filter((l) => l.trim().length > 0);
 
@@ -114,10 +163,19 @@ export function Exploracion({
     const gruposPorCodigo: Record<string, string[]> = {};
     Object.entries(estadoDientes).forEach(([diente, cod]) => {
       if (!cod || cod === "Sa") return;
-      if (!gruposPorCodigo[cod]) {
-        gruposPorCodigo[cod] = [];
-      }
-      gruposPorCodigo[cod].push(diente);
+      const codigos = cod
+        .split(/[,+]/)
+        .map((c) => c.trim())
+        .filter((c) => c && c !== "Sa");
+
+      codigos.forEach((c) => {
+        if (!gruposPorCodigo[c]) {
+          gruposPorCodigo[c] = [];
+        }
+        if (!gruposPorCodigo[c].includes(diente)) {
+          gruposPorCodigo[c].push(diente);
+        }
+      });
     });
 
     const lineasTratamiento: string[] = [];
@@ -133,15 +191,22 @@ export function Exploracion({
     // Mapeo automático de tratamientos a casillas del plan
     const tratamientosAuto: string[] = [];
     if (gruposPorCodigo["Prof"]?.length) tratamientosAuto.push("Profilaxis");
-    if (gruposPorCodigo["SIV"]?.length) tratamientosAuto.push("Sellador de ionómero de vidrio");
-    if (gruposPorCodigo["RIV"]?.length) tratamientosAuto.push("Restauración de ionómero de vidrio");
-    if (gruposPorCodigo["RF"]?.length) tratamientosAuto.push("Restauración de resina fotocurable");
+    if (gruposPorCodigo["SIV"]?.length) tratamientosAuto.push("Sellador ionomero de vidrio");
+    if (gruposPorCodigo["RIV"]?.length) tratamientosAuto.push("Restauración ionomero de vidrio");
+    if (gruposPorCodigo["RF"]?.length) tratamientosAuto.push("Restauración resina fotocurable");
     if (gruposPorCodigo["AM"]?.length) tratamientosAuto.push("Restauración de amalgama");
+    if (gruposPorCodigo["Endo"]?.length) {
+      tratamientosAuto.push("Tratamiento de conductos (Endodoncia)");
+    }
     if (gruposPorCodigo["ES"]?.length) tratamientosAuto.push("Extracción simple");
     if (gruposPorCodigo["EC"]?.length) tratamientosAuto.push("Extracción por cirugía");
-    if (gruposPorCodigo["CZ"]?.length) tratamientosAuto.push("Corona de zirconia");
+    if (gruposPorCodigo["CZ"]?.length) tratamientosAuto.push("Corona zirconia");
     if (gruposPorCodigo["PZ"]?.length) tratamientosAuto.push("Puente de zirconia");
-    if (gruposPorCodigo["G"]?.length) tratamientosAuto.push("Guarda");
+    if (gruposPorCodigo["Imp"]?.length) tratamientosAuto.push("Implante dental");
+    if (gruposPorCodigo["Prov"]?.length || gruposPorCodigo["RP"]?.length) {
+      tratamientosAuto.push("Restauración provisional");
+    }
+    if (gruposPorCodigo["G"]?.length) tratamientosAuto.push("Guarda oclusal");
 
     setPlan((prev) => {
       const nuevo = new Set([...prev, ...tratamientosAuto]);
@@ -154,7 +219,9 @@ export function Exploracion({
       const notasManuales = lineasActuales
         .filter(
           (linea) =>
-            !linea.trim().startsWith("• Dientes [") && !linea.trim().startsWith("Dientes ["),
+            !linea.trim().startsWith("• Dientes [") &&
+            !linea.trim().startsWith("Dientes [") &&
+            !linea.trim().startsWith("• Diente ["),
         )
         .filter((l) => l.trim().length > 0);
 

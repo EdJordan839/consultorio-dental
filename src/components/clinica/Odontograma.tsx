@@ -3,6 +3,7 @@ import odontoAsset from "@/assets/odontograma.jpeg.asset.json";
 import {
   DIENTES_INFERIORES,
   DIENTES_SUPERIORES,
+  HALLAZGOS_INDIVIDUALES,
   NOMENCLATURA,
   NOMENCLATURA_OPCIONES,
   NOMENCLATURA_TRATAMIENTOS,
@@ -23,6 +24,9 @@ import {
   Trash2,
   Minus,
   Dot,
+  Layers,
+  Sparkles,
+  Check,
 } from "lucide-react";
 
 const COLORES = [
@@ -158,8 +162,16 @@ export function Odontograma({
   const [modoSeleccion, setModoSeleccion] = useState<"todos" | "superior" | "inferior" | "libre">(
     "libre",
   );
+  const [modoAplicacionMasiva, setModoAplicacionMasiva] = useState<"anadir" | "reemplazar">(
+    "anadir",
+  );
   const [valorMasivo, setValorMasivo] = useState<string>(esTratamiento ? "RF" : "C");
   const [pasarAPlanAuto, setPasarAPlanAuto] = useState<boolean>(true);
+
+  // Modal para edición detallada de múltiples hallazgos en un diente específico
+  const [dienteModal, setDienteModal] = useState<{ diente: string; esSuperior: boolean } | null>(
+    null,
+  );
 
   const dibujando = useRef(false);
   const puntoInicio = useRef<{ x: number; y: number } | null>(null);
@@ -465,6 +477,102 @@ export function Odontograma({
     setModoSeleccion("libre");
   };
 
+  const colorParaCodigo = (cod: string): string => {
+    switch (cod) {
+      case "C":
+        return "bg-red-100 text-red-700 border-red-300";
+      case "A":
+        return "bg-slate-200 text-slate-800 border-slate-300";
+      case "R":
+        return "bg-blue-100 text-blue-800 border-blue-300";
+      case "S":
+        return "bg-emerald-100 text-emerald-800 border-emerald-300";
+      case "Cr":
+        return "bg-amber-100 text-amber-800 border-amber-300";
+      case "PU":
+        return "bg-purple-100 text-purple-800 border-purple-300";
+      case "Ca":
+        return "bg-pink-100 text-pink-800 border-pink-300";
+      case "Fr":
+        return "bg-rose-100 text-rose-800 border-rose-300";
+      case "Desg":
+        return "bg-orange-100 text-orange-800 border-orange-300";
+      case "Sens":
+        return "bg-yellow-100 text-yellow-800 border-yellow-300";
+      case "Fis":
+        return "bg-violet-100 text-violet-800 border-violet-300";
+      case "Flu":
+        return "bg-teal-100 text-teal-800 border-teal-300";
+      case "Imp":
+        return "bg-cyan-100 text-cyan-800 border-cyan-300";
+      case "Ging":
+        return "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-300";
+      case "PC":
+        return "bg-red-200 text-red-900 border-red-400";
+      case "PA":
+        return "bg-amber-200 text-amber-900 border-amber-400";
+      case "Nec":
+        return "bg-zinc-800 text-zinc-100 border-zinc-900";
+      case "PRev":
+        return "bg-amber-100 text-amber-800 border-amber-300";
+      case "PIrr":
+        return "bg-rose-200 text-rose-900 border-rose-400";
+      case "Prov":
+      case "RP":
+        return "bg-lime-100 text-lime-800 border-lime-300";
+      case "N/P":
+        return "bg-gray-200 text-gray-700 border-gray-400";
+      case "Prof":
+        return "bg-emerald-100 text-emerald-800 border-emerald-300";
+      case "Endo":
+        return "bg-purple-100 text-purple-800 border-purple-300";
+      case "RF":
+        return "bg-blue-100 text-blue-800 border-blue-300";
+      case "AM":
+        return "bg-slate-200 text-slate-800 border-slate-300";
+      case "ES":
+      case "EC":
+        return "bg-red-100 text-red-800 border-red-300";
+      case "CZ":
+      case "PZ":
+        return "bg-amber-100 text-amber-800 border-amber-300";
+      default:
+        if (cod.includes("+C")) return "bg-red-100 text-red-800 border-red-400";
+        return "bg-primary/10 text-primary border-primary/30";
+    }
+  };
+
+  const combinarCodigos = (
+    existente: string | undefined,
+    nuevo: string,
+    modo: "anadir" | "reemplazar",
+  ): string => {
+    if (modo === "reemplazar" || !existente || existente === "Sa") {
+      return nuevo;
+    }
+    if (!nuevo || nuevo === "Sa") {
+      return nuevo;
+    }
+
+    const actuales = existente
+      .split(/[,+]/)
+      .map((s) => s.trim())
+      .filter((s) => s && s !== "Sa");
+
+    const porAgregar = nuevo
+      .split(/[,+]/)
+      .map((s) => s.trim())
+      .filter((s) => s && s !== "Sa");
+
+    porAgregar.forEach((c) => {
+      if (!actuales.includes(c)) {
+        actuales.push(c);
+      }
+    });
+
+    return actuales.join(", ");
+  };
+
   const aplicarValorMasivo = (valor: string = valorMasivo) => {
     if (dientesSeleccionados.length === 0) return;
 
@@ -474,9 +582,9 @@ export function Odontograma({
 
     seleccionActual.forEach((diente) => {
       if (DIENTES_SUPERIORES.includes(diente)) {
-        nuevoSuperior[diente] = valor;
+        nuevoSuperior[diente] = combinarCodigos(nuevoSuperior[diente], valor, modoAplicacionMasiva);
       } else if (DIENTES_INFERIORES.includes(diente)) {
-        nuevoInferior[diente] = valor;
+        nuevoInferior[diente] = combinarCodigos(nuevoInferior[diente], valor, modoAplicacionMasiva);
       }
     });
 
@@ -542,6 +650,58 @@ export function Odontograma({
     }
   };
 
+  const toggleCodigoEnDiente = (codigo: string) => {
+    if (!dienteModal) return;
+    const { diente, esSuperior } = dienteModal;
+    const valoresActuales = esSuperior ? superior : inferior;
+    const setValores = esSuperior ? setSuperior : setInferior;
+    const valorActual = valoresActuales[diente] || "";
+
+    let codigos = valorActual
+      .split(/[,+]/)
+      .map((s) => s.trim())
+      .filter((s) => s && s !== "Sa");
+
+    if (codigos.includes(codigo)) {
+      codigos = codigos.filter((c) => c !== codigo);
+    } else {
+      codigos.push(codigo);
+    }
+
+    const nuevoValor = codigos.join(", ");
+    cambioIndividual(diente, nuevoValor, valoresActuales, setValores, esSuperior);
+  };
+
+  const aplicarComboEnDiente = (codigosCombo: string[]) => {
+    if (!dienteModal) return;
+    const { diente, esSuperior } = dienteModal;
+    const valoresActuales = esSuperior ? superior : inferior;
+    const setValores = esSuperior ? setSuperior : setInferior;
+    const valorActual = valoresActuales[diente] || "";
+
+    const codigos = valorActual
+      .split(/[,+]/)
+      .map((s) => s.trim())
+      .filter((s) => s && s !== "Sa");
+
+    codigosCombo.forEach((c) => {
+      if (!codigos.includes(c)) {
+        codigos.push(c);
+      }
+    });
+
+    const nuevoValor = codigos.join(", ");
+    cambioIndividual(diente, nuevoValor, valoresActuales, setValores, esSuperior);
+  };
+
+  const limpiarDienteActual = () => {
+    if (!dienteModal) return;
+    const { diente, esSuperior } = dienteModal;
+    const valoresActuales = esSuperior ? superior : inferior;
+    const setValores = esSuperior ? setSuperior : setInferior;
+    cambioIndividual(diente, "", valoresActuales, setValores, esSuperior);
+  };
+
   const fila = (
     dientes: string[],
     valores: Record<string, string>,
@@ -554,7 +714,13 @@ export function Odontograma({
     >
       {dientes.map((d) => {
         const estaSeleccionado = dientesSeleccionados.includes(d);
-        const tieneValor = Boolean(valores[d]);
+        const valorDiente = valores[d] || "";
+        const tieneValor = Boolean(valorDiente && valorDiente !== "Sa");
+        const codigos = valorDiente
+          .split(/[,+]/)
+          .map((s) => s.trim())
+          .filter((s) => s && s !== "Sa");
+
         return (
           <div
             key={d}
@@ -564,10 +730,11 @@ export function Odontograma({
                 : ""
             }`}
           >
+            {/* Botón número de diente: clic para seleccionar en lote */}
             <button
               type="button"
               onClick={() => toggleSeleccionDiente(d)}
-              title={`Clic para seleccionar diente ${d}`}
+              title={`Clic para seleccionar diente ${d} para aplicación múltiple`}
               className={`w-full rounded border px-0.5 py-0.5 text-xs font-bold transition-all print:border-none print:bg-transparent print:p-0 print:text-[7.5pt] print:font-black print:leading-none print:shadow-none ${
                 estaSeleccionado
                   ? "border-primary bg-primary text-primary-foreground shadow-sm ring-1 ring-primary"
@@ -576,11 +743,69 @@ export function Odontograma({
             >
               {d}
             </button>
+
+            {/* Chips de hallazgos interactivos: clic abre el modal de edición múltiple */}
+            <button
+              type="button"
+              onClick={() => setDienteModal({ diente: d, esSuperior })}
+              title={`Clic para editar múltiples hallazgos en diente ${d}`}
+              className={`w-full min-h-[22px] rounded border px-0.5 py-0.5 text-center text-[10px] font-bold transition-all flex flex-wrap items-center justify-center gap-0.5 print:hidden ${
+                tieneValor
+                  ? "border-primary/40 bg-primary/5 text-foreground hover:bg-primary/15 hover:border-primary"
+                  : "border-dashed border-border/70 bg-background/50 text-muted-foreground/60 hover:border-primary/60 hover:text-primary hover:bg-accent"
+              }`}
+            >
+              {codigos.length > 0 ? (
+                codigos.map((c) => (
+                  <span
+                    key={c}
+                    className={`inline-block px-1 py-0 rounded text-[9.5px] font-bold border leading-tight ${colorParaCodigo(
+                      c,
+                    )}`}
+                  >
+                    {c}
+                  </span>
+                ))
+              ) : (
+                <span className="text-[10px] font-normal leading-none">+</span>
+              )}
+            </button>
+
+            {/* Selector rápido individual */}
             <select
-              value={valores[d] ?? ""}
-              onChange={(e) => cambioIndividual(d, e.target.value, valores, setValores, esSuperior)}
-              className={`w-full rounded border px-0.5 py-1 text-center text-xs font-semibold transition-colors print:hidden ${
-                valores[d]
+              value={
+                codigos.length === 0
+                  ? ""
+                  : codigos.length === 1
+                    ? codigos[0]
+                    : codigos.length === 2 && codigos.includes("A") && codigos.includes("C")
+                      ? "A+C"
+                      : codigos.length === 2 && codigos.includes("R") && codigos.includes("C")
+                        ? "R+C"
+                        : codigos.length === 2 && codigos.includes("S") && codigos.includes("C")
+                          ? "S+C"
+                          : codigos.length === 2 && codigos.includes("Cr") && codigos.includes("C")
+                            ? "Cr+C"
+                            : valorDiente
+              }
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v === "__modal__") {
+                  setDienteModal({ diente: d, esSuperior });
+                } else if (v === "A+C") {
+                  cambioIndividual(d, "A, C", valores, setValores, esSuperior);
+                } else if (v === "R+C") {
+                  cambioIndividual(d, "R, C", valores, setValores, esSuperior);
+                } else if (v === "S+C") {
+                  cambioIndividual(d, "S, C", valores, setValores, esSuperior);
+                } else if (v === "Cr+C") {
+                  cambioIndividual(d, "Cr, C", valores, setValores, esSuperior);
+                } else {
+                  cambioIndividual(d, v, valores, setValores, esSuperior);
+                }
+              }}
+              className={`w-full rounded border px-0 py-0.5 text-center text-[10.5px] font-semibold transition-colors print:hidden ${
+                tieneValor
                   ? "border-primary/50 bg-primary/5 text-foreground"
                   : "border-input bg-background text-foreground"
               }`}
@@ -591,13 +816,19 @@ export function Odontograma({
                   {o.codigo}
                 </option>
               ))}
+              {codigos.length > 1 && !["A+C", "R+C", "S+C", "Cr+C"].includes(valorDiente) && (
+                <option value={valorDiente}>{valorDiente}</option>
+              )}
+              <option value="__modal__">+ Múltiples...</option>
             </select>
+
+            {/* Impresión */}
             <div
               className={`hidden w-full text-center text-[7.5pt] font-black border-b border-black print:block print:leading-none print:py-0.5 ${
                 tieneValor ? "text-black" : "text-black/60"
               }`}
             >
-              {valores[d] || "-"}
+              {valorDiente || "-"}
             </div>
           </div>
         );
@@ -844,16 +1075,40 @@ export function Odontograma({
           </div>
         </div>
 
+        {/* Modo de aplicación masiva: añadir o reemplazar */}
+        <div className="flex items-center gap-1 rounded border border-border/80 bg-background/80 p-0.5">
+          <button
+            type="button"
+            onClick={() => setModoAplicacionMasiva("anadir")}
+            title="Añade el nuevo hallazgo sin borrar los anteriores (ej. conserva amalgama y agrega caries)"
+            className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
+              modoAplicacionMasiva === "anadir"
+                ? "bg-primary text-primary-foreground shadow-xs font-semibold"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            + Añadir
+          </button>
+          <button
+            type="button"
+            onClick={() => setModoAplicacionMasiva("reemplazar")}
+            title="Sobrescribe cualquier hallazgo previo en los dientes seleccionados"
+            className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
+              modoAplicacionMasiva === "reemplazar"
+                ? "bg-primary text-primary-foreground shadow-xs font-semibold"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            = Reemplazar
+          </button>
+        </div>
+
         {/* Selector de condición masiva */}
         <div className="flex items-center gap-1">
           <span className="text-muted-foreground text-[11px]">Valor:</span>
           <select
             value={valorMasivo}
-            onChange={(e) => {
-              setValorMasivo(e.target.value);
-              setDientesSeleccionados([]);
-              setModoSeleccion("libre");
-            }}
+            onChange={(e) => setValorMasivo(e.target.value)}
             className="rounded border border-input bg-background px-1.5 py-0.5 text-xs font-semibold text-foreground"
           >
             {opcionesNomenclatura.map((o) => (
@@ -937,6 +1192,227 @@ export function Odontograma({
           ))}
         </div>
       </div>
+
+      {/* Modal interactivo de hallazgos y diagnósticos múltiples para un diente */}
+      {dienteModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+          onClick={() => setDienteModal(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-lg border border-border bg-background p-4 shadow-2xl space-y-3.5 animate-in fade-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Encabezado */}
+            <div className="flex items-center justify-between border-b border-border pb-2.5">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-base">
+                  {dienteModal.diente}
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-foreground">
+                    Diente {dienteModal.diente} — Hallazgos clínicos
+                  </h3>
+                  <p className="text-[11px] text-muted-foreground">
+                    Marca una o varias condiciones presentes en esta pieza dental
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDienteModal(null)}
+                className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Visualización de hallazgos actuales */}
+            <div className="rounded-md border border-border/80 bg-muted/40 p-2.5">
+              <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+                Condiciones registradas:
+              </span>
+              <div className="mt-1 flex flex-wrap items-center gap-1.5 min-h-[26px]">
+                {(() => {
+                  const valActual = dienteModal.esSuperior
+                    ? superior[dienteModal.diente] || ""
+                    : inferior[dienteModal.diente] || "";
+                  const cods = valActual
+                    .split(/[,+]/)
+                    .map((s) => s.trim())
+                    .filter((s) => s && s !== "Sa");
+
+                  if (cods.length === 0) {
+                    return (
+                      <span className="text-xs text-muted-foreground italic">
+                        Sin hallazgos patológicos (Pieza sana)
+                      </span>
+                    );
+                  }
+
+                  return cods.map((c) => {
+                    const cfg = HALLAZGOS_INDIVIDUALES.find((h) => h.codigo === c);
+                    return (
+                      <span
+                        key={c}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-bold ${colorParaCodigo(
+                          c,
+                        )}`}
+                      >
+                        <span>{cfg ? `${c} (${cfg.etiqueta})` : c}</span>
+                        <button
+                          type="button"
+                          onClick={() => toggleCodigoEnDiente(c)}
+                          title="Eliminar este hallazgo"
+                          className="hover:opacity-75"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </span>
+                    );
+                  });
+                })()}
+              </div>
+            </div>
+
+            {/* Lista de selección de hallazgos individuales */}
+            <div className="space-y-1.5">
+              <span className="text-xs font-bold text-foreground">Seleccionar hallazgos:</span>
+              <div className="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-1">
+                {HALLAZGOS_INDIVIDUALES.map((h) => {
+                  const valActual = dienteModal.esSuperior
+                    ? superior[dienteModal.diente] || ""
+                    : inferior[dienteModal.diente] || "";
+                  const cods = valActual
+                    .split(/[,+]/)
+                    .map((s) => s.trim())
+                    .filter((s) => s && s !== "Sa");
+                  const activo = cods.includes(h.codigo);
+
+                  return (
+                    <button
+                      key={h.codigo}
+                      type="button"
+                      onClick={() => toggleCodigoEnDiente(h.codigo)}
+                      className={`flex items-center justify-between rounded-md border p-2 text-left transition-all ${
+                        activo
+                          ? "border-primary bg-primary/10 shadow-xs"
+                          : "border-border bg-background hover:bg-accent/60"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] ${
+                            activo
+                              ? "border-primary bg-primary text-primary-foreground font-bold"
+                              : "border-muted-foreground/40 bg-background"
+                          }`}
+                        >
+                          {activo ? "✓" : ""}
+                        </span>
+                        <div>
+                          <div className="text-xs font-semibold text-foreground leading-tight">
+                            {h.etiqueta}
+                          </div>
+                          <div className="text-[10px] text-muted-foreground">{h.codigo}</div>
+                        </div>
+                      </div>
+                      <span
+                        className={`rounded px-1.5 py-0.2 text-[10px] font-bold border ${h.colorBadge}`}
+                      >
+                        {h.codigo}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Atajos de combinaciones frecuentes */}
+            <div className="space-y-1.5 border-t border-border pt-2.5">
+              <span className="text-[11px] font-semibold text-muted-foreground">
+                Combinaciones frecuentes:
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => aplicarComboEnDiente(["A", "C"])}
+                  className="rounded border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-800 hover:bg-slate-100"
+                >
+                  + Amalgama con Caries (A+C)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => aplicarComboEnDiente(["R", "C"])}
+                  className="rounded border border-blue-300 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-800 hover:bg-blue-100"
+                >
+                  + Resina con Caries (R+C)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => aplicarComboEnDiente(["S", "C"])}
+                  className="rounded border border-emerald-300 bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-100"
+                >
+                  + Sellador con Caries (S+C)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => aplicarComboEnDiente(["Cr", "C"])}
+                  className="rounded border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100"
+                >
+                  + Corona con Caries (Cr+C)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => aplicarComboEnDiente(["Fr", "C"])}
+                  className="rounded border border-rose-300 bg-rose-50 px-2 py-1 text-xs font-medium text-rose-800 hover:bg-rose-100"
+                >
+                  + Fractura con Caries (Fr+C)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => aplicarComboEnDiente(["Prov", "C"])}
+                  className="rounded border border-lime-300 bg-lime-50 px-2 py-1 text-xs font-medium text-lime-800 hover:bg-lime-100"
+                >
+                  + Provisional con Caries (Prov+C)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => aplicarComboEnDiente(["Nec", "PA"])}
+                  className="rounded border border-zinc-300 bg-zinc-100 px-2 py-1 text-xs font-medium text-zinc-900 hover:bg-zinc-200"
+                >
+                  + Necrosis con Periapical (Nec+PA)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => aplicarComboEnDiente(["Sens", "Desg"])}
+                  className="rounded border border-orange-300 bg-orange-50 px-2 py-1 text-xs font-medium text-orange-800 hover:bg-orange-100"
+                >
+                  + Sensibilidad y Desgaste (Sens+Desg)
+                </button>
+              </div>
+            </div>
+
+            {/* Pie de modal */}
+            <div className="flex items-center justify-between border-t border-border pt-2.5">
+              <button
+                type="button"
+                onClick={limpiarDienteActual}
+                className="rounded border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                Limpiar (Pieza sana)
+              </button>
+              <button
+                type="button"
+                onClick={() => setDienteModal(null)}
+                className="rounded bg-primary px-4 py-1 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary/90"
+              >
+                Listo / Guardar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
