@@ -236,10 +236,14 @@ export function SelectorSiNo({
   value,
   onChange,
   className = "",
+  colorSi = "bg-orange-500 text-white font-bold shadow-xs hover:bg-orange-600",
+  colorNo = "bg-emerald-600 text-white font-bold shadow-xs hover:bg-emerald-700",
 }: {
   value: string;
   onChange: (v: string) => void;
   className?: string;
+  colorSi?: string;
+  colorNo?: string;
 }) {
   return (
     <div
@@ -250,7 +254,7 @@ export function SelectorSiNo({
         onClick={() => onChange(value === "Si" ? "" : "Si")}
         className={`rounded px-2.5 py-0.5 text-xs font-semibold transition-colors ${
           value === "Si"
-            ? "bg-orange-500 text-white font-bold shadow-xs hover:bg-orange-600 print:border print:border-black print:bg-black print:text-white print:font-bold"
+            ? `${colorSi} print:border print:border-black print:bg-black print:text-white print:font-bold`
             : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-400 print:text-neutral-500"
         } print:px-2 print:py-0.5 print:text-[7.5pt]`}
       >
@@ -261,11 +265,61 @@ export function SelectorSiNo({
         onClick={() => onChange(value === "No" ? "" : "No")}
         className={`rounded px-2.5 py-0.5 text-xs font-semibold transition-colors ${
           value === "No"
-            ? "bg-emerald-600 text-white font-bold shadow-xs hover:bg-emerald-700 print:border-2 print:border-black print:bg-neutral-200 print:text-black print:font-bold"
+            ? `${colorNo} print:border-2 print:border-black print:bg-neutral-200 print:text-black print:font-bold`
             : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-400 print:text-neutral-500"
         } print:px-2 print:py-0.5 print:text-[7.5pt]`}
       >
         {value === "No" ? "✓ No" : "No"}
+      </button>
+    </div>
+  );
+}
+
+export function SelectorSiNoNA({
+  value,
+  onChange,
+  className = "",
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`inline-flex shrink-0 select-none items-center rounded-md border border-input bg-background/90 p-0.5 shadow-xs touch-manipulation print:border-none print:bg-transparent print:p-0 print:gap-1.5 ${className}`}
+    >
+      <button
+        type="button"
+        onClick={() => onChange(value === "Si" ? "" : "Si")}
+        className={`rounded px-2 py-0.5 text-xs font-semibold transition-colors ${
+          value === "Si"
+            ? "bg-orange-500 text-white font-bold shadow-xs hover:bg-orange-600 print:border print:border-black print:bg-black print:text-white print:font-bold"
+            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-400 print:text-neutral-500"
+        } print:px-1.5 print:py-0.5 print:text-[7pt]`}
+      >
+        {value === "Si" ? "✓ Sí" : "Sí"}
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange(value === "No" ? "" : "No")}
+        className={`rounded px-2 py-0.5 text-xs font-semibold transition-colors ${
+          value === "No"
+            ? "bg-emerald-600 text-white font-bold shadow-xs hover:bg-emerald-700 print:border-2 print:border-black print:bg-neutral-200 print:text-black print:font-bold"
+            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-400 print:text-neutral-500"
+        } print:px-1.5 print:py-0.5 print:text-[7pt]`}
+      >
+        {value === "No" ? "✓ No" : "No"}
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange(value === "N/A" ? "" : "N/A")}
+        className={`rounded px-2 py-0.5 text-xs font-semibold transition-colors ${
+          value === "N/A"
+            ? "bg-slate-700 text-white font-bold shadow-xs hover:bg-slate-800 print:border-2 print:border-black print:bg-neutral-300 print:text-black print:font-bold"
+            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-400 print:text-neutral-500"
+        } print:px-1.5 print:py-0.5 print:text-[7pt]`}
+      >
+        {value === "N/A" ? "✓ N/A" : "N/A"}
       </button>
     </div>
   );

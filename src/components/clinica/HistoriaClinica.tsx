@@ -8,6 +8,7 @@ import {
   Seccion,
   SelectorFechaNacimiento,
   SelectorSiNo,
+  SelectorSiNoNA,
   Texto,
   TextoNumerico,
 } from "./FormBits";
@@ -36,7 +37,10 @@ type Str = Record<string, string>;
 const TODAS_ENFERMEDADES = [...ENFERMEDADES_COL1, ...ENFERMEDADES_COL2, ...ENFERMEDADES_COL3];
 
 function crearValoresIniciales(): Str {
-  const init: Str = {};
+  const init: Str = {
+    recostado: "Si",
+    gineco: "No",
+  };
   for (const enf of TODAS_ENFERMEDADES) {
     init[`enf_${enf}`] = "No";
   }
@@ -92,6 +96,7 @@ export function HistoriaClinica({
       PATOLOGICOS.forEach((pat) => {
         nuevo[`ap_${pat}`] = "No";
       });
+      nuevo["gineco"] = "No";
       return nuevo;
     });
   };
@@ -450,12 +455,12 @@ export function HistoriaClinica({
           {/* Ginecológico */}
           <div
             className={`flex flex-col justify-between rounded-md border p-2 text-xs transition-colors print:rounded-none print:border-black/30 print:p-1 ${
-              val("gineco") === "Si"
+              (val("gineco") || "No") === "Si"
                 ? "border-primary/40 bg-primary/5"
                 : "border-border/60 bg-secondary/15 hover:border-border"
             }`}
           >
-            <div className="flex items-center justify-between gap-1">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 sm:flex-nowrap">
               <div>
                 <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground print:text-[6.5pt]">
                   {GINECOLOGICO_TITULO}
@@ -464,7 +469,13 @@ export function HistoriaClinica({
                   {GINECOLOGICO_PREGUNTA}
                 </span>
               </div>
-              <SelectorSiNo value={val("gineco")} onChange={set("gineco")} />
+              <SelectorSiNoNA
+                value={val("gineco") || "No"}
+                onChange={(nuevo) => {
+                  if (!nuevo) return;
+                  set("gineco")(nuevo);
+                }}
+              />
             </div>
             <div className="mt-1.5 print:mt-0.5">
               <AreaTextoCompacta
@@ -565,15 +576,23 @@ export function HistoriaClinica({
                   </div>
                   <div
                     className={`flex items-center justify-between gap-1 rounded-md border px-2 py-0.5 text-xs transition-colors print:rounded-none print:border-none print:border-b print:border-black/20 print:px-0.5 print:py-[1.5px] ${
-                      val("recostado") === "Si"
-                        ? "border-primary/40 bg-primary/5"
+                      (val("recostado") || "Si") === "No"
+                        ? "border-red-500/50 bg-red-500/10 font-semibold"
                         : "border-border/60 bg-secondary/10 hover:border-border"
                     }`}
                   >
                     <span className="text-xs font-medium leading-tight text-foreground print:text-[6.8pt] print:text-black">
                       {PUEDE_SER_RECOSTADO}
                     </span>
-                    <SelectorSiNo value={val("recostado")} onChange={set("recostado")} />
+                    <SelectorSiNo
+                      value={val("recostado") || "Si"}
+                      colorSi="bg-emerald-600 text-white font-bold shadow-xs hover:bg-emerald-700"
+                      colorNo="bg-red-600 text-white font-bold shadow-xs hover:bg-red-700"
+                      onChange={(nuevo) => {
+                        if (!nuevo) return;
+                        set("recostado")(nuevo);
+                      }}
+                    />
                   </div>
                 </>
               )}

@@ -171,4 +171,4 @@ export const ENFERMEDADES_COL3 = [
 ];
 
 export const OTRA_LABEL = "Otra:";
-export const PUEDE_SER_RECOSTADO = "Puede ser recostado";
+export const PUEDE_SER_RECOSTADO = "¿Puede ser recostado(a)?";
