@@ -195,15 +195,19 @@
 
   @page {
     size: letter portrait;
-    margin: 5mm 6mm 5mm 6mm;
+    margin: 6mm;
+    @top-left { content: ""; }
+    @top-right { content: ""; }
+    @bottom-left { content: ""; }
+    @bottom-right { content: ""; }
   }
 
   html,
   body {
     background: #fff;
     color: #000;
-    font-size: 7.2pt;
-    line-height: 1.2;
+    font-size: 7pt;
+    line-height: 1.15;
     width: auto !important;
     height: auto !important;
     min-height: 0 !important;
@@ -243,8 +247,23 @@
   }
 
   .hoja-impresion {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    min-height: 258mm !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    box-sizing: border-box !important;
+    padding-bottom: 4mm !important;
+  }
+
+  .firma-footer {
+    margin-top: auto !important;
+    padding-top: 4px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   /* Espaciado proporcional y equilibrado para cubrir la totalidad de la hoja sin desbordar */

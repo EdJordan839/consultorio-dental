@@ -68,7 +68,6 @@ export function Exploracion({
   // Sincronización desde el Odontograma de Diagnóstico
   const handleSincronizarDiagnosticoDesdeOdontograma = (estadoDientes: Record<string, string>) => {
     const gruposPorCodigo: Record<string, string[]> = {};
-    const dientesConMultiplesHallazgos: Array<{ diente: string; codigos: string[] }> = [];
 
     Object.entries(estadoDientes).forEach(([diente, cod]) => {
       if (!cod || cod === "Sa") return;
@@ -78,10 +77,6 @@ export function Exploracion({
         .split(/[,+]/)
         .map((c) => c.trim())
         .filter((c) => c && c !== "Sa");
-
-      if (codigos.length > 1) {
-        dientesConMultiplesHallazgos.push({ diente, codigos });
-      }
 
       codigos.forEach((c) => {
         if (!gruposPorCodigo[c]) {
@@ -118,19 +113,6 @@ export function Exploracion({
       }
     });
 
-    // Resumen específico para piezas con diagnósticos compuestos (ej. Amalgama + Caries)
-    if (dientesConMultiplesHallazgos.length > 0) {
-      dientesConMultiplesHallazgos
-        .sort((a, b) => Number(a.diente) - Number(b.diente))
-        .forEach(({ diente, codigos }) => {
-          const nombres = codigos.map((c) => {
-            const opc = NOMENCLATURA_OPCIONES.find((o) => o.codigo === c);
-            return opc ? opc.etiqueta : c;
-          });
-          lineasOdontograma.push(`• Diente [${diente}] hallazgo combinado: ${nombres.join(" + ")}`);
-        });
-    }
-
     // Auto-marcar diagnósticos asociados
     const diagnosticosParaMarcar: string[] = [];
     if (gruposPorCodigo["C"]?.length) diagnosticosParaMarcar.push("Caries");
@@ -153,6 +135,12 @@ export function Exploracion({
     if (gruposPorCodigo["Prov"]?.length || gruposPorCodigo["RP"]?.length) {
       diagnosticosParaMarcar.push("Restauración provisional");
     }
+    if (gruposPorCodigo["Inc"]?.length) diagnosticosParaMarcar.push("Diente incluido");
+    if (gruposPorCodigo["Impac"]?.length) diagnosticosParaMarcar.push("Diente impactado");
+    if (gruposPorCodigo["Semi"]?.length) diagnosticosParaMarcar.push("Semierupcionado");
+    if (gruposPorCodigo["RR"]?.length) diagnosticosParaMarcar.push("Resto radicular");
+    if (gruposPorCodigo["Malo"]?.length) diagnosticosParaMarcar.push("Maloclusión");
+    if (gruposPorCodigo["Disc"]?.length) diagnosticosParaMarcar.push("Discromia");
 
     setDiagnostico((prev) => {
       const actualizado = new Set([...prev, ...diagnosticosParaMarcar]);
@@ -437,7 +425,7 @@ export function Exploracion({
         </Seccion>
 
         {/* Firma Hoja 1 */}
-        <div className="pt-2 text-center print:pt-2 print:break-inside-avoid">
+        <div className="firma-footer pt-2 text-center print:pt-2 print:break-inside-avoid">
           <div className="h-8 print:h-9 espacio-firma" />
           <div className="mx-auto mb-1 max-w-sm border-t border-black print:mb-0.5 print:max-w-xs" />
           <p className="text-xs font-semibold text-foreground print:text-[7pt] print:leading-tight">
@@ -465,9 +453,6 @@ export function Exploracion({
               <h2 className="text-base sm:text-lg font-bold text-foreground print:text-[9.5pt] print:leading-tight">
                 Plan de Tratamiento y Planeación de Citas
               </h2>
-              <p className="text-xs text-muted-foreground print:text-[6.5pt] print:leading-tight print:text-black">
-                {CONSULTORIO_EXPLORACION.nombre} &nbsp;•&nbsp; {CONSULTORIO_EXPLORACION.cedula}
-              </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-xs text-foreground print:text-[7pt] print:text-black">
               <span>
@@ -535,7 +520,7 @@ export function Exploracion({
         <PlaneacionCitas citas={citas} setCitas={setCitas} />
 
         {/* Firma Hoja 2 */}
-        <div className="pt-2 text-center print:pt-2 print:break-inside-avoid">
+        <div className="firma-footer pt-2 text-center print:pt-2 print:break-inside-avoid">
           <div className="h-8 print:h-9 espacio-firma" />
           <div className="mx-auto mb-1 max-w-sm border-t border-black print:mb-0.5 print:max-w-xs" />
           <p className="text-xs font-semibold text-foreground print:text-[7pt] print:leading-tight">

@@ -22,10 +22,12 @@ export type ResultadoImpresion =
  */
 export function gestionarImpresion({
   paso = 1,
+  modo = "actual",
   nombre = "",
   fecha = "",
 }: {
   paso?: number;
+  modo?: "actual" | "ambos" | "ficha" | "consulta";
   nombre?: string;
   fecha?: string;
 } = {}): ResultadoImpresion {
@@ -36,6 +38,7 @@ export function gestionarImpresion({
       const url = new URL(window.location.href);
       url.searchParams.set("imprimir", "1");
       url.searchParams.set("paso", String(paso));
+      url.searchParams.set("modo", modo);
       if (nombre) url.searchParams.set("nombre", nombre);
       if (fecha) url.searchParams.set("fecha", fecha);
 
