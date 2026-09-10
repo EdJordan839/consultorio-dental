@@ -52,8 +52,8 @@ export const TEJIDOS_DUROS = [
 
 export const VALORES_PREDETERMINADOS_EXPLORACION: Record<string, string> = {
   // Inspección general
-  "ig_Asimetría facial": "Presente",
-  "ig_Lesiones en piel/labios": "Presente",
+  "ig_Asimetría facial": "Ausente",
+  "ig_Lesiones en piel/labios": "Ausente",
 
   // Palpación (Ganglios linfáticos)
   pa_Submandibulares: "Normales",
