@@ -195,7 +195,7 @@
 
   @page {
     size: letter portrait;
-    margin: 4mm 5mm 4mm 5mm;
+    margin: 3.5mm 4.5mm 3.5mm 4.5mm;
     @top-left { content: ""; }
     @top-right { content: ""; }
     @bottom-left { content: ""; }
@@ -206,7 +206,7 @@
   body {
     background: #fff;
     color: #000;
-    font-size: 6.3pt;
+    font-size: 6.2pt;
     line-height: 1.1;
     width: auto !important;
     height: auto !important;
@@ -246,84 +246,107 @@
     border: none !important;
   }
 
+  /* Cada hoja clínica impresa es una página física autónoma y compuesta */
   .hoja-impresion {
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
-    height: 268mm !important;
-    max-height: 268mm !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 268mm !important;
+    max-height: 271mm !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
-    page-break-after: always !important;
-    break-after: page !important;
     box-sizing: border-box !important;
     padding: 0 !important;
     margin: 0 !important;
     overflow: hidden !important;
   }
 
+  /* Saltos de página controlados y limpios sin páginas en blanco intermedias */
+  .modo-ambos .hoja-hc {
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  .hoja-1 {
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  .hoja-2,
+  .hoja-impresion:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+
   .firma-footer {
     margin-top: auto !important;
-    padding-top: 2px !important;
-    padding-bottom: 2mm !important;
+    padding-top: 1px !important;
+    padding-bottom: 1mm !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
-  /* Espaciado proporcional y equilibrado para cubrir la totalidad de la hoja sin desbordar */
+  /* Espaciado calibrado para maquetación compuesta sin desborde */
   #area-impresion > * {
-    margin-top: 0.08rem !important;
-    margin-bottom: 0.08rem !important;
+    margin-top: 0.04rem !important;
+    margin-bottom: 0.04rem !important;
   }
 
   #area-impresion section {
-    border-radius: 3px !important;
+    border-radius: 2px !important;
     border: 1px solid #000 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   #area-impresion section > div {
-    padding: 0.10rem 0.30rem !important;
+    padding: 0.06rem 0.25rem !important;
   }
 
   #area-impresion section > h2 {
-    padding: 0.05rem 0.30rem !important;
-    font-size: 6.8pt !important;
+    padding: 0.03rem 0.25rem !important;
+    font-size: 6.4pt !important;
     font-weight: 700 !important;
-    line-height: 1.15 !important;
+    line-height: 1.1 !important;
     letter-spacing: 0.02em !important;
   }
 
   #area-impresion header {
-    padding: 0.15rem 0.30rem !important;
-    border-radius: 3px !important;
+    padding: 0.10rem 0.25rem !important;
+    border-radius: 2px !important;
     border: 1px solid #000 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   #area-impresion header h1 {
-    font-size: 9.5pt !important;
+    font-size: 8.8pt !important;
     font-weight: 800 !important;
-    line-height: 1.15 !important;
-    margin-bottom: 0.04rem !important;
+    line-height: 1.1 !important;
+    margin-bottom: 0.02rem !important;
   }
 
   #area-impresion .space-y-4 > * + *,
   #area-impresion .space-y-3 > * + *,
   #area-impresion .space-y-2 > * + * {
-    margin-top: 0.08rem !important;
+    margin-top: 0.04rem !important;
   }
 
   .espacio-firma {
-    height: 55px !important;
-    min-height: 55px !important;
+    height: 26px !important;
+    min-height: 26px !important;
     display: block !important;
   }
 
-  #area-impresion .pt-8 {
-    padding-top: 0.35rem !important;
+  #area-impresion .pt-8,
+  #area-impresion .pt-4 {
+    padding-top: 0.2rem !important;
   }
 
   #area-impresion .gap-8 {
-    gap: 0.5rem !important;
+    gap: 0.4rem !important;
   }
 
   input:not([type="radio"]):not([type="checkbox"]),

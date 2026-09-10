@@ -116,49 +116,50 @@ export function Exploracion({
     // Auto-marcar diagnósticos asociados
     const diagnosticosParaMarcar: string[] = [];
     if (gruposPorCodigo["C"]?.length) diagnosticosParaMarcar.push("C = Caries");
-    if (gruposPorCodigo["Ging"]?.length) diagnosticosParaMarcar.push("Gingivitis");
-    if (gruposPorCodigo["PC"]?.length) diagnosticosParaMarcar.push("Periodontitis crónica");
-    if (gruposPorCodigo["PA"]?.length) diagnosticosParaMarcar.push("Periodontitis apical");
-    if (gruposPorCodigo["AG"]?.length) diagnosticosParaMarcar.push("Absceso gingival");
+    if (gruposPorCodigo["Ging"]?.length) diagnosticosParaMarcar.push("Ging = Gingivitis");
+    if (gruposPorCodigo["PC"]?.length) diagnosticosParaMarcar.push("PC = Periodontitis crónica");
+    if (gruposPorCodigo["PA"]?.length) diagnosticosParaMarcar.push("PA = Periodontitis apical");
+    if (gruposPorCodigo["AG"]?.length) diagnosticosParaMarcar.push("AG = Absceso gingival");
     if (gruposPorCodigo["FC"]?.length || gruposPorCodigo["Fr"]?.length) {
-      diagnosticosParaMarcar.push("Fractura coronaria");
+      diagnosticosParaMarcar.push("FC = Fractura coronaria");
     }
     if (gruposPorCodigo["Atr"]?.length || gruposPorCodigo["Desg"]?.length) {
-      diagnosticosParaMarcar.push("Atrición");
-      diagnosticosParaMarcar.push("Bruxismo");
+      diagnosticosParaMarcar.push("Atr = Atrición");
+      diagnosticosParaMarcar.push("Brux = Bruxismo");
     }
-    if (gruposPorCodigo["Abf"]?.length) diagnosticosParaMarcar.push("Abfracción");
-    if (gruposPorCodigo["Abr"]?.length) diagnosticosParaMarcar.push("Abrasión");
-    if (gruposPorCodigo["Ero"]?.length) diagnosticosParaMarcar.push("Erosión");
-    if (gruposPorCodigo["Sens"]?.length) diagnosticosParaMarcar.push("Sensibilidad");
-    if (gruposPorCodigo["Fis"]?.length) diagnosticosParaMarcar.push("Fisurado");
-    if (gruposPorCodigo["Nec"]?.length) diagnosticosParaMarcar.push("Necrosis");
-    if (gruposPorCodigo["PRev"]?.length) diagnosticosParaMarcar.push("Pulpitis reversible");
-    if (gruposPorCodigo["PIrr"]?.length) diagnosticosParaMarcar.push("Pulpitis irreversible");
+    if (gruposPorCodigo["Abf"]?.length) diagnosticosParaMarcar.push("Abf = Abfracción");
+    if (gruposPorCodigo["Abr"]?.length) diagnosticosParaMarcar.push("Abr = Abrasión");
+    if (gruposPorCodigo["Ero"]?.length) diagnosticosParaMarcar.push("Ero = Erosión");
+    if (gruposPorCodigo["Sens"]?.length) diagnosticosParaMarcar.push("Sens = Sensibilidad");
+    if (gruposPorCodigo["Fis"]?.length) diagnosticosParaMarcar.push("Fis = Fisurado");
+    if (gruposPorCodigo["Nec"]?.length) diagnosticosParaMarcar.push("Nec = Necrosis");
+    if (gruposPorCodigo["PRev"]?.length) diagnosticosParaMarcar.push("PRev = Pulpitis reversible");
+    if (gruposPorCodigo["PIrr"]?.length)
+      diagnosticosParaMarcar.push("PIrr = Pulpitis irreversible");
     if (gruposPorCodigo["APcF"]?.length) {
-      diagnosticosParaMarcar.push("Absceso periapical con fistula");
+      diagnosticosParaMarcar.push("APcF = Absceso periapical con fistula");
     }
     if (gruposPorCodigo["APsF"]?.length) {
-      diagnosticosParaMarcar.push("Absceso periapical sin fistula");
+      diagnosticosParaMarcar.push("APsF = Absceso periapical sin fistula");
     }
-    if (gruposPorCodigo["Impac"]?.length) diagnosticosParaMarcar.push("Diente impactado");
-    if (gruposPorCodigo["Inc"]?.length) diagnosticosParaMarcar.push("Diente incluido");
-    if (gruposPorCodigo["Semi"]?.length) diagnosticosParaMarcar.push("Semierupcionado");
-    if (gruposPorCodigo["RR"]?.length) diagnosticosParaMarcar.push("Resto radicular");
-    if (gruposPorCodigo["Extr"]?.length) diagnosticosParaMarcar.push("Diente extruido");
-    if (gruposPorCodigo["Mes"]?.length) diagnosticosParaMarcar.push("Mesializado");
-    if (gruposPorCodigo["Dist"]?.length) diagnosticosParaMarcar.push("Distalizado");
-    if (gruposPorCodigo["Vest"]?.length) diagnosticosParaMarcar.push("Vestibularizado");
-    if (gruposPorCodigo["Pal"]?.length) diagnosticosParaMarcar.push("Palatinizado");
-    if (gruposPorCodigo["Ling"]?.length) diagnosticosParaMarcar.push("Lingualizado");
-    if (gruposPorCodigo["Gir"]?.length) diagnosticosParaMarcar.push("Giroversión");
+    if (gruposPorCodigo["Impac"]?.length) diagnosticosParaMarcar.push("Impac = Diente impactado");
+    if (gruposPorCodigo["Inc"]?.length) diagnosticosParaMarcar.push("Inc = Diente incluido");
+    if (gruposPorCodigo["Semi"]?.length) diagnosticosParaMarcar.push("Semi = Semierupcionado");
+    if (gruposPorCodigo["RR"]?.length) diagnosticosParaMarcar.push("RR = Resto radicular");
+    if (gruposPorCodigo["Extr"]?.length) diagnosticosParaMarcar.push("Extr = Diente extruido");
+    if (gruposPorCodigo["Mes"]?.length) diagnosticosParaMarcar.push("Mes = Mesializado");
+    if (gruposPorCodigo["Dist"]?.length) diagnosticosParaMarcar.push("Dist = Distalizado");
+    if (gruposPorCodigo["Vest"]?.length) diagnosticosParaMarcar.push("Vest = Vestibularizado");
+    if (gruposPorCodigo["Pal"]?.length) diagnosticosParaMarcar.push("Pal = Palatinizado");
+    if (gruposPorCodigo["Ling"]?.length) diagnosticosParaMarcar.push("Ling = Lingualizado");
+    if (gruposPorCodigo["Gir"]?.length) diagnosticosParaMarcar.push("Gir = Giroversión");
     if (gruposPorCodigo["Malo"]?.length) diagnosticosParaMarcar.push("Malo = Maloclusión");
     if (gruposPorCodigo["N/P"]?.length || gruposPorCodigo["Ano"]?.length) {
-      diagnosticosParaMarcar.push("Anodoncia");
+      diagnosticosParaMarcar.push("Ano = Anodoncia");
     }
     if (gruposPorCodigo["Disc"]?.length) diagnosticosParaMarcar.push("Disc = Discromia");
-    if (gruposPorCodigo["Hipo"]?.length) diagnosticosParaMarcar.push("Hipoplasia");
-    if (gruposPorCodigo["Flu"]?.length) diagnosticosParaMarcar.push("Fluorosis");
+    if (gruposPorCodigo["Hipo"]?.length) diagnosticosParaMarcar.push("Hipo = Hipoplasia");
+    if (gruposPorCodigo["Flu"]?.length) diagnosticosParaMarcar.push("Flu = Fluorosis");
     if (
       gruposPorCodigo["RC"]?.length ||
       gruposPorCodigo["A+C"]?.length ||
@@ -168,14 +169,14 @@ export function Exploracion({
     ) {
       diagnosticosParaMarcar.push("A+C / R+C / Cr+C = Rest. con caries");
     }
-    if (gruposPorCodigo["CrD"]?.length) diagnosticosParaMarcar.push("Corona desajustada");
-    if (gruposPorCodigo["Imp"]?.length) diagnosticosParaMarcar.push("Implante dental");
+    if (gruposPorCodigo["CrD"]?.length) diagnosticosParaMarcar.push("CrD = Corona desajustada");
+    if (gruposPorCodigo["Imp"]?.length) diagnosticosParaMarcar.push("Imp = Implante dental");
     if (
       gruposPorCodigo["Prov"]?.length ||
       gruposPorCodigo["RProv"]?.length ||
       gruposPorCodigo["RP"]?.length
     ) {
-      diagnosticosParaMarcar.push("Restauración provisional");
+      diagnosticosParaMarcar.push("RProv = Restauración provisional");
     }
 
     setDiagnostico((prev) => {
@@ -236,79 +237,79 @@ export function Exploracion({
     // Mapeo automático de tratamientos a casillas del plan
     const tratamientosAuto: string[] = [];
     if (gruposPorCodigo["SIV"]?.length) {
-      tratamientosAuto.push("Sellador ionomero de vidrio");
+      tratamientosAuto.push("SIV = Sellador ionomero de vidrio");
     }
     if (gruposPorCodigo["RIV"]?.length) {
-      tratamientosAuto.push("Restauración ionomero de vidrio");
+      tratamientosAuto.push("RIV = Restauración ionomero de vidrio");
     }
     if (gruposPorCodigo["RF"]?.length) {
-      tratamientosAuto.push("Restauración resina fotocurable");
+      tratamientosAuto.push("RF = Restauración resina fotocurable");
     }
     if (gruposPorCodigo["RA"]?.length || gruposPorCodigo["AM"]?.length) {
-      tratamientosAuto.push("Restauración amalgama");
+      tratamientosAuto.push("RA = Restauración amalgama");
     }
     if (gruposPorCodigo["Recon"]?.length) {
-      tratamientosAuto.push("Reconstrucción");
+      tratamientosAuto.push("Recon = Reconstrucción");
     }
     if (gruposPorCodigo["CT"]?.length) {
-      tratamientosAuto.push("Curación temporal");
+      tratamientosAuto.push("CT = Curación temporal");
     }
     if (gruposPorCodigo["RCPE"]?.length) {
-      tratamientosAuto.push("Retiro de caries previo a la endodoncia");
+      tratamientosAuto.push("RCPE = Retiro de caries previo a la endodoncia");
     }
     if (gruposPorCodigo["Endo"]?.length) {
-      tratamientosAuto.push("Endodoncia");
+      tratamientosAuto.push("Endo = Endodoncia");
     }
     if (gruposPorCodigo["REndo"]?.length) {
-      tratamientosAuto.push("Retratamiento endodoncia");
+      tratamientosAuto.push("REndo = Retratamiento endodoncia");
     }
     if (gruposPorCodigo["PFV"]?.length) {
-      tratamientosAuto.push("Poste de fibra de vidrio");
+      tratamientosAuto.push("PFV = Poste de fibra de vidrio");
     }
     if (gruposPorCodigo["PMC"]?.length) {
-      tratamientosAuto.push("Poste metálico colado");
+      tratamientosAuto.push("PMC = Poste metálico colado");
     }
     if (gruposPorCodigo["BD"]?.length) {
-      tratamientosAuto.push("Barniz desensibilizante");
+      tratamientosAuto.push("BD = Barniz desensibilizante");
     }
     if (gruposPorCodigo["DS"]?.length) {
-      tratamientosAuto.push("Desgaste selectivo");
+      tratamientosAuto.push("DS = Desgaste selectivo");
     }
     if (gruposPorCodigo["PAC"]?.length) {
-      tratamientosAuto.push("Provisional de acrílico autocurable");
+      tratamientosAuto.push("PAC = Provisional de acrílico autocurable");
     }
     if (gruposPorCodigo["PTC"]?.length) {
-      tratamientosAuto.push("Provisional de acrílico termocurable");
+      tratamientosAuto.push("PTC = Provisional de acrílico termocurable");
     }
     if (gruposPorCodigo["CZ"]?.length) {
-      tratamientosAuto.push("Corona zirconia");
+      tratamientosAuto.push("CZ = Corona zirconia");
     }
     if (gruposPorCodigo["PZ"]?.length) {
-      tratamientosAuto.push("Puente zirconia");
+      tratamientosAuto.push("PZ = Puente zirconia");
     }
     if (gruposPorCodigo["Imp"]?.length) {
-      tratamientosAuto.push("Implante");
+      tratamientosAuto.push("Imp = Implante");
     }
     if (gruposPorCodigo["RPF"]?.length) {
-      tratamientosAuto.push("Retiro de prótesis fija");
+      tratamientosAuto.push("RPF = Retiro de prótesis fija");
     }
     if (gruposPorCodigo["RPP"]?.length) {
-      tratamientosAuto.push("Retiro de prótesis provisional");
+      tratamientosAuto.push("RPP = Retiro de prótesis provisional");
     }
     if (gruposPorCodigo["ES"]?.length) {
-      tratamientosAuto.push("Extracción simple");
+      tratamientosAuto.push("ES = Extracción simple");
     }
     if (gruposPorCodigo["EQ"]?.length || gruposPorCodigo["EC"]?.length) {
-      tratamientosAuto.push("Extracción quirúrgica");
+      tratamientosAuto.push("EQ = Extracción quirúrgica");
     }
     if (gruposPorCodigo["Micro"]?.length) {
-      tratamientosAuto.push("Microabrasión");
+      tratamientosAuto.push("Micro = Microabrasión");
     }
     if (gruposPorCodigo["Blanq"]?.length) {
-      tratamientosAuto.push("Blanqueamiento");
+      tratamientosAuto.push("Blanq = Blanqueamiento");
     }
     if (gruposPorCodigo["CR"]?.length) {
-      tratamientosAuto.push("Carilla de resina");
+      tratamientosAuto.push("CR = Carilla de resina");
     }
 
     setPlan((prev) => {
@@ -387,7 +388,7 @@ export function Exploracion({
                   onChange={set(`ig_${f.label}`)}
                 />
               ))}
-              <div className="pt-1 print:pt-0.5">
+              <div className={`pt-1 print:pt-0.5 ${!val("ig_obs") ? "print:hidden" : ""}`}>
                 <Campo label="Anotaciones / Observaciones">
                   <Texto value={val("ig_obs")} onChange={(e) => set("ig_obs")(e.target.value)} />
                 </Campo>
@@ -408,7 +409,7 @@ export function Exploracion({
                   onChange={set(`pa_${f.label}`)}
                 />
               ))}
-              <div className="pt-1 print:pt-0.5">
+              <div className={`pt-1 print:pt-0.5 ${!val("pa_obs") ? "print:hidden" : ""}`}>
                 <Campo label="Anotaciones / Observaciones">
                   <Texto value={val("pa_obs")} onChange={(e) => set("pa_obs")(e.target.value)} />
                 </Campo>
@@ -426,7 +427,7 @@ export function Exploracion({
                   onChange={set(`atm_${f.label}`)}
                 />
               ))}
-              <div className="pt-1 print:pt-0.5">
+              <div className={`pt-1 print:pt-0.5 ${!val("atm_obs") ? "print:hidden" : ""}`}>
                 <Campo label="Anotaciones / Observaciones">
                   <Texto value={val("atm_obs")} onChange={(e) => set("atm_obs")(e.target.value)} />
                 </Campo>
@@ -446,7 +447,7 @@ export function Exploracion({
                   onChange={set(`tb_${f.label}`)}
                 />
               ))}
-              <div className="pt-1 print:pt-0.5">
+              <div className={`pt-1 print:pt-0.5 ${!val("tb_obs") ? "print:hidden" : ""}`}>
                 <Campo label="Anotaciones / Observaciones">
                   <Texto value={val("tb_obs")} onChange={(e) => set("tb_obs")(e.target.value)} />
                 </Campo>
@@ -464,7 +465,7 @@ export function Exploracion({
                   onChange={set(`td_${f.label}`)}
                 />
               ))}
-              <div className="pt-1 print:pt-0.5">
+              <div className={`pt-1 print:pt-0.5 ${!val("td_obs") ? "print:hidden" : ""}`}>
                 <Campo label="Anotaciones / Observaciones">
                   <Texto value={val("td_obs")} onChange={(e) => set("td_obs")(e.target.value)} />
                 </Campo>
@@ -508,7 +509,7 @@ export function Exploracion({
             soloSeleccionadosEnImpresion={true}
           />
 
-          <div className="pt-1.5 print:pt-0.5">
+          <div className={`pt-1.5 print:pt-0.5 ${!val("diagnosticoTexto") ? "print:hidden" : ""}`}>
             <AreaTexto
               rows={2}
               placeholder=""
@@ -519,22 +520,17 @@ export function Exploracion({
         </Seccion>
 
         {/* Firma Hoja 1 */}
-        <div className="firma-footer pt-2 text-center print:pt-2 print:break-inside-avoid">
-          <div className="h-8 print:h-9 espacio-firma" />
+        <div className="firma-footer pt-2 text-center print:pt-1 print:break-inside-avoid">
+          <div className="h-8 print:h-7 espacio-firma" />
           <div className="mx-auto mb-1 max-w-sm border-t border-black print:mb-0.5 print:max-w-xs" />
-          <p className="text-xs font-semibold text-foreground print:text-[7pt] print:leading-tight">
+          <p className="text-xs font-semibold text-foreground print:text-[6.8pt] print:leading-tight">
             {CONSULTORIO.firmaDoctor}
           </p>
-          <p className="text-xs text-muted-foreground print:text-[6.2pt] print:leading-tight">
+          <p className="text-xs text-muted-foreground print:text-[5.8pt] print:leading-tight">
             {CONSULTORIO.firmaDoctorCed}
           </p>
         </div>
       </div>
-
-      {/* ========================================================================= */}
-      {/* ================== SALTO DE PÁGINA OBLIGATORIO PARA IMPRESIÓN ============ */}
-      {/* ========================================================================= */}
-      <div className="page-break print-page-break hidden print:block" />
 
       {/* ========================================================================= */}
       {/* ============ HOJA 2: TRATAMIENTOS Y PLANEACIÓN DE CITAS ================= */}
@@ -600,7 +596,7 @@ export function Exploracion({
             soloSeleccionadosEnImpresion={true}
           />
 
-          <div className="pt-1.5 print:pt-0.5">
+          <div className={`pt-1.5 print:pt-0.5 ${!val("planTexto") ? "print:hidden" : ""}`}>
             <AreaTexto
               rows={2}
               placeholder=""
@@ -614,13 +610,13 @@ export function Exploracion({
         <PlaneacionCitas citas={citas} setCitas={setCitas} />
 
         {/* Firma Hoja 2 */}
-        <div className="firma-footer pt-2 text-center print:pt-2 print:break-inside-avoid">
-          <div className="h-8 print:h-9 espacio-firma" />
+        <div className="firma-footer pt-2 text-center print:pt-1 print:break-inside-avoid">
+          <div className="h-8 print:h-7 espacio-firma" />
           <div className="mx-auto mb-1 max-w-sm border-t border-black print:mb-0.5 print:max-w-xs" />
-          <p className="text-xs font-semibold text-foreground print:text-[7pt] print:leading-tight">
+          <p className="text-xs font-semibold text-foreground print:text-[6.8pt] print:leading-tight">
             {CONSULTORIO.firmaDoctor}
           </p>
-          <p className="text-xs text-muted-foreground print:text-[6.2pt] print:leading-tight">
+          <p className="text-xs text-muted-foreground print:text-[5.8pt] print:leading-tight">
             {CONSULTORIO.firmaDoctorCed}
           </p>
         </div>

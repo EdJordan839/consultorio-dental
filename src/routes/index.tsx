@@ -107,7 +107,9 @@ function Index() {
         <div
           id="area-impresion"
           ref={areaRef}
-          className="px-4 py-6 print:max-w-none print:px-0 print:py-0"
+          className={`px-4 py-6 print:max-w-none print:px-0 print:py-0 ${
+            modoImpresion === "ambos" ? "modo-ambos" : ""
+          }`}
         >
           {/* Banner cuando se abrió en pestaña completa con ?imprimir=1 para Safari en iOS */}
           {modoImprimirPestana && (
@@ -323,7 +325,7 @@ function Index() {
 
           {/* Formato 1: Historia Clínica (Ficha) - Mantiene estado vivo en memoria */}
           <div
-            className={`hoja-impresion ${paso === 1 ? "block" : "hidden"} ${
+            className={`${paso === 1 ? "block" : "hidden"} ${
               modoImpresion === "ambos"
                 ? "print:!block"
                 : modoImpresion === "actual" && paso === 1
@@ -340,16 +342,9 @@ function Index() {
             />
           </div>
 
-          {/* Salto de página para impresión física de ambos formatos */}
-          <div
-            className={`print-page-break ${
-              modoImpresion === "ambos" ? "print:!block" : "print:!hidden"
-            }`}
-          />
-
           {/* Formato 2: Exploración Clínica (Consulta / Formato Dr.) - Mantiene estado vivo en memoria */}
           <div
-            className={`hoja-impresion ${paso === 2 ? "block" : "hidden"} ${
+            className={`${paso === 2 ? "block" : "hidden"} ${
               modoImpresion === "ambos"
                 ? "print:!block"
                 : modoImpresion === "actual" && paso === 2

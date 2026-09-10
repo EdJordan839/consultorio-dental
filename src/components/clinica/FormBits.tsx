@@ -54,7 +54,7 @@ export function Texto({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[16px] w-full border-b border-black px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[14px] w-full border-b border-black px-0.5 py-0 text-[7pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
         {value ? String(value) : "\u00A0"}
       </div>
@@ -96,7 +96,7 @@ export function TextoNumerico({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[16px] w-full border-b border-black px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[14px] w-full border-b border-black px-0.5 py-0 text-[7pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
         {value ? String(value) : "\u00A0"}
       </div>
@@ -254,7 +254,7 @@ export function SelectorSiNo({
 }) {
   return (
     <div
-      className={`inline-flex shrink-0 select-none items-center rounded-md border border-input bg-background/90 p-0.5 shadow-xs touch-manipulation print:border-none print:bg-transparent print:p-0 print:gap-2 ${className}`}
+      className={`inline-flex shrink-0 select-none items-center rounded-md border border-input bg-background/90 p-0.5 shadow-xs touch-manipulation print:border-none print:bg-transparent print:p-0 print:gap-1 ${className}`}
     >
       <button
         type="button"
@@ -262,8 +262,8 @@ export function SelectorSiNo({
         className={`rounded px-2.5 py-0.5 text-xs font-semibold transition-colors ${
           value === "Si"
             ? `${colorSi} print:border print:border-black print:bg-black print:text-white print:font-bold`
-            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-400 print:text-neutral-500"
-        } print:px-2 print:py-0.5 print:text-[7.5pt]`}
+            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-300 print:text-neutral-400"
+        } print:px-1.5 print:py-0 print:text-[6.2pt]`}
       >
         {value === "Si" ? "✓ Sí" : "Sí"}
       </button>
@@ -272,9 +272,9 @@ export function SelectorSiNo({
         onClick={() => onChange(value === "No" ? "" : "No")}
         className={`rounded px-2.5 py-0.5 text-xs font-semibold transition-colors ${
           value === "No"
-            ? `${colorNo} print:border-2 print:border-black print:bg-neutral-200 print:text-black print:font-bold`
-            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-400 print:text-neutral-500"
-        } print:px-2 print:py-0.5 print:text-[7.5pt]`}
+            ? `${colorNo} print:border print:border-black print:bg-neutral-200 print:text-black print:font-bold`
+            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-300 print:text-neutral-400"
+        } print:px-1.5 print:py-0 print:text-[6.2pt]`}
       >
         {value === "No" ? "✓ No" : "No"}
       </button>
@@ -293,7 +293,7 @@ export function SelectorSiNoNA({
 }) {
   return (
     <div
-      className={`inline-flex shrink-0 select-none items-center rounded-md border border-input bg-background/90 p-0.5 shadow-xs touch-manipulation print:border-none print:bg-transparent print:p-0 print:gap-1.5 ${className}`}
+      className={`inline-flex shrink-0 select-none items-center rounded-md border border-input bg-background/90 p-0.5 shadow-xs touch-manipulation print:border-none print:bg-transparent print:p-0 print:gap-1 ${className}`}
     >
       <button
         type="button"
@@ -301,8 +301,8 @@ export function SelectorSiNoNA({
         className={`rounded px-2 py-0.5 text-xs font-semibold transition-colors ${
           value === "Si"
             ? "bg-orange-500 text-white font-bold shadow-xs hover:bg-orange-600 print:border print:border-black print:bg-black print:text-white print:font-bold"
-            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-400 print:text-neutral-500"
-        } print:px-1.5 print:py-0.5 print:text-[7pt]`}
+            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-300 print:text-neutral-400"
+        } print:px-1 print:py-0 print:text-[6pt]`}
       >
         {value === "Si" ? "✓ Sí" : "Sí"}
       </button>
@@ -311,9 +311,9 @@ export function SelectorSiNoNA({
         onClick={() => onChange(value === "No" ? "" : "No")}
         className={`rounded px-2 py-0.5 text-xs font-semibold transition-colors ${
           value === "No"
-            ? "bg-emerald-600 text-white font-bold shadow-xs hover:bg-emerald-700 print:border-2 print:border-black print:bg-neutral-200 print:text-black print:font-bold"
-            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-400 print:text-neutral-500"
-        } print:px-1.5 print:py-0.5 print:text-[7pt]`}
+            ? "bg-emerald-600 text-white font-bold shadow-xs hover:bg-emerald-700 print:border print:border-black print:bg-neutral-200 print:text-black print:font-bold"
+            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-300 print:text-neutral-400"
+        } print:px-1 print:py-0 print:text-[6pt]`}
       >
         {value === "No" ? "✓ No" : "No"}
       </button>
@@ -322,9 +322,9 @@ export function SelectorSiNoNA({
         onClick={() => onChange(value === "N/A" ? "" : "N/A")}
         className={`rounded px-2 py-0.5 text-xs font-semibold transition-colors ${
           value === "N/A"
-            ? "bg-slate-700 text-white font-bold shadow-xs hover:bg-slate-800 print:border-2 print:border-black print:bg-neutral-300 print:text-black print:font-bold"
-            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-400 print:text-neutral-500"
-        } print:px-1.5 print:py-0.5 print:text-[7pt]`}
+            ? "bg-slate-700 text-white font-bold shadow-xs hover:bg-slate-800 print:border print:border-black print:bg-neutral-300 print:text-black print:font-bold"
+            : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-300 print:text-neutral-400"
+        } print:px-1 print:py-0 print:text-[6pt]`}
       >
         {value === "N/A" ? "✓ N/A" : "N/A"}
       </button>
@@ -410,14 +410,37 @@ export function CasillasMultiples({
   onToggle: (v: string) => void;
   soloSeleccionadosEnImpresion?: boolean;
 }) {
-  const seleccionados = options.filter((o) => values.includes(o));
+  const isChecked = (o: string) => {
+    if (values.includes(o)) return true;
+    const oNorm = o.includes("=") ? o.split("=")[1].trim().toLowerCase() : o.toLowerCase();
+    return values.some((v) => {
+      const vNorm = v.includes("=") ? v.split("=")[1].trim().toLowerCase() : v.toLowerCase();
+      return vNorm === oNorm;
+    });
+  };
+
+  const handleToggle = (o: string) => {
+    const oNorm = o.includes("=") ? o.split("=")[1].trim().toLowerCase() : o.toLowerCase();
+    const existing = values.find((v) => {
+      if (v === o) return true;
+      const vNorm = v.includes("=") ? v.split("=")[1].trim().toLowerCase() : v.toLowerCase();
+      return vNorm === oNorm;
+    });
+    if (existing) {
+      onToggle(existing);
+    } else {
+      onToggle(o);
+    }
+  };
+
+  const seleccionados = options.filter(isChecked);
 
   return (
     <>
       {/* Vista en pantalla: cuadrícula completa interactiva */}
       <div className="grid grid-cols-1 gap-x-4 gap-y-0.5 sm:grid-cols-2 lg:grid-cols-3 print:hidden">
         {options.map((o) => {
-          const checked = values.includes(o);
+          const checked = isChecked(o);
           return (
             <label
               key={o}
@@ -430,7 +453,7 @@ export function CasillasMultiples({
               <input
                 type="checkbox"
                 checked={checked}
-                onChange={() => onToggle(o)}
+                onChange={() => handleToggle(o)}
                 className="h-3.5 w-3.5 accent-primary"
               />
               <span className={checked ? "font-bold text-foreground" : "text-foreground"}>{o}</span>

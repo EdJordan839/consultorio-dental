@@ -30,16 +30,37 @@ export function PlanTratamientoCasillas({
   const [filtro, setFiltro] = useState("");
   const [dropdownEspecialidad, setDropdownEspecialidad] = useState("");
 
-  const tieneProfilaxisCuadrantes = values.includes(
-    "Profilaxis bajo anestesia local por cuadrante",
-  );
-  const tieneInterconsulta = values.includes("Interconsulta con especialista");
+  const isChecked = (o: string) => {
+    if (values.includes(o)) return true;
+    const oNorm = o.includes("=") ? o.split("=")[1].trim().toLowerCase() : o.toLowerCase();
+    return values.some((v) => {
+      const vNorm = v.includes("=") ? v.split("=")[1].trim().toLowerCase() : v.toLowerCase();
+      return vNorm === oNorm;
+    });
+  };
+
+  const handleToggle = (o: string) => {
+    const oNorm = o.includes("=") ? o.split("=")[1].trim().toLowerCase() : o.toLowerCase();
+    const existing = values.find((v) => {
+      if (v === o) return true;
+      const vNorm = v.includes("=") ? v.split("=")[1].trim().toLowerCase() : v.toLowerCase();
+      return vNorm === oNorm;
+    });
+    if (existing) {
+      onToggle(existing);
+    } else {
+      onToggle(o);
+    }
+  };
+
+  const tieneProfilaxisCuadrantes = isChecked("Profilaxis bajo anestesia local por cuadrante");
+  const tieneInterconsulta = isChecked("Interconsulta con especialista");
 
   const opcionesFiltradas = options.filter((o) =>
     o.toLowerCase().includes(filtro.toLowerCase().trim()),
   );
 
-  const seleccionados = options.filter((o) => values.includes(o));
+  const seleccionados = options.filter(isChecked);
 
   return (
     <div className="space-y-2">
@@ -75,7 +96,7 @@ export function PlanTratamientoCasillas({
       {/* Grid principal de casillas (En pantalla) */}
       <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2 lg:grid-cols-3 print:hidden">
         {opcionesFiltradas.map((o) => {
-          const checked = values.includes(o);
+          const checked = isChecked(o);
           const isProfilaxisCuad = o === "Profilaxis bajo anestesia local por cuadrante";
           const isInterconsulta = o === "Interconsulta con especialista";
 
@@ -96,7 +117,7 @@ export function PlanTratamientoCasillas({
                 <input
                   type="checkbox"
                   checked={checked}
-                  onChange={() => onToggle(o)}
+                  onChange={() => handleToggle(o)}
                   className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-primary"
                 />
                 <div className="min-w-0 flex-1">
@@ -332,7 +353,7 @@ export function PlanTratamientoCasillas({
         ) : (
           <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 sm:grid-cols-3">
             {options.map((o) => {
-              const checked = values.includes(o);
+              const checked = isChecked(o);
               let textoImpresion = o;
               if (
                 o === "Profilaxis bajo anestesia local por cuadrante" &&

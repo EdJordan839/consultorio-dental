@@ -900,7 +900,7 @@ export function Odontograma({
 
             {/* Impresión */}
             <div
-              className={`hidden w-full text-center text-[7.5pt] font-black border-b border-black print:block print:leading-none print:py-0.5 ${
+              className={`hidden w-full text-center text-[6.2pt] font-black border-b border-black print:block print:leading-none print:py-0 ${
                 tieneValor ? "text-black" : "text-black/60"
               }`}
             >
@@ -1233,7 +1233,7 @@ export function Odontograma({
       </div>
 
       {/* Contenedor unificado del odontograma con columnas alineadas y proporción calibrada para consulta e impresión */}
-      <div className="mx-auto w-full max-w-2xl space-y-1 print:max-w-[132mm] print:space-y-0.5">
+      <div className="mx-auto w-full max-w-2xl space-y-1 print:max-w-[110mm] print:space-y-0.5">
         {fila(DIENTES_SUPERIORES, superior, setSuperior, true)}
 
         <div className="relative w-full overflow-hidden rounded-md border border-border bg-white print:rounded-none print:border-black">
@@ -1258,8 +1258,8 @@ export function Odontograma({
       </div>
 
       {/* Convenciones y nomenclatura */}
-      <div className="rounded-md border border-border/70 bg-card p-2.5 print:rounded-none print:border-black print:p-1 print:bg-transparent">
-        <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground print:text-[7pt] print:leading-tight print:text-black print:gap-x-2.5">
+      <div className="rounded-md border border-border/70 bg-card p-2.5 print:rounded-none print:border-black print:p-0.5 print:bg-transparent">
+        <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground print:text-[5.4pt] print:leading-tight print:text-black print:gap-x-1.5 print:gap-y-0">
           <span className="font-semibold text-foreground print:text-black">
             {esTratamiento ? "Nomenclatura de tratamientos:" : "Nomenclatura clínica:"}
           </span>
