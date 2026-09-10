@@ -8,6 +8,7 @@ import {
   NOMENCLATURA_OPCIONES,
   NOMENCLATURA_TRATAMIENTOS,
   NOMENCLATURA_TRATAMIENTOS_OPCIONES,
+  TRATAMIENTOS_INDIVIDUALES,
 } from "@/data/exploracion";
 import {
   Pencil,
@@ -493,11 +494,18 @@ export function Odontograma({
         return "bg-purple-100 text-purple-800 border-purple-300";
       case "Ca":
         return "bg-pink-100 text-pink-800 border-pink-300";
+      case "FC":
       case "Fr":
         return "bg-rose-100 text-rose-800 border-rose-300";
+      case "AG":
+        return "bg-rose-200 text-rose-900 border-rose-400";
       case "Atr":
       case "Desg":
         return "bg-orange-100 text-orange-800 border-orange-300";
+      case "Abf":
+      case "Abr":
+      case "Ero":
+        return "bg-amber-100 text-amber-900 border-amber-300";
       case "Sens":
         return "bg-yellow-100 text-yellow-800 border-yellow-300";
       case "Fis":
@@ -518,7 +526,30 @@ export function Odontograma({
         return "bg-amber-100 text-amber-800 border-amber-300";
       case "PIrr":
         return "bg-rose-200 text-rose-900 border-rose-400";
+      case "APcF":
+      case "APsF":
+        return "bg-red-200 text-red-900 border-red-400";
+      case "Extr":
+        return "bg-indigo-100 text-indigo-800 border-indigo-300";
+      case "Mes":
+      case "Dist":
+        return "bg-cyan-100 text-cyan-800 border-cyan-300";
+      case "Vest":
+      case "Pal":
+      case "Ling":
+        return "bg-teal-100 text-teal-800 border-teal-300";
+      case "Gir":
+        return "bg-violet-100 text-violet-800 border-violet-300";
+      case "Ano":
+        return "bg-gray-200 text-gray-700 border-gray-400";
+      case "Hipo":
+        return "bg-amber-100 text-amber-900 border-amber-300";
+      case "RC":
+        return "bg-red-100 text-red-800 border-red-400";
+      case "CrD":
+        return "bg-amber-200 text-amber-900 border-amber-400";
       case "Prov":
+      case "RProv":
       case "RP":
         return "bg-lime-100 text-lime-800 border-lime-300";
       case "N/P":
@@ -527,16 +558,60 @@ export function Odontograma({
         return "bg-emerald-100 text-emerald-800 border-emerald-300";
       case "Endo":
         return "bg-purple-100 text-purple-800 border-purple-300";
+      case "REndo":
+        return "bg-purple-200 text-purple-900 border-purple-400";
+      case "Poste":
+      case "PMC":
+        return "bg-slate-200 text-slate-800 border-slate-300";
+      case "PFV":
+        return "bg-cyan-100 text-cyan-800 border-cyan-300";
       case "RF":
         return "bg-blue-100 text-blue-800 border-blue-300";
       case "AM":
+      case "RA":
         return "bg-slate-200 text-slate-800 border-slate-300";
-      case "ES":
-      case "EC":
+      case "SIV":
+        return "bg-emerald-100 text-emerald-800 border-emerald-300";
+      case "RIV":
+        return "bg-teal-100 text-teal-800 border-teal-300";
+      case "CT":
+        return "bg-amber-100 text-amber-800 border-amber-300";
+      case "DS":
+        return "bg-orange-100 text-orange-800 border-orange-300";
+      case "Oper":
+        return "bg-rose-100 text-rose-800 border-rose-300";
+      case "AC":
+        return "bg-pink-100 text-pink-800 border-pink-300";
+      case "RCPE":
         return "bg-red-100 text-red-800 border-red-300";
+      case "DA":
+        return "bg-red-200 text-red-900 border-red-400";
+      case "Recon":
+        return "bg-blue-200 text-blue-900 border-blue-400";
+      case "BD":
+        return "bg-yellow-100 text-yellow-800 border-yellow-300";
+      case "PAC":
+        return "bg-lime-100 text-lime-800 border-lime-300";
+      case "PTC":
+        return "bg-lime-200 text-lime-900 border-lime-400";
+      case "ES":
+        return "bg-rose-100 text-rose-800 border-rose-300";
+      case "EC":
+      case "EQ":
+        return "bg-rose-200 text-rose-900 border-rose-400";
       case "CZ":
       case "PZ":
-        return "bg-amber-100 text-amber-800 border-amber-300";
+        return "bg-indigo-100 text-indigo-800 border-indigo-300";
+      case "RPF":
+        return "bg-stone-200 text-stone-800 border-stone-300";
+      case "RPP":
+        return "bg-stone-100 text-stone-700 border-stone-300";
+      case "Micro":
+        return "bg-violet-100 text-violet-800 border-violet-300";
+      case "Blanq":
+        return "bg-sky-50 text-sky-700 border-sky-300";
+      case "CR":
+        return "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-300";
       default:
         if (cod.includes("+C")) return "bg-red-100 text-red-800 border-red-400";
         return "bg-primary/10 text-primary border-primary/30";
@@ -814,7 +889,7 @@ export function Odontograma({
               <option value=""></option>
               {opcionesNomenclatura.map((o) => (
                 <option key={o.codigo} value={o.codigo}>
-                  {o.codigo}
+                  {o.etiqueta}
                 </option>
               ))}
               {codigos.length > 1 && !["A+C", "R+C", "S+C", "Cr+C"].includes(valorDiente) && (
@@ -1212,10 +1287,13 @@ export function Odontograma({
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-foreground">
-                    Diente {dienteModal.diente} — Hallazgos clínicos
+                    Diente {dienteModal.diente} —{" "}
+                    {esTratamiento ? "Tratamiento planificado" : "Hallazgos clínicos"}
                   </h3>
                   <p className="text-[11px] text-muted-foreground">
-                    Marca una o varias condiciones presentes en esta pieza dental
+                    {esTratamiento
+                      ? "Marca uno o varios procedimientos a realizar en esta pieza dental"
+                      : "Marca una o varias condiciones presentes en esta pieza dental"}
                   </p>
                 </div>
               </div>
@@ -1228,10 +1306,10 @@ export function Odontograma({
               </button>
             </div>
 
-            {/* Visualización de hallazgos actuales */}
+            {/* Visualización de condiciones o tratamientos actuales */}
             <div className="rounded-md border border-border/80 bg-muted/40 p-2.5">
               <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
-                Condiciones registradas:
+                {esTratamiento ? "Procedimientos registrados:" : "Condiciones registradas:"}
               </span>
               <div className="mt-1 flex flex-wrap items-center gap-1.5 min-h-[26px]">
                 {(() => {
@@ -1246,13 +1324,20 @@ export function Odontograma({
                   if (cods.length === 0) {
                     return (
                       <span className="text-xs text-muted-foreground italic">
-                        Sin hallazgos patológicos (Pieza sana)
+                        {esTratamiento
+                          ? "Sin tratamientos asignados"
+                          : "Sin hallazgos patológicos (Pieza sana)"}
                       </span>
                     );
                   }
 
                   return cods.map((c) => {
-                    const cfg = HALLAZGOS_INDIVIDUALES.find((h) => h.codigo === c);
+                    const cfgDiagnostico = HALLAZGOS_INDIVIDUALES.find((h) => h.codigo === c);
+                    const cfgTratamiento = TRATAMIENTOS_INDIVIDUALES.find((t) => t.codigo === c);
+                    const etiqueta = esTratamiento
+                      ? cfgTratamiento?.etiqueta || cfgDiagnostico?.etiqueta || c
+                      : cfgDiagnostico?.etiqueta || cfgTratamiento?.etiqueta || c;
+
                     return (
                       <span
                         key={c}
@@ -1260,11 +1345,11 @@ export function Odontograma({
                           c,
                         )}`}
                       >
-                        <span>{cfg ? `${c} (${cfg.etiqueta})` : c}</span>
+                        <span>{`${c} (${etiqueta})`}</span>
                         <button
                           type="button"
                           onClick={() => toggleCodigoEnDiente(c)}
-                          title="Eliminar este hallazgo"
+                          title="Eliminar este elemento"
                           className="hover:opacity-75"
                         >
                           <X className="h-3 w-3" />
@@ -1276,56 +1361,60 @@ export function Odontograma({
               </div>
             </div>
 
-            {/* Lista de selección de hallazgos individuales */}
+            {/* Lista de selección individual */}
             <div className="space-y-1.5">
-              <span className="text-xs font-bold text-foreground">Seleccionar hallazgos:</span>
+              <span className="text-xs font-bold text-foreground">
+                {esTratamiento ? "Seleccionar procedimientos:" : "Seleccionar hallazgos:"}
+              </span>
               <div className="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-1">
-                {HALLAZGOS_INDIVIDUALES.map((h) => {
-                  const valActual = dienteModal.esSuperior
-                    ? superior[dienteModal.diente] || ""
-                    : inferior[dienteModal.diente] || "";
-                  const cods = valActual
-                    .split(/[,+]/)
-                    .map((s) => s.trim())
-                    .filter((s) => s && s !== "Sa");
-                  const activo = cods.includes(h.codigo);
+                {(esTratamiento ? TRATAMIENTOS_INDIVIDUALES : HALLAZGOS_INDIVIDUALES).map(
+                  (item) => {
+                    const valActual = dienteModal.esSuperior
+                      ? superior[dienteModal.diente] || ""
+                      : inferior[dienteModal.diente] || "";
+                    const cods = valActual
+                      .split(/[,+]/)
+                      .map((s) => s.trim())
+                      .filter((s) => s && s !== "Sa");
+                    const activo = cods.includes(item.codigo);
 
-                  return (
-                    <button
-                      key={h.codigo}
-                      type="button"
-                      onClick={() => toggleCodigoEnDiente(h.codigo)}
-                      className={`flex items-center justify-between rounded-md border p-2 text-left transition-all ${
-                        activo
-                          ? "border-primary bg-primary/10 shadow-xs"
-                          : "border-border bg-background hover:bg-accent/60"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] ${
-                            activo
-                              ? "border-primary bg-primary text-primary-foreground font-bold"
-                              : "border-muted-foreground/40 bg-background"
-                          }`}
-                        >
-                          {activo ? "✓" : ""}
-                        </span>
-                        <div>
-                          <div className="text-xs font-semibold text-foreground leading-tight">
-                            {h.etiqueta}
-                          </div>
-                          <div className="text-[10px] text-muted-foreground">{h.codigo}</div>
-                        </div>
-                      </div>
-                      <span
-                        className={`rounded px-1.5 py-0.2 text-[10px] font-bold border ${h.colorBadge}`}
+                    return (
+                      <button
+                        key={item.codigo}
+                        type="button"
+                        onClick={() => toggleCodigoEnDiente(item.codigo)}
+                        className={`flex items-center justify-between rounded-md border p-2 text-left transition-all ${
+                          activo
+                            ? "border-primary bg-primary/10 shadow-xs"
+                            : "border-border bg-background hover:bg-accent/60"
+                        }`}
                       >
-                        {h.codigo}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] ${
+                              activo
+                                ? "border-primary bg-primary text-primary-foreground font-bold"
+                                : "border-muted-foreground/40 bg-background"
+                            }`}
+                          >
+                            {activo ? "✓" : ""}
+                          </span>
+                          <div>
+                            <div className="text-xs font-semibold text-foreground leading-tight">
+                              {item.etiqueta}
+                            </div>
+                            <div className="text-[10px] text-muted-foreground">{item.codigo}</div>
+                          </div>
+                        </div>
+                        <span
+                          className={`rounded px-1.5 py-0.2 text-[10px] font-bold border ${item.colorBadge}`}
+                        >
+                          {item.codigo}
+                        </span>
+                      </button>
+                    );
+                  },
+                )}
               </div>
             </div>
 
@@ -1335,62 +1424,118 @@ export function Odontograma({
                 Combinaciones frecuentes:
               </span>
               <div className="flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => aplicarComboEnDiente(["A", "C"])}
-                  className="rounded border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-800 hover:bg-slate-100"
-                >
-                  + Amalgama con Caries (A+C)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => aplicarComboEnDiente(["R", "C"])}
-                  className="rounded border border-blue-300 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-800 hover:bg-blue-100"
-                >
-                  + Resina con Caries (R+C)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => aplicarComboEnDiente(["S", "C"])}
-                  className="rounded border border-emerald-300 bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-100"
-                >
-                  + Sellador con Caries (S+C)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => aplicarComboEnDiente(["Cr", "C"])}
-                  className="rounded border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100"
-                >
-                  + Corona con Caries (Cr+C)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => aplicarComboEnDiente(["Fr", "C"])}
-                  className="rounded border border-rose-300 bg-rose-50 px-2 py-1 text-xs font-medium text-rose-800 hover:bg-rose-100"
-                >
-                  + Fractura con Caries (Fr+C)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => aplicarComboEnDiente(["Prov", "C"])}
-                  className="rounded border border-lime-300 bg-lime-50 px-2 py-1 text-xs font-medium text-lime-800 hover:bg-lime-100"
-                >
-                  + Provisional con Caries (Prov+C)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => aplicarComboEnDiente(["Nec", "PA"])}
-                  className="rounded border border-zinc-300 bg-zinc-100 px-2 py-1 text-xs font-medium text-zinc-900 hover:bg-zinc-200"
-                >
-                  + Necrosis con Periapical (Nec+PA)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => aplicarComboEnDiente(["Sens", "Atr"])}
-                  className="rounded border border-orange-300 bg-orange-50 px-2 py-1 text-xs font-medium text-orange-800 hover:bg-orange-100"
-                >
-                  + Sensibilidad y Atrición (Sens+Atr)
-                </button>
+                {esTratamiento ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["RF"])}
+                      className="rounded border border-blue-300 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-800 hover:bg-blue-100"
+                    >
+                      + Resina (RF)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["Endo", "CZ"])}
+                      className="rounded border border-purple-300 bg-purple-50 px-2 py-1 text-xs font-medium text-purple-800 hover:bg-purple-100"
+                    >
+                      + Endodoncia y Corona (Endo+CZ)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["PFV", "Recon"])}
+                      className="rounded border border-cyan-300 bg-cyan-50 px-2 py-1 text-xs font-medium text-cyan-800 hover:bg-cyan-100"
+                    >
+                      + Poste y Reconstrucción (PFV+Recon)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["RCPE", "CT"])}
+                      className="rounded border border-red-300 bg-red-50 px-2 py-1 text-xs font-medium text-red-800 hover:bg-red-100"
+                    >
+                      + Retiro caries y Curación (RCPE+CT)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["REndo", "PFV"])}
+                      className="rounded border border-purple-300 bg-purple-50 px-2 py-1 text-xs font-medium text-purple-800 hover:bg-purple-100"
+                    >
+                      + Retratamiento y Poste (REndo+PFV)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["EQ"])}
+                      className="rounded border border-rose-300 bg-rose-50 px-2 py-1 text-xs font-medium text-rose-800 hover:bg-rose-100"
+                    >
+                      + Extracción quirúrgica (EQ)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["SIV"])}
+                      className="rounded border border-emerald-300 bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-100"
+                    >
+                      + Sellador (SIV)
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["A", "C"])}
+                      className="rounded border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-800 hover:bg-slate-100"
+                    >
+                      + Amalgama con Caries (A+C)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["R", "C"])}
+                      className="rounded border border-blue-300 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-800 hover:bg-blue-100"
+                    >
+                      + Resina con Caries (R+C)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["S", "C"])}
+                      className="rounded border border-emerald-300 bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-100"
+                    >
+                      + Sellador con Caries (S+C)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["Cr", "C"])}
+                      className="rounded border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100"
+                    >
+                      + Corona con Caries (Cr+C)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["Fr", "C"])}
+                      className="rounded border border-rose-300 bg-rose-50 px-2 py-1 text-xs font-medium text-rose-800 hover:bg-rose-100"
+                    >
+                      + Fractura con Caries (Fr+C)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["Prov", "C"])}
+                      className="rounded border border-lime-300 bg-lime-50 px-2 py-1 text-xs font-medium text-lime-800 hover:bg-lime-100"
+                    >
+                      + Provisional con Caries (Prov+C)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["Nec", "PA"])}
+                      className="rounded border border-zinc-300 bg-zinc-100 px-2 py-1 text-xs font-medium text-zinc-900 hover:bg-zinc-200"
+                    >
+                      + Necrosis con Periapical (Nec+PA)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["Sens", "Atr"])}
+                      className="rounded border border-orange-300 bg-orange-50 px-2 py-1 text-xs font-medium text-orange-800 hover:bg-orange-100"
+                    >
+                      + Sensibilidad y Atrición (Sens+Atr)
+                    </button>
+                  </>
+                )}
               </div>
             </div>
 
@@ -1401,7 +1546,7 @@ export function Odontograma({
                 onClick={limpiarDienteActual}
                 className="rounded border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
               >
-                Limpiar (Pieza sana)
+                {esTratamiento ? "Limpiar (Sin tratamiento)" : "Limpiar (Pieza sana)"}
               </button>
               <button
                 type="button"

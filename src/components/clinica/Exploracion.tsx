@@ -115,32 +115,68 @@ export function Exploracion({
 
     // Auto-marcar diagnósticos asociados
     const diagnosticosParaMarcar: string[] = [];
-    if (gruposPorCodigo["C"]?.length) diagnosticosParaMarcar.push("Caries");
-    if (gruposPorCodigo["N/P"]?.length) diagnosticosParaMarcar.push("Anodoncia");
+    if (gruposPorCodigo["C"]?.length) diagnosticosParaMarcar.push("C = Caries");
+    if (gruposPorCodigo["Ging"]?.length) diagnosticosParaMarcar.push("Gingivitis");
+    if (gruposPorCodigo["PC"]?.length) diagnosticosParaMarcar.push("Periodontitis crónica");
+    if (gruposPorCodigo["PA"]?.length) diagnosticosParaMarcar.push("Periodontitis apical");
+    if (gruposPorCodigo["AG"]?.length) diagnosticosParaMarcar.push("Absceso gingival");
+    if (gruposPorCodigo["FC"]?.length || gruposPorCodigo["Fr"]?.length) {
+      diagnosticosParaMarcar.push("Fractura coronaria");
+    }
     if (gruposPorCodigo["Atr"]?.length || gruposPorCodigo["Desg"]?.length) {
       diagnosticosParaMarcar.push("Atrición");
       diagnosticosParaMarcar.push("Bruxismo");
     }
-    if (gruposPorCodigo["Ging"]?.length) diagnosticosParaMarcar.push("Gingivitis");
-    if (gruposPorCodigo["PC"]?.length) diagnosticosParaMarcar.push("Periodontitis crónica");
-    if (gruposPorCodigo["PA"]?.length) diagnosticosParaMarcar.push("Periodontitis apical");
-    if (gruposPorCodigo["Nec"]?.length) diagnosticosParaMarcar.push("Necrosis pulpar");
+    if (gruposPorCodigo["Abf"]?.length) diagnosticosParaMarcar.push("Abfracción");
+    if (gruposPorCodigo["Abr"]?.length) diagnosticosParaMarcar.push("Abrasión");
+    if (gruposPorCodigo["Ero"]?.length) diagnosticosParaMarcar.push("Erosión");
+    if (gruposPorCodigo["Sens"]?.length) diagnosticosParaMarcar.push("Sensibilidad");
+    if (gruposPorCodigo["Fis"]?.length) diagnosticosParaMarcar.push("Fisurado");
+    if (gruposPorCodigo["Nec"]?.length) diagnosticosParaMarcar.push("Necrosis");
     if (gruposPorCodigo["PRev"]?.length) diagnosticosParaMarcar.push("Pulpitis reversible");
     if (gruposPorCodigo["PIrr"]?.length) diagnosticosParaMarcar.push("Pulpitis irreversible");
-    if (gruposPorCodigo["Fr"]?.length) diagnosticosParaMarcar.push("Fractura dental");
-    if (gruposPorCodigo["Sens"]?.length) diagnosticosParaMarcar.push("Sensibilidad dentinaria");
-    if (gruposPorCodigo["Fis"]?.length) diagnosticosParaMarcar.push("Diente fisurado");
-    if (gruposPorCodigo["Flu"]?.length) diagnosticosParaMarcar.push("Fluorosis");
-    if (gruposPorCodigo["Imp"]?.length) diagnosticosParaMarcar.push("Implante dental");
-    if (gruposPorCodigo["Prov"]?.length || gruposPorCodigo["RP"]?.length) {
-      diagnosticosParaMarcar.push("Restauración provisional");
+    if (gruposPorCodigo["APcF"]?.length) {
+      diagnosticosParaMarcar.push("Absceso periapical con fistula");
     }
-    if (gruposPorCodigo["Inc"]?.length) diagnosticosParaMarcar.push("Diente incluido");
+    if (gruposPorCodigo["APsF"]?.length) {
+      diagnosticosParaMarcar.push("Absceso periapical sin fistula");
+    }
     if (gruposPorCodigo["Impac"]?.length) diagnosticosParaMarcar.push("Diente impactado");
+    if (gruposPorCodigo["Inc"]?.length) diagnosticosParaMarcar.push("Diente incluido");
     if (gruposPorCodigo["Semi"]?.length) diagnosticosParaMarcar.push("Semierupcionado");
     if (gruposPorCodigo["RR"]?.length) diagnosticosParaMarcar.push("Resto radicular");
-    if (gruposPorCodigo["Malo"]?.length) diagnosticosParaMarcar.push("Maloclusión");
-    if (gruposPorCodigo["Disc"]?.length) diagnosticosParaMarcar.push("Discromia");
+    if (gruposPorCodigo["Extr"]?.length) diagnosticosParaMarcar.push("Diente extruido");
+    if (gruposPorCodigo["Mes"]?.length) diagnosticosParaMarcar.push("Mesializado");
+    if (gruposPorCodigo["Dist"]?.length) diagnosticosParaMarcar.push("Distalizado");
+    if (gruposPorCodigo["Vest"]?.length) diagnosticosParaMarcar.push("Vestibularizado");
+    if (gruposPorCodigo["Pal"]?.length) diagnosticosParaMarcar.push("Palatinizado");
+    if (gruposPorCodigo["Ling"]?.length) diagnosticosParaMarcar.push("Lingualizado");
+    if (gruposPorCodigo["Gir"]?.length) diagnosticosParaMarcar.push("Giroversión");
+    if (gruposPorCodigo["Malo"]?.length) diagnosticosParaMarcar.push("Malo = Maloclusión");
+    if (gruposPorCodigo["N/P"]?.length || gruposPorCodigo["Ano"]?.length) {
+      diagnosticosParaMarcar.push("Anodoncia");
+    }
+    if (gruposPorCodigo["Disc"]?.length) diagnosticosParaMarcar.push("Disc = Discromia");
+    if (gruposPorCodigo["Hipo"]?.length) diagnosticosParaMarcar.push("Hipoplasia");
+    if (gruposPorCodigo["Flu"]?.length) diagnosticosParaMarcar.push("Fluorosis");
+    if (
+      gruposPorCodigo["RC"]?.length ||
+      gruposPorCodigo["A+C"]?.length ||
+      gruposPorCodigo["R+C"]?.length ||
+      gruposPorCodigo["Cr+C"]?.length ||
+      gruposPorCodigo["S+C"]?.length
+    ) {
+      diagnosticosParaMarcar.push("A+C / R+C / Cr+C = Rest. con caries");
+    }
+    if (gruposPorCodigo["CrD"]?.length) diagnosticosParaMarcar.push("Corona desajustada");
+    if (gruposPorCodigo["Imp"]?.length) diagnosticosParaMarcar.push("Implante dental");
+    if (
+      gruposPorCodigo["Prov"]?.length ||
+      gruposPorCodigo["RProv"]?.length ||
+      gruposPorCodigo["RP"]?.length
+    ) {
+      diagnosticosParaMarcar.push("Restauración provisional");
+    }
 
     setDiagnostico((prev) => {
       const actualizado = new Set([...prev, ...diagnosticosParaMarcar]);
@@ -199,23 +235,81 @@ export function Exploracion({
 
     // Mapeo automático de tratamientos a casillas del plan
     const tratamientosAuto: string[] = [];
-    if (gruposPorCodigo["Prof"]?.length) tratamientosAuto.push("Profilaxis");
-    if (gruposPorCodigo["SIV"]?.length) tratamientosAuto.push("Sellador ionomero de vidrio");
-    if (gruposPorCodigo["RIV"]?.length) tratamientosAuto.push("Restauración ionomero de vidrio");
-    if (gruposPorCodigo["RF"]?.length) tratamientosAuto.push("Restauración resina fotocurable");
-    if (gruposPorCodigo["AM"]?.length) tratamientosAuto.push("Restauración de amalgama");
+    if (gruposPorCodigo["SIV"]?.length) {
+      tratamientosAuto.push("Sellador ionomero de vidrio");
+    }
+    if (gruposPorCodigo["RIV"]?.length) {
+      tratamientosAuto.push("Restauración ionomero de vidrio");
+    }
+    if (gruposPorCodigo["RF"]?.length) {
+      tratamientosAuto.push("Restauración resina fotocurable");
+    }
+    if (gruposPorCodigo["RA"]?.length || gruposPorCodigo["AM"]?.length) {
+      tratamientosAuto.push("Restauración amalgama");
+    }
+    if (gruposPorCodigo["Recon"]?.length) {
+      tratamientosAuto.push("Reconstrucción");
+    }
+    if (gruposPorCodigo["CT"]?.length) {
+      tratamientosAuto.push("Curación temporal");
+    }
+    if (gruposPorCodigo["RCPE"]?.length) {
+      tratamientosAuto.push("Retiro de caries previo a la endodoncia");
+    }
     if (gruposPorCodigo["Endo"]?.length) {
-      tratamientosAuto.push("Tratamiento de conductos (Endodoncia)");
+      tratamientosAuto.push("Endodoncia");
     }
-    if (gruposPorCodigo["ES"]?.length) tratamientosAuto.push("Extracción simple");
-    if (gruposPorCodigo["EC"]?.length) tratamientosAuto.push("Extracción por cirugía");
-    if (gruposPorCodigo["CZ"]?.length) tratamientosAuto.push("Corona zirconia");
-    if (gruposPorCodigo["PZ"]?.length) tratamientosAuto.push("Puente de zirconia");
-    if (gruposPorCodigo["Imp"]?.length) tratamientosAuto.push("Implante dental");
-    if (gruposPorCodigo["Prov"]?.length || gruposPorCodigo["RP"]?.length) {
-      tratamientosAuto.push("Restauración provisional");
+    if (gruposPorCodigo["REndo"]?.length) {
+      tratamientosAuto.push("Retratamiento endodoncia");
     }
-    if (gruposPorCodigo["G"]?.length) tratamientosAuto.push("Guarda oclusal");
+    if (gruposPorCodigo["PFV"]?.length) {
+      tratamientosAuto.push("Poste de fibra de vidrio");
+    }
+    if (gruposPorCodigo["PMC"]?.length) {
+      tratamientosAuto.push("Poste metálico colado");
+    }
+    if (gruposPorCodigo["BD"]?.length) {
+      tratamientosAuto.push("Barniz desensibilizante");
+    }
+    if (gruposPorCodigo["DS"]?.length) {
+      tratamientosAuto.push("Desgaste selectivo");
+    }
+    if (gruposPorCodigo["PAC"]?.length) {
+      tratamientosAuto.push("Provisional de acrílico autocurable");
+    }
+    if (gruposPorCodigo["PTC"]?.length) {
+      tratamientosAuto.push("Provisional de acrílico termocurable");
+    }
+    if (gruposPorCodigo["CZ"]?.length) {
+      tratamientosAuto.push("Corona zirconia");
+    }
+    if (gruposPorCodigo["PZ"]?.length) {
+      tratamientosAuto.push("Puente zirconia");
+    }
+    if (gruposPorCodigo["Imp"]?.length) {
+      tratamientosAuto.push("Implante");
+    }
+    if (gruposPorCodigo["RPF"]?.length) {
+      tratamientosAuto.push("Retiro de prótesis fija");
+    }
+    if (gruposPorCodigo["RPP"]?.length) {
+      tratamientosAuto.push("Retiro de prótesis provisional");
+    }
+    if (gruposPorCodigo["ES"]?.length) {
+      tratamientosAuto.push("Extracción simple");
+    }
+    if (gruposPorCodigo["EQ"]?.length || gruposPorCodigo["EC"]?.length) {
+      tratamientosAuto.push("Extracción quirúrgica");
+    }
+    if (gruposPorCodigo["Micro"]?.length) {
+      tratamientosAuto.push("Microabrasión");
+    }
+    if (gruposPorCodigo["Blanq"]?.length) {
+      tratamientosAuto.push("Blanqueamiento");
+    }
+    if (gruposPorCodigo["CR"]?.length) {
+      tratamientosAuto.push("Carilla de resina");
+    }
 
     setPlan((prev) => {
       const nuevo = new Set([...prev, ...tratamientosAuto]);
