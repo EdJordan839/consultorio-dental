@@ -247,20 +247,18 @@
   }
 
   .hoja-impresion {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-    min-height: 258mm !important;
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
     page-break-after: always !important;
     break-after: page !important;
     box-sizing: border-box !important;
-    padding-bottom: 4mm !important;
   }
 
   .firma-footer {
-    margin-top: auto !important;
+    margin-top: 6px !important;
     padding-top: 4px !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;

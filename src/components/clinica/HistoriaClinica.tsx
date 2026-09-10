@@ -297,7 +297,7 @@ export function HistoriaClinica({
       : "";
 
   return (
-    <div className="hoja-impresion space-y-3 print:space-y-1.5">
+    <div className="hoja-impresion space-y-3 print:space-y-1">
       <header className="rounded-lg border border-border bg-card p-3 print:rounded-none print:border-black print:p-1.5 print:break-inside-avoid">
         <h1 className="text-center text-lg font-bold tracking-wide text-foreground print:text-[11pt] print:leading-tight sm:text-xl">
           {CONSULTORIO.titulo}
