@@ -363,6 +363,10 @@ export const DIAGNOSTICO_OPCIONES = [
   "Maloclusión",
   "Anodoncia",
   "Discromia",
+  "Diente incluido",
+  "Diente impactado",
+  "Semierupcionado",
+  "Resto radicular",
 ];
 
 export const SUBDIVISIONES_PROFILAXIS = [

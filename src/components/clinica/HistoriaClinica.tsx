@@ -40,6 +40,7 @@ function crearValoresIniciales(): Str {
   const init: Str = {
     recostado: "Si",
     gineco: "No",
+    np_Inmunizaciones: "Completo",
   };
   for (const pat of PATOLOGICOS) {
     init[`ap_${pat}`] = "No";
@@ -479,6 +480,7 @@ export function HistoriaClinica({
           <div className="md:col-span-4 print:col-span-4">
             <Campo label="Inmunizaciones">
               <Texto
+                placeholder="Completo"
                 value={val("np_Inmunizaciones")}
                 onChange={(e) => set("np_Inmunizaciones")(e.target.value)}
               />
