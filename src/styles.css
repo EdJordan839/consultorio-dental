@@ -195,7 +195,7 @@
 
   @page {
     size: letter portrait;
-    margin: 6mm;
+    margin: 4mm 5mm 4mm 5mm;
     @top-left { content: ""; }
     @top-right { content: ""; }
     @bottom-left { content: ""; }
@@ -206,8 +206,8 @@
   body {
     background: #fff;
     color: #000;
-    font-size: 7pt;
-    line-height: 1.15;
+    font-size: 6.3pt;
+    line-height: 1.1;
     width: auto !important;
     height: auto !important;
     min-height: 0 !important;
@@ -247,19 +247,25 @@
   }
 
   .hoja-impresion {
-    display: block !important;
-    height: auto !important;
-    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    height: 268mm !important;
+    max-height: 268mm !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
     page-break-after: always !important;
     break-after: page !important;
     box-sizing: border-box !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
   }
 
   .firma-footer {
-    margin-top: 6px !important;
-    padding-top: 4px !important;
+    margin-top: auto !important;
+    padding-top: 2px !important;
+    padding-bottom: 2mm !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
