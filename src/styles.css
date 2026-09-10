@@ -253,14 +253,16 @@
     justify-content: space-between !important;
     width: 100% !important;
     max-width: 100% !important;
-    min-height: 268mm !important;
-    max-height: 271mm !important;
+    height: 268mm !important; /* Force exact height */
+    max-height: 268mm !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
     box-sizing: border-box !important;
     padding: 0 !important;
+    padding-bottom: 70px !important; /* Reserve space for absolute footer */
     margin: 0 !important;
     overflow: hidden !important;
+    position: relative !important; /* For absolute positioning of footer */
   }
 
   /* Saltos de página controlados y limpios sin páginas en blanco intermedias */
@@ -281,11 +283,17 @@
   }
 
   .firma-footer {
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 70px !important; /* Fixed height to match padding-bottom */
     margin-top: auto !important;
     padding-top: 1px !important;
     padding-bottom: 1mm !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+    background-color: white !important; /* ensure it covers any overflow */
   }
 
   /* Espaciado calibrado para maquetación compuesta sin desborde */
