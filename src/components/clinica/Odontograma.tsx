@@ -64,7 +64,7 @@ const HERRAMIENTAS_SIMBOLOS: SimboloConfig[] = [
   {
     id: "diagonal",
     nombre: "Diagonal ( / )",
-    descripcion: "Indicación de extracción / Desgaste",
+    descripcion: "Indicación de extracción / Atrición",
     icono: <Slash className="h-4 w-4" />,
   },
   {
@@ -495,6 +495,7 @@ export function Odontograma({
         return "bg-pink-100 text-pink-800 border-pink-300";
       case "Fr":
         return "bg-rose-100 text-rose-800 border-rose-300";
+      case "Atr":
       case "Desg":
         return "bg-orange-100 text-orange-800 border-orange-300";
       case "Sens":
@@ -1385,10 +1386,10 @@ export function Odontograma({
                 </button>
                 <button
                   type="button"
-                  onClick={() => aplicarComboEnDiente(["Sens", "Desg"])}
+                  onClick={() => aplicarComboEnDiente(["Sens", "Atr"])}
                   className="rounded border border-orange-300 bg-orange-50 px-2 py-1 text-xs font-medium text-orange-800 hover:bg-orange-100"
                 >
-                  + Sensibilidad y Desgaste (Sens+Desg)
+                  + Sensibilidad y Atrición (Sens+Atr)
                 </button>
               </div>
             </div>

@@ -114,8 +114,8 @@ export function Exploracion({
     const diagnosticosParaMarcar: string[] = [];
     if (gruposPorCodigo["C"]?.length) diagnosticosParaMarcar.push("Caries");
     if (gruposPorCodigo["N/P"]?.length) diagnosticosParaMarcar.push("Anodoncia");
-    if (gruposPorCodigo["Desg"]?.length) {
-      diagnosticosParaMarcar.push("Desgaste / Atrición");
+    if (gruposPorCodigo["Atr"]?.length || gruposPorCodigo["Desg"]?.length) {
+      diagnosticosParaMarcar.push("Atrición");
       diagnosticosParaMarcar.push("Bruxismo");
     }
     if (gruposPorCodigo["Ging"]?.length) diagnosticosParaMarcar.push("Gingivitis");
