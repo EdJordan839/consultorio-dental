@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AreaTexto, Campo, CasillasMultiples, FilaOpciones, Seccion, Texto } from "./FormBits";
 import { Odontograma } from "./Odontograma";
 import { PlaneacionCitas, CitaItem } from "./PlaneacionCitas";
+import { PlanTratamientoCasillas } from "./PlanTratamientoCasillas";
 import { RelojDispositivo } from "./RelojDispositivo";
 import { CONSULTORIO } from "@/data/historiaClinica";
 import {
@@ -39,10 +40,30 @@ export function Exploracion({
 
   const [diagnostico, setDiagnostico] = useState<string[]>([]);
   const [plan, setPlan] = useState<string[]>([]);
+  const [subdivisionesProfilaxis, setSubdivisionesProfilaxis] = useState<string[]>([]);
+  const [especialidadesInterconsulta, setEspecialidadesInterconsulta] = useState<string[]>([]);
   const [citas, setCitas] = useState<CitaItem[]>([{ id: "cita_1", texto: "" }]);
 
   const toggle = (list: string[], setList: (v: string[]) => void) => (o: string) =>
     setList(list.includes(o) ? list.filter((x) => x !== o) : [...list, o]);
+
+  const toggleSubdivisionProfilaxis = (sub: string) => {
+    setSubdivisionesProfilaxis((prev) =>
+      prev.includes(sub) ? prev.filter((x) => x !== sub) : [...prev, sub],
+    );
+  };
+
+  const toggleEspecialidadInterconsulta = (esp: string) => {
+    setEspecialidadesInterconsulta((prev) =>
+      prev.includes(esp) ? prev.filter((x) => x !== esp) : [...prev, esp],
+    );
+  };
+
+  const handleLimpiarPlan = () => {
+    setPlan([]);
+    setSubdivisionesProfilaxis([]);
+    setEspecialidadesInterconsulta([]);
+  };
 
   // Sincronización desde el Odontograma de Diagnóstico
   const handleSincronizarDiagnosticoDesdeOdontograma = (estadoDientes: Record<string, string>) => {
@@ -416,7 +437,8 @@ export function Exploracion({
         </Seccion>
 
         {/* Firma Hoja 1 */}
-        <div className="pt-2 text-center print:pt-1 print:break-inside-avoid">
+        <div className="pt-2 text-center print:pt-2 print:break-inside-avoid">
+          <div className="h-8 print:h-9 espacio-firma" />
           <div className="mx-auto mb-1 max-w-sm border-t border-black print:mb-0.5 print:max-w-xs" />
           <p className="text-xs font-semibold text-foreground print:text-[7pt] print:leading-tight">
             {CONSULTORIO.firmaDoctor}
@@ -476,7 +498,7 @@ export function Exploracion({
               {plan.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setPlan([])}
+                  onClick={handleLimpiarPlan}
                   className="inline-flex cursor-pointer items-center gap-1 rounded border border-input bg-background px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 >
                   <RotateCcw className="h-3 w-3" />
@@ -486,10 +508,16 @@ export function Exploracion({
             </div>
           </div>
 
-          <CasillasMultiples
+          <PlanTratamientoCasillas
             options={PLAN_TRATAMIENTO_OPCIONES}
             values={plan}
             onToggle={toggle(plan, setPlan)}
+            subdivisionesProfilaxis={subdivisionesProfilaxis}
+            onToggleSubdivisionProfilaxis={toggleSubdivisionProfilaxis}
+            onSetSubdivisionesProfilaxis={setSubdivisionesProfilaxis}
+            especialidadesInterconsulta={especialidadesInterconsulta}
+            onToggleEspecialidadInterconsulta={toggleEspecialidadInterconsulta}
+            onSetEspecialidadesInterconsulta={setEspecialidadesInterconsulta}
             soloSeleccionadosEnImpresion={true}
           />
 
@@ -507,7 +535,8 @@ export function Exploracion({
         <PlaneacionCitas citas={citas} setCitas={setCitas} />
 
         {/* Firma Hoja 2 */}
-        <div className="pt-2 text-center print:pt-1 print:break-inside-avoid">
+        <div className="pt-2 text-center print:pt-2 print:break-inside-avoid">
+          <div className="h-8 print:h-9 espacio-firma" />
           <div className="mx-auto mb-1 max-w-sm border-t border-black print:mb-0.5 print:max-w-xs" />
           <p className="text-xs font-semibold text-foreground print:text-[7pt] print:leading-tight">
             {CONSULTORIO.firmaDoctor}
