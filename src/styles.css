@@ -253,8 +253,8 @@
     justify-content: space-between !important;
     width: 100% !important;
     max-width: 100% !important;
-    height: 268mm !important; /* Force exact height */
-    max-height: 268mm !important;
+    height: 245mm !important; /* Force exact height, safer for iOS Safari */
+    max-height: 245mm !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
     box-sizing: border-box !important;
