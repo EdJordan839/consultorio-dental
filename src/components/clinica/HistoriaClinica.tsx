@@ -759,17 +759,17 @@ export function HistoriaClinica({
         />
       </Seccion>
 
-      {/* Área de firmas con espacio cómodo y amplio para firmar sin desbordar la hoja */}
-      <div className="grid grid-cols-2 gap-6 pt-3 print:grid-cols-2 print:gap-8 print:pt-2 print:break-inside-avoid">
+      {/* Área de firmas con espacio cómodo y amplio hacia lo alto para firmar sin desbordar la hoja */}
+      <div className="grid grid-cols-2 gap-8 pt-4 print:grid-cols-2 print:gap-10 print:pt-3 print:break-inside-avoid">
         <div className="flex flex-col justify-end text-center">
-          <div className="h-10 print:h-10 espacio-firma" />
+          <div className="h-16 print:h-14 espacio-firma" />
           <div className="mx-auto mb-1.5 w-4/5 border-t border-black print:mb-1 print:w-5/6" />
           <p className="text-xs font-medium text-foreground print:text-[7pt] print:leading-tight">
             {CONSULTORIO.firmaPaciente}
           </p>
         </div>
         <div className="flex flex-col justify-end text-center">
-          <div className="h-10 print:h-10 espacio-firma" />
+          <div className="h-16 print:h-14 espacio-firma" />
           <div className="mx-auto mb-1.5 w-4/5 border-t border-black print:mb-1 print:w-5/6" />
           <p className="text-xs font-semibold text-foreground print:text-[7.5pt] print:leading-tight">
             {CONSULTORIO.firmaDoctor}
