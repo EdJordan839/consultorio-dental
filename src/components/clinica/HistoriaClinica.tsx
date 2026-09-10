@@ -354,7 +354,21 @@ export function HistoriaClinica({
             <TextoNumerico value={val("edad")} onChange={(e) => set("edad")(e.target.value)} />
           </Campo>
           <Campo label="Sexo" className="md:col-span-1 print:col-span-1">
-            <Lista options={SEXO} value={val("sexo")} onChange={set("sexo")} />
+            <Lista
+              options={SEXO}
+              value={val("sexo")}
+              onChange={(nuevoSexo) => {
+                setCampos((c) => ({
+                  ...c,
+                  sexo: nuevoSexo,
+                  ...(nuevoSexo === "M"
+                    ? { gineco: "N/A" }
+                    : nuevoSexo === "F" && c.gineco === "N/A"
+                      ? { gineco: "No" }
+                      : {}),
+                }));
+              }}
+            />
           </Campo>
           <Campo label="Estado civil" className="md:col-span-2 print:col-span-2">
             <Lista
@@ -604,7 +618,7 @@ export function HistoriaClinica({
           {/* Ginecológico */}
           <div
             className={`flex flex-col justify-between rounded-md border p-2 text-xs transition-colors print:rounded-none print:border-black/30 print:p-1 ${
-              (val("gineco") || "No") === "Si"
+              (val("gineco") || (val("sexo") === "M" ? "N/A" : "No")) === "Si"
                 ? "border-primary/40 bg-primary/5"
                 : "border-border/60 bg-secondary/15 hover:border-border"
             }`}
@@ -619,7 +633,7 @@ export function HistoriaClinica({
                 </span>
               </div>
               <SelectorSiNoNA
-                value={val("gineco") || "No"}
+                value={val("gineco") || (val("sexo") === "M" ? "N/A" : "No")}
                 onChange={(nuevo) => {
                   if (!nuevo) return;
                   set("gineco")(nuevo);
