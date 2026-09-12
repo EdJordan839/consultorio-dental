@@ -232,7 +232,7 @@
     padding: 0;
     overflow: visible;
     transform: none;
-    zoom: 0.85 !important; /* Escala al 85% para dar más espacio a datos y firmas */
+    zoom: 0.98 !important; /* Escala base amplia para PC */
   }
 
   .page-break,
@@ -390,5 +390,13 @@
   * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+}
+
+/* Reglas de escala de impresión específicas para dispositivos táctiles (iPhone/iPad) 
+   para evitar que la firma se vaya a una segunda hoja debido al motor de Safari */
+@media print and (max-device-width: 1024px), print and (pointer: coarse) {
+  #area-impresion {
+    zoom: 0.90 !important; /* Escala al 90% en móviles (como seleccionaste manualmente) */
   }
 }
