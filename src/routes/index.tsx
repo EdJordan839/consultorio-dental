@@ -83,8 +83,19 @@ function Index() {
         setFecha(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`);
       }
 
-      setEsIOS(esDispositivoIOS());
+      const esApple = esDispositivoIOS();
+      setEsIOS(esApple);
       setEstaEmbebido(esIOSEmbebido());
+
+      if (typeof document !== "undefined") {
+        if (esApple) {
+          document.documentElement.classList.add("dispositivo-ios");
+          document.documentElement.classList.remove("dispositivo-pc");
+        } else {
+          document.documentElement.classList.add("dispositivo-pc");
+          document.documentElement.classList.remove("dispositivo-ios");
+        }
+      }
     }
   }, []);
 
@@ -109,7 +120,7 @@ function Index() {
           ref={areaRef}
           className={`px-4 py-6 print:max-w-none print:px-0 print:py-0 ${
             modoImpresion === "ambos" ? "modo-ambos" : ""
-          }`}
+          } ${esIOS ? "dispositivo-ios" : "dispositivo-pc"}`}
         >
           {/* Banner cuando se abrió en pestaña completa con ?imprimir=1 para Safari en iOS */}
           {modoImprimirPestana && (
