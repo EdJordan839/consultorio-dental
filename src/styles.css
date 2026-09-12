@@ -206,8 +206,8 @@
   body {
     background: #fff;
     color: #000;
-    font-size: 6.2pt;
-    line-height: 1.1;
+    font-size: 7pt;
+    line-height: 1.15;
     width: auto !important;
     height: auto !important;
     min-height: 0 !important;
@@ -232,7 +232,7 @@
     padding: 0;
     overflow: visible;
     transform: none;
-    zoom: 0.98 !important; /* Escala base amplia para PC */
+    zoom: 1 !important; /* Escala normal 100% en PC para aprovechar bien la hoja */
   }
 
   .page-break,
@@ -294,8 +294,8 @@
 
   /* Espaciado calibrado para maquetación compuesta sin desborde */
   #area-impresion > * {
-    margin-top: 0.02rem !important;
-    margin-bottom: 0.02rem !important;
+    margin-top: 0.08rem !important;
+    margin-bottom: 0.08rem !important;
   }
 
   #area-impresion section {
@@ -306,19 +306,19 @@
   }
 
   #area-impresion section > div {
-    padding: 0.04rem 0.22rem !important;
+    padding: 0.1rem 0.35rem !important;
   }
 
   #area-impresion section > h2 {
-    padding: 0.02rem 0.22rem !important;
-    font-size: 6.2pt !important;
+    padding: 0.04rem 0.35rem !important;
+    font-size: 7pt !important;
     font-weight: 700 !important;
-    line-height: 1.05 !important;
+    line-height: 1.1 !important;
     letter-spacing: 0.02em !important;
   }
 
   #area-impresion header {
-    padding: 0.06rem 0.22rem !important;
+    padding: 0.2rem 0.35rem !important;
     border-radius: 2px !important;
     border: 1px solid #000 !important;
     break-inside: avoid !important;
@@ -326,16 +326,16 @@
   }
 
   #area-impresion header h1 {
-    font-size: 8.5pt !important;
+    font-size: 11pt !important;
     font-weight: 800 !important;
-    line-height: 1.05 !important;
-    margin-bottom: 0.02rem !important;
+    line-height: 1.1 !important;
+    margin-bottom: 0.05rem !important;
   }
 
   #area-impresion .space-y-4 > * + *,
   #area-impresion .space-y-3 > * + *,
   #area-impresion .space-y-2 > * + * {
-    margin-top: 0.02rem !important;
+    margin-top: 0.08rem !important;
   }
 
   .espacio-firma {

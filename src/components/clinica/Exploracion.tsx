@@ -523,10 +523,10 @@ export function Exploracion({
         <div className="firma-footer pt-2 text-center print:pt-0.5 print:break-inside-avoid">
           <div className="h-8 print:h-8 espacio-firma" />
           <div className="mx-auto mb-1 max-w-sm border-t border-black print:mb-0.5 print:max-w-xs" />
-          <p className="text-xs font-semibold text-foreground print:text-[6.5pt] print:leading-tight">
+          <p className="text-xs font-semibold text-foreground print:text-[7pt] print:leading-tight">
             {CONSULTORIO.firmaDoctor}
           </p>
-          <p className="text-xs text-muted-foreground print:text-[5.5pt] print:leading-tight">
+          <p className="text-xs text-muted-foreground print:text-[6.5pt] print:leading-tight">
             {CONSULTORIO.firmaDoctorCed}
           </p>
         </div>
@@ -613,10 +613,10 @@ export function Exploracion({
         <div className="firma-footer pt-2 text-center print:pt-0.5 print:break-inside-avoid">
           <div className="h-8 print:h-8 espacio-firma" />
           <div className="mx-auto mb-1 max-w-sm border-t border-black print:mb-0.5 print:max-w-xs" />
-          <p className="text-xs font-semibold text-foreground print:text-[6.5pt] print:leading-tight">
+          <p className="text-xs font-semibold text-foreground print:text-[7pt] print:leading-tight">
             {CONSULTORIO.firmaDoctor}
           </p>
-          <p className="text-xs text-muted-foreground print:text-[5.5pt] print:leading-tight">
+          <p className="text-xs text-muted-foreground print:text-[6.5pt] print:leading-tight">
             {CONSULTORIO.firmaDoctorCed}
           </p>
         </div>
