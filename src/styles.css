@@ -232,7 +232,7 @@
     padding: 0;
     overflow: visible;
     transform: none;
-    zoom: 0.88 !important; /* Escala al 88% solicitada por el usuario (emula escala al 90% de AirPrint) */
+    zoom: 0.85 !important; /* Escala al 85% para dar más espacio a datos y firmas */
   }
 
   .page-break,
@@ -339,8 +339,8 @@
   }
 
   .espacio-firma {
-    height: 18px !important;
-    min-height: 18px !important;
+    height: 32px !important;
+    min-height: 32px !important;
     display: block !important;
   }
 

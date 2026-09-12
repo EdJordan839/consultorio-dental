@@ -521,7 +521,7 @@ export function Exploracion({
 
         {/* Firma Hoja 1 */}
         <div className="firma-footer pt-2 text-center print:pt-0.5 print:break-inside-avoid">
-          <div className="h-8 print:h-5 espacio-firma" />
+          <div className="h-8 print:h-8 espacio-firma" />
           <div className="mx-auto mb-1 max-w-sm border-t border-black print:mb-0.5 print:max-w-xs" />
           <p className="text-xs font-semibold text-foreground print:text-[6.5pt] print:leading-tight">
             {CONSULTORIO.firmaDoctor}
@@ -611,7 +611,7 @@ export function Exploracion({
 
         {/* Firma Hoja 2 */}
         <div className="firma-footer pt-2 text-center print:pt-0.5 print:break-inside-avoid">
-          <div className="h-8 print:h-5 espacio-firma" />
+          <div className="h-8 print:h-8 espacio-firma" />
           <div className="mx-auto mb-1 max-w-sm border-t border-black print:mb-0.5 print:max-w-xs" />
           <p className="text-xs font-semibold text-foreground print:text-[6.5pt] print:leading-tight">
             {CONSULTORIO.firmaDoctor}
