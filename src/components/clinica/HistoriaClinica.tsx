@@ -781,17 +781,17 @@ export function HistoriaClinica({
         <div className="flex flex-col justify-end text-center">
           <div className="h-16 print:h-8 espacio-firma" />
           <div className="mx-auto mb-1.5 w-4/5 border-t border-black print:mb-0.5 print:w-5/6" />
-          <p className="text-xs font-medium text-foreground print:text-[7pt] print:leading-tight">
+          <p className="text-xs font-medium text-foreground print:text-[8pt] print:leading-tight">
             {CONSULTORIO.firmaPaciente}
           </p>
         </div>
         <div className="flex flex-col justify-end text-center">
           <div className="h-16 print:h-8 espacio-firma" />
           <div className="mx-auto mb-1.5 w-4/5 border-t border-black print:mb-0.5 print:w-5/6" />
-          <p className="text-xs font-semibold text-foreground print:text-[7pt] print:leading-tight">
+          <p className="text-xs font-semibold text-foreground print:text-[8pt] print:leading-tight">
             {CONSULTORIO.firmaDoctor}
           </p>
-          <p className="text-xs text-muted-foreground print:text-[6.5pt] print:leading-tight">
+          <p className="text-xs text-muted-foreground print:text-[7pt] print:leading-tight">
             {CONSULTORIO.firmaDoctorCed}
           </p>
         </div>
