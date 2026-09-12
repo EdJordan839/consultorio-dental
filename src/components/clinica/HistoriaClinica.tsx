@@ -297,13 +297,13 @@ export function HistoriaClinica({
       : "";
 
   return (
-    <div className="hoja-impresion hoja-hc space-y-2.5 print:space-y-0.5">
-      <header className="rounded-lg border border-border bg-card p-3 print:rounded-none print:border-black print:p-1.5 print:break-inside-avoid">
-        <h1 className="text-center text-lg font-bold tracking-wide text-foreground print:text-[11pt] print:leading-tight sm:text-xl">
+    <div className="hoja-impresion hoja-hc space-y-2.5 print:space-y-[1px]">
+      <header className="rounded-lg border border-border bg-card p-3 print:rounded-none print:border-black print:p-1 print:break-inside-avoid">
+        <h1 className="text-center text-lg font-bold tracking-wide text-foreground print:text-[9.2pt] print:leading-tight sm:text-xl">
           {CONSULTORIO.titulo}
         </h1>
-        <div className="mt-2 grid gap-2 md:grid-cols-2 print:mt-1 print:gap-1.5">
-          <div className="text-xs leading-4.5 text-muted-foreground print:text-[7pt] print:leading-tight print:text-black">
+        <div className="mt-2 grid gap-2 md:grid-cols-2 print:mt-0.5 print:gap-1">
+          <div className="text-xs leading-4.5 text-muted-foreground print:text-[6.8pt] print:leading-tight print:text-black">
             <p className="font-semibold text-foreground print:text-black">{CONSULTORIO.nombre}</p>
             <p>{CONSULTORIO.domicilio}</p>
             <p>
@@ -312,18 +312,18 @@ export function HistoriaClinica({
             <p>{CONSULTORIO.responsable}</p>
             <RelojDispositivo className="mt-0.5 print:mt-0" />
           </div>
-          <div className="flex flex-col justify-between rounded-md border border-border p-2 print:rounded-none print:border-black/60 print:p-1.5">
-            <p className="text-xs font-semibold text-foreground print:text-[7.5pt] print:leading-tight print:text-black">
+          <div className="flex flex-col justify-between rounded-md border border-border p-2 print:rounded-none print:border-black/60 print:p-1">
+            <p className="text-xs font-semibold text-foreground print:text-[7.2pt] print:leading-tight print:text-black">
               {CONSULTORIO.alergiasTitulo}
             </p>
             <AreaTexto
               rows={2}
               value={val("alergias")}
               onChange={(e) => set("alergias")(e.target.value)}
-              className="mt-1 print:mt-0"
+              className="mt-1 print:mt-0 print:min-h-[14px]"
             />
             {alergiaMedicamento && (
-              <p className="mt-1 rounded bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive print:mt-0.5 print:bg-transparent print:p-0 print:text-[7pt] print:text-black">
+              <p className="mt-1 rounded bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive print:mt-0.5 print:bg-transparent print:p-0 print:text-[6.8pt] print:text-black">
                 {alergiaMedicamento}
               </p>
             )}
@@ -772,26 +772,26 @@ export function HistoriaClinica({
           rows={1}
           value={val("observaciones")}
           onChange={(e) => set("observaciones")(e.target.value)}
-          className="min-h-[32px] print:min-h-[14px] print:text-[6.4pt]"
+          className="min-h-[32px] print:min-h-[12px] print:text-[6.2pt]"
         />
       </Seccion>
 
       {/* Área de firmas con espacio cómodo y amplio hacia lo alto para firmar sin desbordar la hoja */}
-      <div className="firma-footer grid grid-cols-2 gap-8 pt-4 print:grid-cols-2 print:gap-10 print:pt-1 print:break-inside-avoid">
+      <div className="firma-footer grid grid-cols-2 gap-8 pt-4 print:grid-cols-2 print:gap-8 print:pt-0.5 print:break-inside-avoid">
         <div className="flex flex-col justify-end text-center">
-          <div className="h-16 print:h-7 espacio-firma" />
+          <div className="h-16 print:h-5 espacio-firma" />
           <div className="mx-auto mb-1.5 w-4/5 border-t border-black print:mb-0.5 print:w-5/6" />
-          <p className="text-xs font-medium text-foreground print:text-[6.5pt] print:leading-tight">
+          <p className="text-xs font-medium text-foreground print:text-[6.2pt] print:leading-tight">
             {CONSULTORIO.firmaPaciente}
           </p>
         </div>
         <div className="flex flex-col justify-end text-center">
-          <div className="h-16 print:h-7 espacio-firma" />
+          <div className="h-16 print:h-5 espacio-firma" />
           <div className="mx-auto mb-1.5 w-4/5 border-t border-black print:mb-0.5 print:w-5/6" />
-          <p className="text-xs font-semibold text-foreground print:text-[6.8pt] print:leading-tight">
+          <p className="text-xs font-semibold text-foreground print:text-[6.5pt] print:leading-tight">
             {CONSULTORIO.firmaDoctor}
           </p>
-          <p className="text-xs text-muted-foreground print:text-[5.8pt] print:leading-tight">
+          <p className="text-xs text-muted-foreground print:text-[5.5pt] print:leading-tight">
             {CONSULTORIO.firmaDoctorCed}
           </p>
         </div>
