@@ -259,11 +259,8 @@
     border: none !important;
   }
 
-  /* Cada hoja clínica impresa es una página física autónoma con CSS Grid estricto */
+  /* Cada hoja clínica impresa es una página física autónoma con CSS Grid estricto de 4 filas */
   .hoja-impresion {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
     width: 100% !important;
     max-width: 100% !important;
     min-height: 0 !important;
@@ -277,15 +274,23 @@
     position: relative !important;
   }
 
-  /* Fila 1: Encabezado */
-  .hoja-impresion > header {
+  /* Grid explícito de 4 filas para Historia Clínica */
+  .hoja-hc {
+    display: grid !important;
+    grid-template-rows: auto 1fr auto auto !important;
+  }
+
+  /* Fila 1: Encabezados y datos superiores */
+  .hoja-hc > header {
+    grid-row: 1 !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
     flex-shrink: 0 !important;
   }
 
-  /* Fila 2: Contenido clínico dinámico con compresión automática de interlineado y padding */
-  .cuerpo-clinico {
+  /* Fila 2 (1fr): Cuerpo clínico (datos del paciente, antecedentes, padecimientos) */
+  .hoja-hc > .cuerpo-clinico {
+    grid-row: 2 !important;
     min-height: 0 !important;
     overflow: visible !important;
     display: flex !important;
@@ -294,11 +299,72 @@
     gap: 0.08rem !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
-    flex-grow: 1 !important;
   }
 
-  /* Fila 3: Sección de firma fija e inamovible como pie de página */
-  .firma-footer {
+  /* Fila 3: Cuadro de OBSERVACIONES con tamaño controlado y márgenes fijos que no invaden la firma */
+  .hoja-hc > .seccion-observaciones {
+    grid-row: 3 !important;
+    min-height: 0 !important;
+    max-height: 34mm !important;
+    margin-top: 0.15rem !important;
+    margin-bottom: 0 !important;
+    overflow: hidden !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .hoja-hc > .seccion-observaciones .seccion-observaciones-texto,
+  .hoja-hc > .seccion-observaciones textarea,
+  .hoja-hc > .seccion-observaciones div[class*="border-b"] {
+    max-height: 24mm !important;
+    overflow: hidden !important;
+    line-height: 1.1 !important;
+    font-size: 7.2pt !important;
+  }
+
+  /* Fila 4: Sección de firmas fija abajo con separación estricta de al menos 16-18mm inamovible */
+  .hoja-hc > .firma-footer {
+    grid-row: 4 !important;
+    width: 100% !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 18mm !important;
+    padding-bottom: 0 !important;
+    flex-shrink: 0 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+    background-color: transparent !important;
+  }
+
+  /* Formato para Exploración (Hoja 1 y Hoja 2) */
+  .hoja-1,
+  .hoja-2 {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
+  .hoja-1 > header,
+  .hoja-2 > header {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    flex-shrink: 0 !important;
+  }
+
+  .hoja-1 .cuerpo-clinico,
+  .hoja-2 .cuerpo-clinico {
+    flex-grow: 1 !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+  }
+
+  .hoja-1 .firma-footer,
+  .hoja-2 .firma-footer {
     width: 100% !important;
     margin-top: 1.25rem !important;
     margin-bottom: 0 !important;
@@ -349,11 +415,6 @@
   }
 
   /* Saltos de página controlados y limpios sin páginas en blanco intermedias */
-  .modo-ambos .hoja-hc {
-    page-break-after: always !important;
-    break-after: page !important;
-  }
-
   .hoja-1 {
     page-break-after: always !important;
     break-after: page !important;

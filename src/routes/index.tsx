@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ChevronUp, ExternalLink, Files, Menu, Printer } from "lucide-react";
+import { ChevronUp, ExternalLink, Menu, Printer } from "lucide-react";
 import { HistoriaClinica } from "@/components/clinica/HistoriaClinica";
 import { Exploracion } from "@/components/clinica/Exploracion";
 import { gestionarImpresion, imprimirEnUnaHoja } from "@/lib/impresion";
@@ -38,7 +38,6 @@ function Index() {
   const [paso, setPaso] = useState<1 | 2>(1);
   const [mostrarBarra, setMostrarBarra] = useState(false);
   const [confirmandoReinicio, setConfirmandoReinicio] = useState(false);
-  const [modoImpresion, setModoImpresion] = useState<"ambos" | "actual">("actual");
   useTema();
   const [nombre, setNombre] = useState("");
   const [fecha, setFecha] = useState("");
@@ -62,10 +61,6 @@ function Index() {
       const params = new URLSearchParams(window.location.search);
       if (params.get("imprimir") === "1") {
         setModoImprimirPestana(true);
-      }
-      const modoParam = params.get("modo");
-      if (modoParam === "ambos") {
-        setModoImpresion("ambos");
       }
       const pasoParam = params.get("paso");
       if (pasoParam === "2") setPaso(2);
@@ -99,11 +94,10 @@ function Index() {
     }
   }, []);
 
-  const ejecutarImpresion = (modo: "ambos" | "actual" = "actual") => {
-    setModoImpresion(modo);
+  const ejecutarImpresion = () => {
     // Pequeño timeout para permitir que React aplique las clases de impresión al DOM antes de window.print
     setTimeout(() => {
-      const res = gestionarImpresion({ paso, modo, nombre, fecha });
+      const res = gestionarImpresion({ paso, modo: "actual", nombre, fecha });
       if (res.tipo === "bloqueado") {
         setPopupBloqueadoUrl(res.url);
       } else {
@@ -119,8 +113,8 @@ function Index() {
           id="area-impresion"
           ref={areaRef}
           className={`px-4 py-6 print:max-w-none print:px-0 print:py-0 ${
-            modoImpresion === "ambos" ? "modo-ambos" : ""
-          } ${esIOS ? "dispositivo-ios" : "dispositivo-pc"}`}
+            esIOS ? "dispositivo-ios" : "dispositivo-pc"
+          }`}
         >
           {/* Banner cuando se abrió en pestaña completa con ?imprimir=1 para Safari en iOS */}
           {modoImprimirPestana && (
@@ -135,30 +129,17 @@ function Index() {
                     confirmación, pulsa <strong>Permitir</strong> para abrir AirPrint.
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    id="boton-imprimir-ahora-ios-ambos"
-                    onClick={() => {
-                      setModoImpresion("ambos");
-                      setTimeout(() => imprimirEnUnaHoja(), 50);
-                    }}
-                    className="inline-flex items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-bold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
-                  >
-                    <Files className="h-4 w-4" />
-                    <span>Imprimir ambos formatos</span>
-                  </button>
+                <div>
                   <button
                     type="button"
                     id="boton-imprimir-ahora-ios"
                     onClick={() => {
-                      setModoImpresion("actual");
                       setTimeout(() => imprimirEnUnaHoja(), 50);
                     }}
-                    className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm font-medium text-foreground shadow-sm transition-opacity hover:bg-muted"
+                    className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-bold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
                   >
                     <Printer className="h-4 w-4" />
-                    <span>Imprimir solo este formato</span>
+                    <span>Imprimir ahora</span>
                   </button>
                 </div>
               </div>
@@ -234,28 +215,17 @@ function Index() {
               </button>
             </div>
 
-            {/* Botones de impresión rápidos */}
+            {/* Botón de impresión rápido */}
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                id="boton-imprimir-ambos-compacto"
-                onClick={() => ejecutarImpresion("ambos")}
-                title="Imprime la Historia Clínica y el Formato del Dr. juntos en un solo paso"
+                id="boton-imprimir-compacto"
+                onClick={ejecutarImpresion}
+                title={`Imprimir ${paso === 1 ? "Historia Clínica" : "Exploración Clínica"}`}
                 className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:opacity-90"
               >
-                <Files className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Imprimir ambos formatos</span>
-                <span className="sm:hidden">Ambos</span>
-              </button>
-              <button
-                type="button"
-                id="boton-imprimir-compacto"
-                onClick={() => ejecutarImpresion("actual")}
-                title={`Imprime solo el formato actual (${paso === 1 ? "Historia Clínica" : "Exploración"})`}
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-muted"
-              >
-                <Printer className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="hidden md:inline">Solo {paso === 1 ? "ficha" : "consulta"}</span>
+                <Printer className="h-3.5 w-3.5" />
+                <span>Imprimir {paso === 1 ? "Ficha" : "Consulta"}</span>
               </button>
             </div>
           </div>
@@ -312,22 +282,13 @@ function Index() {
 
                   <button
                     type="button"
-                    onClick={() => ejecutarImpresion("actual")}
-                    title={`Imprimir únicamente el formato actual (${paso === 1 ? "Historia Clínica" : "Exploración"})`}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
-                  >
-                    <Printer className="h-4 w-4 text-muted-foreground" />
-                    <span>Imprimir {paso === 1 ? "solo ficha" : "solo consulta"}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => ejecutarImpresion("ambos")}
-                    title="Imprimir ambos formatos: Historia clínica (Hoja 1) y Exploración (Hoja 2)"
+                    id="boton-imprimir-principal"
+                    onClick={ejecutarImpresion}
+                    title={`Imprimir formato (${paso === 1 ? "Historia Clínica" : "Exploración"})`}
                     className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-1.5 text-sm font-bold text-primary-foreground hover:opacity-90 shadow-xs"
                   >
-                    <Files className="h-4 w-4" />
-                    <span>Imprimir ambos formatos</span>
+                    <Printer className="h-4 w-4" />
+                    <span>Imprimir {paso === 1 ? "Ficha" : "Consulta"}</span>
                   </button>
                 </div>
               </nav>
@@ -335,15 +296,7 @@ function Index() {
           )}
 
           {/* Formato 1: Historia Clínica (Ficha) - Mantiene estado vivo en memoria */}
-          <div
-            className={`${paso === 1 ? "block" : "hidden"} ${
-              modoImpresion === "ambos"
-                ? "print:!block"
-                : modoImpresion === "actual" && paso === 1
-                  ? "print:!block"
-                  : "print:!hidden"
-            }`}
-          >
+          <div className={`${paso === 1 ? "block print:!block" : "hidden print:!hidden"}`}>
             <HistoriaClinica
               key={`hc-${claveFormulario}`}
               nombre={nombre}
@@ -354,15 +307,7 @@ function Index() {
           </div>
 
           {/* Formato 2: Exploración Clínica (Consulta / Formato Dr.) - Mantiene estado vivo en memoria */}
-          <div
-            className={`${paso === 2 ? "block" : "hidden"} ${
-              modoImpresion === "ambos"
-                ? "print:!block"
-                : modoImpresion === "actual" && paso === 2
-                  ? "print:!block"
-                  : "print:!hidden"
-            }`}
-          >
+          <div className={`${paso === 2 ? "block print:!block" : "hidden print:!hidden"}`}>
             <Exploracion
               key={`exp-${claveFormulario}`}
               nombre={nombre}

@@ -799,7 +799,10 @@ export function HistoriaClinica({
             ))}
           </div>
         </Seccion>
+      </div>
 
+      {/* Fila 3: Cuadro de Observaciones con tamaño controlado */}
+      <div className="seccion-observaciones print:break-inside-avoid">
         <Seccion titulo="Observaciones">
           <AreaTextoCompacta
             rows={3}
@@ -807,13 +810,13 @@ export function HistoriaClinica({
             onChange={(e) => set("observaciones")(e.target.value)}
             limiteSugerido={350}
             placeholder="Observaciones generales, notas clínicas adicionales o indicaciones especiales..."
-            className="min-h-[64px] sm:min-h-[72px] print:min-h-[22px]"
+            className="seccion-observaciones-texto min-h-[64px] sm:min-h-[72px] print:min-h-[22px]"
           />
         </Seccion>
       </div>
 
-      {/* Área de firmas con separación amplia y alineación horizontal idéntica en ambas líneas */}
-      <div className="firma-footer grid grid-cols-2 gap-8 pt-6 sm:pt-8 md:pt-10 print:grid-cols-2 print:gap-8 print:pt-6 print:mt-4 print:break-inside-avoid print:shrink-0">
+      {/* Fila 4: Área de firmas con separación amplia y estricta en Fila 4 de Grid */}
+      <div className="firma-footer grid grid-cols-2 gap-8 pt-6 sm:pt-8 md:pt-10 print:grid-cols-2 print:gap-8 print:break-inside-avoid print:shrink-0">
         <div className="flex flex-col text-center">
           <div className="h-12 sm:h-14 print:h-12 espacio-firma" />
           <div className="mx-auto mb-1.5 w-4/5 border-t border-black print:mb-0.5 print:w-5/6" />
