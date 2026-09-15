@@ -1,12 +1,22 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-export function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
+export function Seccion({
+  titulo,
+  children,
+  className = "",
+}: {
+  titulo: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <section className="rounded-md border border-border bg-card shadow-xs print:rounded-none print:border-black print:break-inside-avoid print:shadow-none">
-      <h2 className="rounded-t-md border-b border-border bg-secondary/80 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-secondary-foreground print:px-1.5 print:py-0.5 print:text-[7pt]">
+    <section
+      className={`rounded-md border border-border bg-card shadow-xs print:rounded-none print:border-black print:break-inside-avoid print:shadow-none ${className}`}
+    >
+      <h2 className="rounded-t-md border-b border-border bg-secondary/80 px-2.5 py-0.5 sm:py-1 text-xs font-bold uppercase tracking-wider text-secondary-foreground print:px-1.5 print:py-0.5 print:text-[7pt]">
         {titulo}
       </h2>
-      <div className="space-y-1.5 p-2 sm:p-2.5 print:p-1">{children}</div>
+      <div className="space-y-1 p-1.5 sm:p-2 print:p-0.5">{children}</div>
     </section>
   );
 }
