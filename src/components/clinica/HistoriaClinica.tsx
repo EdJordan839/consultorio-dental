@@ -331,453 +331,456 @@ export function HistoriaClinica({
         </div>
       </header>
 
-      <Seccion titulo="Datos del paciente">
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-6 print:grid-cols-6 print:gap-x-1.5 print:gap-y-0.5">
-          <Campo
-            label="Nombres y apellidos"
-            className="col-span-full md:col-span-6 print:col-span-6"
-          >
-            <Texto value={nombre} onChange={(e) => setNombre(e.target.value)} />
-          </Campo>
-          <Campo label="Fecha de nacimiento" className="md:col-span-2 print:col-span-2">
-            <SelectorFechaNacimiento
-              value={val("nacimiento")}
-              onChange={(nuevaFecha, edadCalculada) => {
-                setCampos((c) => ({
-                  ...c,
-                  nacimiento: nuevaFecha,
-                  ...(edadCalculada ? { edad: edadCalculada } : {}),
-                }));
-              }}
-            />
-          </Campo>
-          <Campo label="Edad" className="md:col-span-1 print:col-span-1">
-            <TextoNumerico value={val("edad")} onChange={(e) => set("edad")(e.target.value)} />
-          </Campo>
-          <Campo label="Sexo" className="md:col-span-1 print:col-span-1">
-            <Lista
-              options={SEXO}
-              value={val("sexo")}
-              onChange={(nuevoSexo) => {
-                setCampos((c) => ({
-                  ...c,
-                  sexo: nuevoSexo,
-                  ...(nuevoSexo === "M"
-                    ? { gineco: "N/A" }
-                    : nuevoSexo === "F" && c.gineco === "N/A"
-                      ? { gineco: "No" }
-                      : {}),
-                }));
-              }}
-            />
-          </Campo>
-          <Campo label="Estado civil" className="md:col-span-2 print:col-span-2">
-            <Lista
-              options={ESTADO_CIVIL}
-              value={val("estadoCivil")}
-              onChange={set("estadoCivil")}
-            />
-          </Campo>
-          <Campo label="Lugar de nacimiento" className="md:col-span-3 print:col-span-3">
-            <Texto
-              value={val("lugarNacimiento")}
-              placeholder="Ciudad, estado..."
-              onChange={(e) => set("lugarNacimiento")(e.target.value)}
-            />
-          </Campo>
-          <Campo label="Lugar de residencia" className="md:col-span-3 print:col-span-3">
-            <Texto
-              value={val("lugarResidencia")}
-              placeholder="Ciudad, estado..."
-              onChange={(e) => set("lugarResidencia")(e.target.value)}
-            />
-          </Campo>
-          <Campo label="Domicilio" className="col-span-full md:col-span-6 print:col-span-6">
-            <Texto
-              value={val("domicilio")}
-              placeholder="Calle, número, colonia o fraccionamiento, referencias..."
-              onChange={(e) => set("domicilio")(e.target.value)}
-            />
-          </Campo>
-          <Campo label="Ocupación" className="md:col-span-2 print:col-span-2">
-            <Texto value={val("ocupacion")} onChange={(e) => set("ocupacion")(e.target.value)} />
-          </Campo>
-          <Campo label="Teléfono" className="md:col-span-2 print:col-span-2">
-            <TextoNumerico
-              tipo="telefono"
-              value={val("telefono")}
-              onChange={(e) => set("telefono")(e.target.value)}
-            />
-          </Campo>
-          <Campo label="Recomendado por" className="md:col-span-2 print:col-span-2">
-            <Texto
-              value={val("referido")}
-              placeholder=""
-              onChange={(e) => set("referido")(e.target.value)}
-            />
-          </Campo>
-          <Campo label="Contacto de emergencia" className="md:col-span-2 print:col-span-2">
-            <Texto
-              value={val("contacto")}
-              placeholder="Nombre"
-              onChange={(e) => set("contacto")(e.target.value)}
-            />
-          </Campo>
-          <Campo label="Teléfono de contacto" className="md:col-span-2 print:col-span-2">
-            <TextoNumerico
-              tipo="telefono"
-              value={val("telefonoContacto")}
-              onChange={(e) => set("telefonoContacto")(e.target.value)}
-            />
-          </Campo>
-          <Campo
-            label="Motivo de consulta"
-            className={
-              val("motivoConsulta") === "Otro"
-                ? "col-span-full md:col-span-2 print:col-span-2"
-                : "col-span-full md:col-span-2 print:col-span-2"
-            }
-          >
-            <Lista
-              options={MOTIVO_CONSULTA}
-              value={val("motivoConsulta")}
-              onChange={set("motivoConsulta")}
-              placeholder="-- Motivo --"
-            />
-          </Campo>
-          {val("motivoConsulta") === "Otro" && (
+      {/* Fila 2: Cuerpo clínico con contención estricta de desborde y compresión interna */}
+      <div className="cuerpo-clinico space-y-2.5 print:space-y-[1px]">
+        <Seccion titulo="Datos del paciente">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-6 print:grid-cols-6 print:gap-x-1.5 print:gap-y-0.5">
             <Campo
-              label="Especifique otro motivo"
-              className="col-span-full md:col-span-3 print:col-span-3"
+              label="Nombres y apellidos"
+              className="col-span-full md:col-span-6 print:col-span-6"
             >
-              <Texto
-                value={val("motivoConsultaOtro")}
-                placeholder="Escriba el motivo de consulta..."
-                onChange={(e) => set("motivoConsultaOtro")(e.target.value)}
-              />
+              <Texto value={nombre} onChange={(e) => setNombre(e.target.value)} />
             </Campo>
-          )}
-        </div>
-      </Seccion>
-
-      <Seccion titulo="ANTECEDENTES HEREDOFAMILIARES">
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 print:grid-cols-3 print:gap-x-1.5 print:gap-y-0.5">
-          {HEREDOFAMILIARES.map((l) => (
-            <Campo key={l} label={l}>
-              <AreaTextoCompacta
-                placeholder="Negados"
-                mostrarPlaceholderEnImpresion
-                value={val(`hf_${l}`)}
-                onChange={(e) => set(`hf_${l}`)(e.target.value)}
-              />
-            </Campo>
-          ))}
-        </div>
-      </Seccion>
-
-      <Seccion titulo="ANTECEDENTES PERSONALES NO PATOLÓGICOS">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-12 print:grid-cols-12 print:gap-x-2 print:gap-y-0.5">
-          <div className="md:col-span-4 print:col-span-4">
-            <Campo label="Inmunizaciones">
-              <Texto
-                placeholder="Completo"
-                value={val("np_Inmunizaciones")}
-                onChange={(e) => set("np_Inmunizaciones")(e.target.value)}
-              />
-            </Campo>
-          </div>
-
-          <div className="flex flex-col gap-1 md:col-span-8 print:col-span-8 print:gap-0">
-            <span className="text-xs font-medium text-muted-foreground print:text-[7pt] print:font-semibold print:leading-tight print:text-black">
-              Control de signos vitales y somatometría
-            </span>
-
-            {/* Vista en pantalla: cuadritos con unidades constantes fijadas */}
-            <div className="flex flex-wrap items-end gap-2 pt-0.5 print:hidden">
-              {SIGNOS_VITALES.map((s) => {
-                const valor = valSigno(s.id, s.unidad);
-                return (
-                  <div key={s.id} className="flex flex-col gap-0.5">
-                    <span className="text-[10px] font-semibold text-muted-foreground">
-                      {s.etiqueta}
-                    </span>
-                    <div className="flex items-center rounded-md border border-input bg-background/90 shadow-2xs overflow-hidden focus-within:border-primary focus-within:ring-1 focus-within:ring-ring">
-                      <input
-                        type="text"
-                        inputMode={s.inputMode || "text"}
-                        value={valor}
-                        placeholder={s.placeholder}
-                        onChange={(e) => actualizarSigno(s.id, e.target.value)}
-                        onBlur={(e) => {
-                          const normalizado = normalizarSignoAlSalir(s.id, e.target.value);
-                          if (normalizado !== e.target.value) {
-                            actualizarSigno(s.id, normalizado);
-                          }
-                        }}
-                        className={`h-8 ${s.ancho || "w-14"} px-1.5 text-center text-xs font-semibold text-foreground bg-transparent focus:outline-none`}
-                      />
-                      <span className="flex h-8 items-center border-l border-input bg-secondary/50 px-2 text-[11px] font-bold text-foreground select-none whitespace-nowrap">
-                        {s.unidad}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Vista de impresión: renglón profesional con constantes fijas */}
-            <div className="hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0 text-[7.5pt] leading-tight text-black print:flex print:flex-wrap print:items-center print:gap-x-2.5 print:gap-y-0.5">
-              {SIGNOS_VITALES.map((s, idx) => {
-                const valor = valSigno(s.id, s.unidad);
-                return (
-                  <span key={s.id} className="inline-flex items-baseline gap-0.5">
-                    <span className="min-w-[14px] border-b border-black text-center font-bold px-0.5">
-                      {valor || "—"}
-                    </span>
-                    <span className="font-semibold text-black">{s.unidad}</span>
-                    {idx < SIGNOS_VITALES.length - 1 && (
-                      <span className="text-black/40 ml-1">|</span>
-                    )}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </Seccion>
-
-      <Seccion titulo="ANTECEDENTES PERSONALES PATOLÓGICOS">
-        {/* Barra de acción rápida para Antecedentes Personales Patológicos */}
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-border/70 bg-secondary/30 px-2.5 py-1.5 text-xs print:hidden">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-semibold text-foreground">Acción rápida:</span>
-            {patologicosConSi.length > 0 ? (
-              <span className="rounded bg-amber-500/15 px-2 py-0.5 font-bold text-amber-700 dark:text-amber-400">
-                {patologicosConSi.length} con Sí
-              </span>
-            ) : patologicosConNo.length === PATOLOGICOS.length ? (
-              <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-400">
-                ✓ Todos en "No"
-              </span>
-            ) : (
-              <span className="text-muted-foreground">
-                {patologicosConNo.length} de {PATOLOGICOS.length} en "No"
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={marcarTodosPatologicosNo}
-              className="inline-flex cursor-pointer items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-95"
-              title="Pone todos los antecedentes personales en 'No'"
-            >
-              <CheckCheck className="h-3.5 w-3.5" />
-              <span>Todos "No"</span>
-            </button>
-            <button
-              type="button"
-              onClick={limpiarTodosPatologicos}
-              className="inline-flex cursor-pointer items-center gap-1 rounded border border-input bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground shadow-xs transition-all hover:bg-accent hover:text-foreground active:scale-95"
-              title="Quitar selecciones de antecedentes personales"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>Limpiar</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 print:grid-cols-2 print:gap-x-1.5 print:gap-y-0">
-          {[...PATOLOGICOS].map((l) => {
-            const esSi = val(`ap_${l}`) === "Si";
-            const obs = val(`apObs_${l}`);
-            return (
-              <div
-                key={l}
-                className={`flex flex-col justify-between rounded-md border p-2 text-xs transition-colors print:rounded-none print:border-none print:border-b print:border-black/20 print:p-0.5 ${
-                  esSi
-                    ? "border-primary/40 bg-primary/5"
-                    : "border-border/60 bg-secondary/15 hover:border-border"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-xs font-medium leading-tight text-foreground print:text-[6.4pt] print:leading-tight print:text-black">
-                    {l}
-                  </span>
-                  <SelectorSiNo value={val(`ap_${l}`)} onChange={set(`ap_${l}`)} />
-                </div>
-                <div className={`mt-1.5 print:mt-0 ${!obs ? "print:hidden" : ""}`}>
-                  <AreaTextoCompacta
-                    value={obs}
-                    placeholder="Observaciones / medicamentos..."
-                    onChange={(e) => set(`apObs_${l}`)(e.target.value)}
-                    className="min-h-[28px] bg-background px-2 py-1 text-xs print:min-h-0 print:py-0 print:text-[6.4pt]"
-                  />
-                </div>
-              </div>
-            );
-          })}
-
-          {/* Ginecológico */}
-          <div
-            className={`flex flex-col justify-between rounded-md border p-2 text-xs transition-colors print:rounded-none print:border-none print:border-b print:border-black/20 print:p-0.5 ${
-              (val("gineco") || (val("sexo") === "M" ? "N/A" : "No")) === "Si"
-                ? "border-primary/40 bg-primary/5"
-                : "border-border/60 bg-secondary/15 hover:border-border"
-            }`}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-1.5 sm:flex-nowrap">
-              <div>
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground print:text-[5.8pt]">
-                  {GINECOLOGICO_TITULO}
-                </span>
-                <span className="text-xs font-medium leading-tight text-foreground print:text-[6.4pt] print:leading-tight print:text-black">
-                  {GINECOLOGICO_PREGUNTA}
-                </span>
-              </div>
-              <SelectorSiNoNA
-                value={val("gineco") || (val("sexo") === "M" ? "N/A" : "No")}
-                onChange={(nuevo) => {
-                  if (!nuevo) return;
-                  set("gineco")(nuevo);
+            <Campo label="Fecha de nacimiento" className="md:col-span-2 print:col-span-2">
+              <SelectorFechaNacimiento
+                value={val("nacimiento")}
+                onChange={(nuevaFecha, edadCalculada) => {
+                  setCampos((c) => ({
+                    ...c,
+                    nacimiento: nuevaFecha,
+                    ...(edadCalculada ? { edad: edadCalculada } : {}),
+                  }));
                 }}
               />
-            </div>
-            <div className={`mt-1.5 print:mt-0 ${!val("ginecoObs") ? "print:hidden" : ""}`}>
-              <AreaTextoCompacta
-                value={val("ginecoObs")}
-                placeholder="Observaciones..."
-                onChange={(e) => set("ginecoObs")(e.target.value)}
-                className="min-h-[28px] bg-background px-2 py-1 text-xs print:min-h-0 print:py-0 print:text-[6.4pt]"
+            </Campo>
+            <Campo label="Edad" className="md:col-span-1 print:col-span-1">
+              <TextoNumerico value={val("edad")} onChange={(e) => set("edad")(e.target.value)} />
+            </Campo>
+            <Campo label="Sexo" className="md:col-span-1 print:col-span-1">
+              <Lista
+                options={SEXO}
+                value={val("sexo")}
+                onChange={(nuevoSexo) => {
+                  setCampos((c) => ({
+                    ...c,
+                    sexo: nuevoSexo,
+                    ...(nuevoSexo === "M"
+                      ? { gineco: "N/A" }
+                      : nuevoSexo === "F" && c.gineco === "N/A"
+                        ? { gineco: "No" }
+                        : {}),
+                  }));
+                }}
               />
-            </div>
-          </div>
-        </div>
-      </Seccion>
-
-      <Seccion titulo={ENFERMEDADES_TITULO}>
-        {/* Barra de multiselección / acción masiva para Enfermedades */}
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/20 bg-primary/5 px-2.5 py-1.5 text-xs print:hidden">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-semibold text-foreground">Multiselección:</span>
-            {enfermedadesConSi.length > 0 ? (
-              <span className="rounded bg-amber-500/15 px-2 py-0.5 font-bold text-amber-700 dark:text-amber-400">
-                {enfermedadesConSi.length} con Sí ({enfermedadesConSi.slice(0, 2).join(", ")}
-                {enfermedadesConSi.length > 2 ? ` +${enfermedadesConSi.length - 2}` : ""})
-              </span>
-            ) : enfermedadesConNo.length === TODAS_ENFERMEDADES.length ? (
-              <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-400">
-                ✓ Todas en "No" (por defecto)
-              </span>
-            ) : (
-              <span className="text-muted-foreground">
-                {enfermedadesConNo.length} de {TODAS_ENFERMEDADES.length} en "No"
-              </span>
+            </Campo>
+            <Campo label="Estado civil" className="md:col-span-2 print:col-span-2">
+              <Lista
+                options={ESTADO_CIVIL}
+                value={val("estadoCivil")}
+                onChange={set("estadoCivil")}
+              />
+            </Campo>
+            <Campo label="Lugar de nacimiento" className="md:col-span-3 print:col-span-3">
+              <Texto
+                value={val("lugarNacimiento")}
+                placeholder="Ciudad, estado..."
+                onChange={(e) => set("lugarNacimiento")(e.target.value)}
+              />
+            </Campo>
+            <Campo label="Lugar de residencia" className="md:col-span-3 print:col-span-3">
+              <Texto
+                value={val("lugarResidencia")}
+                placeholder="Ciudad, estado..."
+                onChange={(e) => set("lugarResidencia")(e.target.value)}
+              />
+            </Campo>
+            <Campo label="Domicilio" className="col-span-full md:col-span-6 print:col-span-6">
+              <Texto
+                value={val("domicilio")}
+                placeholder="Calle, número, colonia o fraccionamiento, referencias..."
+                onChange={(e) => set("domicilio")(e.target.value)}
+              />
+            </Campo>
+            <Campo label="Ocupación" className="md:col-span-2 print:col-span-2">
+              <Texto value={val("ocupacion")} onChange={(e) => set("ocupacion")(e.target.value)} />
+            </Campo>
+            <Campo label="Teléfono" className="md:col-span-2 print:col-span-2">
+              <TextoNumerico
+                tipo="telefono"
+                value={val("telefono")}
+                onChange={(e) => set("telefono")(e.target.value)}
+              />
+            </Campo>
+            <Campo label="Recomendado por" className="md:col-span-2 print:col-span-2">
+              <Texto
+                value={val("referido")}
+                placeholder=""
+                onChange={(e) => set("referido")(e.target.value)}
+              />
+            </Campo>
+            <Campo label="Contacto de emergencia" className="md:col-span-2 print:col-span-2">
+              <Texto
+                value={val("contacto")}
+                placeholder="Nombre"
+                onChange={(e) => set("contacto")(e.target.value)}
+              />
+            </Campo>
+            <Campo label="Teléfono de contacto" className="md:col-span-2 print:col-span-2">
+              <TextoNumerico
+                tipo="telefono"
+                value={val("telefonoContacto")}
+                onChange={(e) => set("telefonoContacto")(e.target.value)}
+              />
+            </Campo>
+            <Campo
+              label="Motivo de consulta"
+              className={
+                val("motivoConsulta") === "Otro"
+                  ? "col-span-full md:col-span-2 print:col-span-2"
+                  : "col-span-full md:col-span-2 print:col-span-2"
+              }
+            >
+              <Lista
+                options={MOTIVO_CONSULTA}
+                value={val("motivoConsulta")}
+                onChange={set("motivoConsulta")}
+                placeholder="-- Motivo --"
+              />
+            </Campo>
+            {val("motivoConsulta") === "Otro" && (
+              <Campo
+                label="Especifique otro motivo"
+                className="col-span-full md:col-span-3 print:col-span-3"
+              >
+                <Texto
+                  value={val("motivoConsultaOtro")}
+                  placeholder="Escriba el motivo de consulta..."
+                  onChange={(e) => set("motivoConsultaOtro")(e.target.value)}
+                />
+              </Campo>
             )}
           </div>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={marcarTodasEnfermedadesNo}
-              className="inline-flex cursor-pointer items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-95"
-              title="Pone todas las enfermedades en 'No' con un solo toque"
-            >
-              <CheckCheck className="h-3.5 w-3.5" />
-              <span>Todas "No"</span>
-            </button>
-            <button
-              type="button"
-              onClick={limpiarTodasEnfermedades}
-              className="inline-flex cursor-pointer items-center gap-1 rounded border border-input bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground shadow-xs transition-all hover:bg-accent hover:text-foreground active:scale-95"
-              title="Quitar selecciones de enfermedades"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>Limpiar</span>
-            </button>
-          </div>
-        </div>
+        </Seccion>
 
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-3 md:divide-x md:divide-border/60 print:grid-cols-3 print:gap-0 print:divide-x print:divide-black/20">
-          {[ENFERMEDADES_COL1, ENFERMEDADES_COL2, ENFERMEDADES_COL3].map((col, i) => (
-            <div
-              key={i}
-              className={`flex flex-col gap-1 print:gap-0 ${
-                i === 0
-                  ? "md:pr-3 print:pr-1"
-                  : i === 1
-                    ? "md:px-3 print:px-1"
-                    : "md:pl-3 print:pl-1"
-              }`}
-            >
-              {col.map((l) => {
-                const esSi = val(`enf_${l}`) === "Si";
-                return (
-                  <div
-                    key={l}
-                    className={`flex items-center justify-between gap-1 rounded-md border px-2 py-0.5 text-xs transition-colors print:rounded-none print:border-none print:border-b print:border-black/20 print:px-0.5 print:py-[0.5px] ${
-                      esSi
-                        ? "border-primary/40 bg-primary/5"
-                        : "border-border/60 bg-secondary/10 hover:border-border"
-                    }`}
-                  >
-                    <span className="text-xs font-medium leading-tight text-foreground print:text-[5.9pt] print:leading-tight print:text-black">
-                      {l}
+        <Seccion titulo="ANTECEDENTES HEREDOFAMILIARES">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 print:grid-cols-3 print:gap-x-1.5 print:gap-y-0.5">
+            {HEREDOFAMILIARES.map((l) => (
+              <Campo key={l} label={l}>
+                <AreaTextoCompacta
+                  placeholder="Negados"
+                  mostrarPlaceholderEnImpresion
+                  value={val(`hf_${l}`)}
+                  onChange={(e) => set(`hf_${l}`)(e.target.value)}
+                />
+              </Campo>
+            ))}
+          </div>
+        </Seccion>
+
+        <Seccion titulo="ANTECEDENTES PERSONALES NO PATOLÓGICOS">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-12 print:grid-cols-12 print:gap-x-2 print:gap-y-0.5">
+            <div className="md:col-span-4 print:col-span-4">
+              <Campo label="Inmunizaciones">
+                <Texto
+                  placeholder="Completo"
+                  value={val("np_Inmunizaciones")}
+                  onChange={(e) => set("np_Inmunizaciones")(e.target.value)}
+                />
+              </Campo>
+            </div>
+
+            <div className="flex flex-col gap-1 md:col-span-8 print:col-span-8 print:gap-0">
+              <span className="text-xs font-medium text-muted-foreground print:text-[7pt] print:font-semibold print:leading-tight print:text-black">
+                Control de signos vitales y somatometría
+              </span>
+
+              {/* Vista en pantalla: cuadritos con unidades constantes fijadas */}
+              <div className="flex flex-wrap items-end gap-2 pt-0.5 print:hidden">
+                {SIGNOS_VITALES.map((s) => {
+                  const valor = valSigno(s.id, s.unidad);
+                  return (
+                    <div key={s.id} className="flex flex-col gap-0.5">
+                      <span className="text-[10px] font-semibold text-muted-foreground">
+                        {s.etiqueta}
+                      </span>
+                      <div className="flex items-center rounded-md border border-input bg-background/90 shadow-2xs overflow-hidden focus-within:border-primary focus-within:ring-1 focus-within:ring-ring">
+                        <input
+                          type="text"
+                          inputMode={s.inputMode || "text"}
+                          value={valor}
+                          placeholder={s.placeholder}
+                          onChange={(e) => actualizarSigno(s.id, e.target.value)}
+                          onBlur={(e) => {
+                            const normalizado = normalizarSignoAlSalir(s.id, e.target.value);
+                            if (normalizado !== e.target.value) {
+                              actualizarSigno(s.id, normalizado);
+                            }
+                          }}
+                          className={`h-8 ${s.ancho || "w-14"} px-1.5 text-center text-xs font-semibold text-foreground bg-transparent focus:outline-none`}
+                        />
+                        <span className="flex h-8 items-center border-l border-input bg-secondary/50 px-2 text-[11px] font-bold text-foreground select-none whitespace-nowrap">
+                          {s.unidad}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Vista de impresión: renglón profesional con constantes fijas */}
+              <div className="hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0 text-[7.5pt] leading-tight text-black print:flex print:flex-wrap print:items-center print:gap-x-2.5 print:gap-y-0.5">
+                {SIGNOS_VITALES.map((s, idx) => {
+                  const valor = valSigno(s.id, s.unidad);
+                  return (
+                    <span key={s.id} className="inline-flex items-baseline gap-0.5">
+                      <span className="min-w-[14px] border-b border-black text-center font-bold px-0.5">
+                        {valor || "—"}
+                      </span>
+                      <span className="font-semibold text-black">{s.unidad}</span>
+                      {idx < SIGNOS_VITALES.length - 1 && (
+                        <span className="text-black/40 ml-1">|</span>
+                      )}
                     </span>
-                    <SelectorSiNo value={val(`enf_${l}`)} onChange={set(`enf_${l}`)} />
-                  </div>
-                );
-              })}
-              {i === 2 && (
-                <>
-                  <div className="flex items-center gap-1.5 rounded-md border border-border/60 bg-secondary/10 px-2 py-0.5 text-xs print:rounded-none print:border-none print:border-b print:border-black/20 print:px-0.5 print:py-[0.5px]">
-                    <span className="text-xs font-medium leading-tight text-foreground print:text-[5.9pt] print:shrink-0 print:leading-tight print:text-black">
-                      {OTRA_LABEL}
-                    </span>
-                    <Texto
-                      value={val("otra")}
-                      placeholder="Especifique..."
-                      onChange={(e) => set("otra")(e.target.value)}
-                      className="h-7 text-xs print:h-auto print:text-[5.9pt]"
-                    />
-                  </div>
-                  <div
-                    className={`flex items-center justify-between gap-1 rounded-md border px-2 py-0.5 text-xs transition-colors print:rounded-none print:border-none print:border-b print:border-black/20 print:px-0.5 print:py-[0.5px] ${
-                      (val("recostado") || "Si") === "No"
-                        ? "border-red-500/50 bg-red-500/10 font-semibold"
-                        : "border-border/60 bg-secondary/10 hover:border-border"
-                    }`}
-                  >
-                    <span className="text-xs font-medium leading-tight text-foreground print:text-[5.9pt] print:leading-tight print:text-black">
-                      {PUEDE_SER_RECOSTADO}
-                    </span>
-                    <SelectorSiNo
-                      value={val("recostado") || "Si"}
-                      colorSi="bg-emerald-600 text-white font-bold shadow-xs hover:bg-emerald-700"
-                      colorNo="bg-red-600 text-white font-bold shadow-xs hover:bg-red-700"
-                      onChange={(nuevo) => {
-                        if (!nuevo) return;
-                        set("recostado")(nuevo);
-                      }}
-                    />
-                  </div>
-                </>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </Seccion>
+
+        <Seccion titulo="ANTECEDENTES PERSONALES PATOLÓGICOS">
+          {/* Barra de acción rápida para Antecedentes Personales Patológicos */}
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-border/70 bg-secondary/30 px-2.5 py-1.5 text-xs print:hidden">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-semibold text-foreground">Acción rápida:</span>
+              {patologicosConSi.length > 0 ? (
+                <span className="rounded bg-amber-500/15 px-2 py-0.5 font-bold text-amber-700 dark:text-amber-400">
+                  {patologicosConSi.length} con Sí
+                </span>
+              ) : patologicosConNo.length === PATOLOGICOS.length ? (
+                <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-400">
+                  ✓ Todos en "No"
+                </span>
+              ) : (
+                <span className="text-muted-foreground">
+                  {patologicosConNo.length} de {PATOLOGICOS.length} en "No"
+                </span>
               )}
             </div>
-          ))}
-        </div>
-      </Seccion>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={marcarTodosPatologicosNo}
+                className="inline-flex cursor-pointer items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-95"
+                title="Pone todos los antecedentes personales en 'No'"
+              >
+                <CheckCheck className="h-3.5 w-3.5" />
+                <span>Todos "No"</span>
+              </button>
+              <button
+                type="button"
+                onClick={limpiarTodosPatologicos}
+                className="inline-flex cursor-pointer items-center gap-1 rounded border border-input bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground shadow-xs transition-all hover:bg-accent hover:text-foreground active:scale-95"
+                title="Quitar selecciones de antecedentes personales"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Limpiar</span>
+              </button>
+            </div>
+          </div>
 
-      <Seccion titulo="Observaciones">
-        <AreaTextoCompacta
-          rows={1}
-          value={val("observaciones")}
-          onChange={(e) => set("observaciones")(e.target.value)}
-          className="min-h-[32px] print:min-h-[12px] print:text-[7pt]"
-        />
-      </Seccion>
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 print:grid-cols-2 print:gap-x-1.5 print:gap-y-0">
+            {[...PATOLOGICOS].map((l) => {
+              const esSi = val(`ap_${l}`) === "Si";
+              const obs = val(`apObs_${l}`);
+              return (
+                <div
+                  key={l}
+                  className={`flex flex-col justify-between rounded-md border p-2 text-xs transition-colors print:rounded-none print:border-none print:border-b print:border-black/20 print:p-0.5 ${
+                    esSi
+                      ? "border-primary/40 bg-primary/5"
+                      : "border-border/60 bg-secondary/15 hover:border-border"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs font-medium leading-tight text-foreground print:text-[6.4pt] print:leading-tight print:text-black">
+                      {l}
+                    </span>
+                    <SelectorSiNo value={val(`ap_${l}`)} onChange={set(`ap_${l}`)} />
+                  </div>
+                  <div className={`mt-1.5 print:mt-0 ${!obs ? "print:hidden" : ""}`}>
+                    <AreaTextoCompacta
+                      value={obs}
+                      placeholder="Observaciones / medicamentos..."
+                      onChange={(e) => set(`apObs_${l}`)(e.target.value)}
+                      className="min-h-[28px] bg-background px-2 py-1 text-xs print:min-h-0 print:py-0 print:text-[6.4pt]"
+                    />
+                  </div>
+                </div>
+              );
+            })}
 
-      {/* Área de firmas con espacio cómodo y amplio hacia lo alto para firmar sin desbordar la hoja */}
-      <div className="firma-footer grid grid-cols-2 gap-8 pt-4 print:grid-cols-2 print:gap-8 print:pt-0.5 print:break-inside-avoid">
+            {/* Ginecológico */}
+            <div
+              className={`flex flex-col justify-between rounded-md border p-2 text-xs transition-colors print:rounded-none print:border-none print:border-b print:border-black/20 print:p-0.5 ${
+                (val("gineco") || (val("sexo") === "M" ? "N/A" : "No")) === "Si"
+                  ? "border-primary/40 bg-primary/5"
+                  : "border-border/60 bg-secondary/15 hover:border-border"
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-1.5 sm:flex-nowrap">
+                <div>
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground print:text-[5.8pt]">
+                    {GINECOLOGICO_TITULO}
+                  </span>
+                  <span className="text-xs font-medium leading-tight text-foreground print:text-[6.4pt] print:leading-tight print:text-black">
+                    {GINECOLOGICO_PREGUNTA}
+                  </span>
+                </div>
+                <SelectorSiNoNA
+                  value={val("gineco") || (val("sexo") === "M" ? "N/A" : "No")}
+                  onChange={(nuevo) => {
+                    if (!nuevo) return;
+                    set("gineco")(nuevo);
+                  }}
+                />
+              </div>
+              <div className={`mt-1.5 print:mt-0 ${!val("ginecoObs") ? "print:hidden" : ""}`}>
+                <AreaTextoCompacta
+                  value={val("ginecoObs")}
+                  placeholder="Observaciones..."
+                  onChange={(e) => set("ginecoObs")(e.target.value)}
+                  className="min-h-[28px] bg-background px-2 py-1 text-xs print:min-h-0 print:py-0 print:text-[6.4pt]"
+                />
+              </div>
+            </div>
+          </div>
+        </Seccion>
+
+        <Seccion titulo={ENFERMEDADES_TITULO}>
+          {/* Barra de multiselección / acción masiva para Enfermedades */}
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/20 bg-primary/5 px-2.5 py-1.5 text-xs print:hidden">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-semibold text-foreground">Multiselección:</span>
+              {enfermedadesConSi.length > 0 ? (
+                <span className="rounded bg-amber-500/15 px-2 py-0.5 font-bold text-amber-700 dark:text-amber-400">
+                  {enfermedadesConSi.length} con Sí ({enfermedadesConSi.slice(0, 2).join(", ")}
+                  {enfermedadesConSi.length > 2 ? ` +${enfermedadesConSi.length - 2}` : ""})
+                </span>
+              ) : enfermedadesConNo.length === TODAS_ENFERMEDADES.length ? (
+                <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-400">
+                  ✓ Todas en "No" (por defecto)
+                </span>
+              ) : (
+                <span className="text-muted-foreground">
+                  {enfermedadesConNo.length} de {TODAS_ENFERMEDADES.length} en "No"
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={marcarTodasEnfermedadesNo}
+                className="inline-flex cursor-pointer items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-95"
+                title="Pone todas las enfermedades en 'No' con un solo toque"
+              >
+                <CheckCheck className="h-3.5 w-3.5" />
+                <span>Todas "No"</span>
+              </button>
+              <button
+                type="button"
+                onClick={limpiarTodasEnfermedades}
+                className="inline-flex cursor-pointer items-center gap-1 rounded border border-input bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground shadow-xs transition-all hover:bg-accent hover:text-foreground active:scale-95"
+                title="Quitar selecciones de enfermedades"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Limpiar</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-3 md:divide-x md:divide-border/60 print:grid-cols-3 print:gap-0 print:divide-x print:divide-black/20">
+            {[ENFERMEDADES_COL1, ENFERMEDADES_COL2, ENFERMEDADES_COL3].map((col, i) => (
+              <div
+                key={i}
+                className={`flex flex-col gap-1 print:gap-0 ${
+                  i === 0
+                    ? "md:pr-3 print:pr-1"
+                    : i === 1
+                      ? "md:px-3 print:px-1"
+                      : "md:pl-3 print:pl-1"
+                }`}
+              >
+                {col.map((l) => {
+                  const esSi = val(`enf_${l}`) === "Si";
+                  return (
+                    <div
+                      key={l}
+                      className={`flex items-center justify-between gap-1 rounded-md border px-2 py-0.5 text-xs transition-colors print:rounded-none print:border-none print:border-b print:border-black/20 print:px-0.5 print:py-[0.5px] ${
+                        esSi
+                          ? "border-primary/40 bg-primary/5"
+                          : "border-border/60 bg-secondary/10 hover:border-border"
+                      }`}
+                    >
+                      <span className="text-xs font-medium leading-tight text-foreground print:text-[5.9pt] print:leading-tight print:text-black">
+                        {l}
+                      </span>
+                      <SelectorSiNo value={val(`enf_${l}`)} onChange={set(`enf_${l}`)} />
+                    </div>
+                  );
+                })}
+                {i === 2 && (
+                  <>
+                    <div className="flex items-center gap-1.5 rounded-md border border-border/60 bg-secondary/10 px-2 py-0.5 text-xs print:rounded-none print:border-none print:border-b print:border-black/20 print:px-0.5 print:py-[0.5px]">
+                      <span className="text-xs font-medium leading-tight text-foreground print:text-[5.9pt] print:shrink-0 print:leading-tight print:text-black">
+                        {OTRA_LABEL}
+                      </span>
+                      <Texto
+                        value={val("otra")}
+                        placeholder="Especifique..."
+                        onChange={(e) => set("otra")(e.target.value)}
+                        className="h-7 text-xs print:h-auto print:text-[5.9pt]"
+                      />
+                    </div>
+                    <div
+                      className={`flex items-center justify-between gap-1 rounded-md border px-2 py-0.5 text-xs transition-colors print:rounded-none print:border-none print:border-b print:border-black/20 print:px-0.5 print:py-[0.5px] ${
+                        (val("recostado") || "Si") === "No"
+                          ? "border-red-500/50 bg-red-500/10 font-semibold"
+                          : "border-border/60 bg-secondary/10 hover:border-border"
+                      }`}
+                    >
+                      <span className="text-xs font-medium leading-tight text-foreground print:text-[5.9pt] print:leading-tight print:text-black">
+                        {PUEDE_SER_RECOSTADO}
+                      </span>
+                      <SelectorSiNo
+                        value={val("recostado") || "Si"}
+                        colorSi="bg-emerald-600 text-white font-bold shadow-xs hover:bg-emerald-700"
+                        colorNo="bg-red-600 text-white font-bold shadow-xs hover:bg-red-700"
+                        onChange={(nuevo) => {
+                          if (!nuevo) return;
+                          set("recostado")(nuevo);
+                        }}
+                      />
+                    </div>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        </Seccion>
+
+        <Seccion titulo="Observaciones">
+          <AreaTextoCompacta
+            rows={1}
+            value={val("observaciones")}
+            onChange={(e) => set("observaciones")(e.target.value)}
+            className="min-h-[32px] print:min-h-[12px] print:max-h-[32px] print:text-[7pt] print:overflow-hidden print:leading-tight"
+          />
+        </Seccion>
+      </div>
+
+      {/* Área de firmas con espacio cómodo y anclaje estricto al pie de página */}
+      <div className="firma-footer grid grid-cols-2 gap-8 pt-4 print:grid-cols-2 print:gap-8 print:pt-0.5 print:break-inside-avoid print:shrink-0">
         <div className="flex flex-col justify-end text-center">
           <div className="h-16 print:h-8 espacio-firma" />
           <div className="mx-auto mb-1.5 w-4/5 border-t border-black print:mb-0.5 print:w-5/6" />

@@ -374,150 +374,158 @@ export function Exploracion({
           </div>
         </header>
 
-        {/* Bloque de Exploración Física: 2 columnas */}
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-2 print:grid-cols-2 print:gap-1.5">
-          <div className="space-y-2 print:space-y-1">
-            <Seccion titulo="Inspección general">
-              {INSPECCION_GENERAL.map((f) => (
-                <FilaOpciones
-                  key={f.label}
-                  label={f.label}
-                  name={`ig_${f.label}`}
-                  options={f.options}
-                  value={val(`ig_${f.label}`)}
-                  onChange={set(`ig_${f.label}`)}
-                />
-              ))}
-              <div className={`pt-1 print:pt-0.5 ${!val("ig_obs") ? "print:hidden" : ""}`}>
-                <Campo label="Anotaciones / Observaciones">
-                  <Texto value={val("ig_obs")} onChange={(e) => set("ig_obs")(e.target.value)} />
-                </Campo>
-              </div>
-            </Seccion>
+        {/* Fila 2: Cuerpo clínico Hoja 1 */}
+        <div className="cuerpo-clinico space-y-2.5 print:space-y-1">
+          {/* Bloque de Exploración Física: 2 columnas */}
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 print:grid-cols-2 print:gap-1.5">
+            <div className="space-y-2 print:space-y-1">
+              <Seccion titulo="Inspección general">
+                {INSPECCION_GENERAL.map((f) => (
+                  <FilaOpciones
+                    key={f.label}
+                    label={f.label}
+                    name={`ig_${f.label}`}
+                    options={f.options}
+                    value={val(`ig_${f.label}`)}
+                    onChange={set(`ig_${f.label}`)}
+                  />
+                ))}
+                <div className={`pt-1 print:pt-0.5 ${!val("ig_obs") ? "print:hidden" : ""}`}>
+                  <Campo label="Anotaciones / Observaciones">
+                    <Texto value={val("ig_obs")} onChange={(e) => set("ig_obs")(e.target.value)} />
+                  </Campo>
+                </div>
+              </Seccion>
 
-            <Seccion titulo="Palpación">
-              <p className="text-xs sm:text-sm font-semibold text-foreground print:text-[6.8pt] print:leading-tight">
-                Ganglios linfáticos
-              </p>
-              {PALPACION.map((f) => (
-                <FilaOpciones
-                  key={f.label}
-                  label={f.label}
-                  name={`pa_${f.label}`}
-                  options={f.options}
-                  value={val(`pa_${f.label}`)}
-                  onChange={set(`pa_${f.label}`)}
-                />
-              ))}
-              <div className={`pt-1 print:pt-0.5 ${!val("pa_obs") ? "print:hidden" : ""}`}>
-                <Campo label="Anotaciones / Observaciones">
-                  <Texto value={val("pa_obs")} onChange={(e) => set("pa_obs")(e.target.value)} />
-                </Campo>
-              </div>
-            </Seccion>
+              <Seccion titulo="Palpación">
+                <p className="text-xs sm:text-sm font-semibold text-foreground print:text-[6.8pt] print:leading-tight">
+                  Ganglios linfáticos
+                </p>
+                {PALPACION.map((f) => (
+                  <FilaOpciones
+                    key={f.label}
+                    label={f.label}
+                    name={`pa_${f.label}`}
+                    options={f.options}
+                    value={val(`pa_${f.label}`)}
+                    onChange={set(`pa_${f.label}`)}
+                  />
+                ))}
+                <div className={`pt-1 print:pt-0.5 ${!val("pa_obs") ? "print:hidden" : ""}`}>
+                  <Campo label="Anotaciones / Observaciones">
+                    <Texto value={val("pa_obs")} onChange={(e) => set("pa_obs")(e.target.value)} />
+                  </Campo>
+                </div>
+              </Seccion>
 
-            <Seccion titulo="Articulación temporomandibular">
-              {ATM.map((f) => (
-                <FilaOpciones
-                  key={f.label}
-                  label={f.label}
-                  name={`atm_${f.label}`}
-                  options={f.options}
-                  value={val(`atm_${f.label}`)}
-                  onChange={set(`atm_${f.label}`)}
-                />
-              ))}
-              <div className={`pt-1 print:pt-0.5 ${!val("atm_obs") ? "print:hidden" : ""}`}>
-                <Campo label="Anotaciones / Observaciones">
-                  <Texto value={val("atm_obs")} onChange={(e) => set("atm_obs")(e.target.value)} />
-                </Campo>
-              </div>
-            </Seccion>
-          </div>
+              <Seccion titulo="Articulación temporomandibular">
+                {ATM.map((f) => (
+                  <FilaOpciones
+                    key={f.label}
+                    label={f.label}
+                    name={`atm_${f.label}`}
+                    options={f.options}
+                    value={val(`atm_${f.label}`)}
+                    onChange={set(`atm_${f.label}`)}
+                  />
+                ))}
+                <div className={`pt-1 print:pt-0.5 ${!val("atm_obs") ? "print:hidden" : ""}`}>
+                  <Campo label="Anotaciones / Observaciones">
+                    <Texto
+                      value={val("atm_obs")}
+                      onChange={(e) => set("atm_obs")(e.target.value)}
+                    />
+                  </Campo>
+                </div>
+              </Seccion>
+            </div>
 
-          <div className="space-y-2 print:space-y-1">
-            <Seccion titulo="Tejidos blandos">
-              {TEJIDOS_BLANDOS.map((f) => (
-                <FilaOpciones
-                  key={f.label}
-                  label={f.label}
-                  name={`tb_${f.label}`}
-                  options={f.options}
-                  value={val(`tb_${f.label}`)}
-                  onChange={set(`tb_${f.label}`)}
-                />
-              ))}
-              <div className={`pt-1 print:pt-0.5 ${!val("tb_obs") ? "print:hidden" : ""}`}>
-                <Campo label="Anotaciones / Observaciones">
-                  <Texto value={val("tb_obs")} onChange={(e) => set("tb_obs")(e.target.value)} />
-                </Campo>
-              </div>
-            </Seccion>
+            <div className="space-y-2 print:space-y-1">
+              <Seccion titulo="Tejidos blandos">
+                {TEJIDOS_BLANDOS.map((f) => (
+                  <FilaOpciones
+                    key={f.label}
+                    label={f.label}
+                    name={`tb_${f.label}`}
+                    options={f.options}
+                    value={val(`tb_${f.label}`)}
+                    onChange={set(`tb_${f.label}`)}
+                  />
+                ))}
+                <div className={`pt-1 print:pt-0.5 ${!val("tb_obs") ? "print:hidden" : ""}`}>
+                  <Campo label="Anotaciones / Observaciones">
+                    <Texto value={val("tb_obs")} onChange={(e) => set("tb_obs")(e.target.value)} />
+                  </Campo>
+                </div>
+              </Seccion>
 
-            <Seccion titulo="Tejidos duros">
-              {TEJIDOS_DUROS.map((f) => (
-                <FilaOpciones
-                  key={f.label}
-                  label={f.label}
-                  name={`td_${f.label}`}
-                  options={f.options}
-                  value={val(`td_${f.label}`)}
-                  onChange={set(`td_${f.label}`)}
-                />
-              ))}
-              <div className={`pt-1 print:pt-0.5 ${!val("td_obs") ? "print:hidden" : ""}`}>
-                <Campo label="Anotaciones / Observaciones">
-                  <Texto value={val("td_obs")} onChange={(e) => set("td_obs")(e.target.value)} />
-                </Campo>
-              </div>
-            </Seccion>
-          </div>
-        </div>
-
-        {/* Odontograma de Diagnóstico */}
-        <Seccion titulo="Odontograma de diagnóstico">
-          <Odontograma
-            tipo="diagnostico"
-            onSincronizarDiagnostico={handleSincronizarDiagnosticoDesdeOdontograma}
-          />
-        </Seccion>
-
-        {/* Diagnóstico (En pantalla: selector con toolbar; En impresión: SOLO SELECCIONADOS) */}
-        <Seccion titulo="Diagnóstico">
-          <div className="mb-1 flex items-center justify-between gap-2 border-b border-border/40 pb-1 print:hidden">
-            <span className="text-xs font-medium text-muted-foreground">
-              {diagnostico.length > 0 ? `${diagnostico.length} seleccionados` : ""}
-            </span>
-            <div className="flex items-center gap-1.5">
-              {diagnostico.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setDiagnostico([])}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded border border-input bg-background px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>Limpiar</span>
-                </button>
-              )}
+              <Seccion titulo="Tejidos duros">
+                {TEJIDOS_DUROS.map((f) => (
+                  <FilaOpciones
+                    key={f.label}
+                    label={f.label}
+                    name={`td_${f.label}`}
+                    options={f.options}
+                    value={val(`td_${f.label}`)}
+                    onChange={set(`td_${f.label}`)}
+                  />
+                ))}
+                <div className={`pt-1 print:pt-0.5 ${!val("td_obs") ? "print:hidden" : ""}`}>
+                  <Campo label="Anotaciones / Observaciones">
+                    <Texto value={val("td_obs")} onChange={(e) => set("td_obs")(e.target.value)} />
+                  </Campo>
+                </div>
+              </Seccion>
             </div>
           </div>
 
-          <CasillasMultiples
-            options={DIAGNOSTICO_OPCIONES}
-            values={diagnostico}
-            onToggle={toggle(diagnostico, setDiagnostico)}
-            soloSeleccionadosEnImpresion={true}
-          />
-
-          <div className={`pt-1.5 print:pt-0.5 ${!val("diagnosticoTexto") ? "print:hidden" : ""}`}>
-            <AreaTexto
-              rows={2}
-              placeholder=""
-              value={val("diagnosticoTexto")}
-              onChange={(e) => set("diagnosticoTexto")(e.target.value)}
+          {/* Odontograma de Diagnóstico */}
+          <Seccion titulo="Odontograma de diagnóstico">
+            <Odontograma
+              tipo="diagnostico"
+              onSincronizarDiagnostico={handleSincronizarDiagnosticoDesdeOdontograma}
             />
-          </div>
-        </Seccion>
+          </Seccion>
+
+          {/* Diagnóstico (En pantalla: selector con toolbar; En impresión: SOLO SELECCIONADOS) */}
+          <Seccion titulo="Diagnóstico">
+            <div className="mb-1 flex items-center justify-between gap-2 border-b border-border/40 pb-1 print:hidden">
+              <span className="text-xs font-medium text-muted-foreground">
+                {diagnostico.length > 0 ? `${diagnostico.length} seleccionados` : ""}
+              </span>
+              <div className="flex items-center gap-1.5">
+                {diagnostico.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setDiagnostico([])}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded border border-input bg-background px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>Limpiar</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <CasillasMultiples
+              options={DIAGNOSTICO_OPCIONES}
+              values={diagnostico}
+              onToggle={toggle(diagnostico, setDiagnostico)}
+              soloSeleccionadosEnImpresion={true}
+            />
+
+            <div
+              className={`pt-1.5 print:pt-0.5 ${!val("diagnosticoTexto") ? "print:hidden" : ""}`}
+            >
+              <AreaTexto
+                rows={2}
+                placeholder=""
+                value={val("diagnosticoTexto")}
+                onChange={(e) => set("diagnosticoTexto")(e.target.value)}
+              />
+            </div>
+          </Seccion>
+        </div>
 
         {/* Firma Hoja 1 */}
         <div className="firma-footer pt-2 text-center print:pt-0.5 print:break-inside-avoid">
@@ -555,62 +563,65 @@ export function Exploracion({
           </div>
         </header>
 
-        {/* Odontograma de Plan de Tratamiento */}
-        <Seccion titulo="Odontograma de plan de tratamiento">
-          <Odontograma
-            tipo="tratamiento"
-            onSincronizarTratamientos={handleSincronizarTratamientosDesdeOdontograma}
-          />
-        </Seccion>
-
-        {/* Plan de tratamiento (En pantalla: selector con toolbar; En impresión: SOLO SELECCIONADOS) */}
-        <Seccion titulo="Plan de tratamiento">
-          <div className="mb-1 flex items-center justify-between gap-2 border-b border-border/40 pb-1 print:hidden">
-            <span className="text-xs font-medium text-muted-foreground">
-              {plan.length > 0 ? `${plan.length} seleccionados` : ""}
-            </span>
-            <div className="flex items-center gap-1.5">
-              {plan.length > 0 && (
-                <button
-                  type="button"
-                  onClick={handleLimpiarPlan}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded border border-input bg-background px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>Limpiar</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          <PlanTratamientoCasillas
-            options={PLAN_TRATAMIENTO_OPCIONES}
-            values={plan}
-            onToggle={toggle(plan, setPlan)}
-            subdivisionesProfilaxis={subdivisionesProfilaxis}
-            onToggleSubdivisionProfilaxis={toggleSubdivisionProfilaxis}
-            onSetSubdivisionesProfilaxis={setSubdivisionesProfilaxis}
-            especialidadesInterconsulta={especialidadesInterconsulta}
-            onToggleEspecialidadInterconsulta={toggleEspecialidadInterconsulta}
-            onSetEspecialidadesInterconsulta={setEspecialidadesInterconsulta}
-            soloSeleccionadosEnImpresion={true}
-          />
-
-          <div className={`pt-1.5 print:pt-0.5 ${!val("planTexto") ? "print:hidden" : ""}`}>
-            <AreaTexto
-              rows={2}
-              placeholder=""
-              value={val("planTexto")}
-              onChange={(e) => set("planTexto")(e.target.value)}
+        {/* Fila 2: Cuerpo clínico Hoja 2 */}
+        <div className="cuerpo-clinico space-y-2.5 print:space-y-1">
+          {/* Odontograma de Plan de Tratamiento */}
+          <Seccion titulo="Odontograma de plan de tratamiento">
+            <Odontograma
+              tipo="tratamiento"
+              onSincronizarTratamientos={handleSincronizarTratamientosDesdeOdontograma}
             />
-          </div>
-        </Seccion>
+          </Seccion>
 
-        {/* Planeación de Citas */}
-        <PlaneacionCitas citas={citas} setCitas={setCitas} />
+          {/* Plan de tratamiento (En pantalla: selector con toolbar; En impresión: SOLO SELECCIONADOS) */}
+          <Seccion titulo="Plan de tratamiento">
+            <div className="mb-1 flex items-center justify-between gap-2 border-b border-border/40 pb-1 print:hidden">
+              <span className="text-xs font-medium text-muted-foreground">
+                {plan.length > 0 ? `${plan.length} seleccionados` : ""}
+              </span>
+              <div className="flex items-center gap-1.5">
+                {plan.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleLimpiarPlan}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded border border-input bg-background px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>Limpiar</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <PlanTratamientoCasillas
+              options={PLAN_TRATAMIENTO_OPCIONES}
+              values={plan}
+              onToggle={toggle(plan, setPlan)}
+              subdivisionesProfilaxis={subdivisionesProfilaxis}
+              onToggleSubdivisionProfilaxis={toggleSubdivisionProfilaxis}
+              onSetSubdivisionesProfilaxis={setSubdivisionesProfilaxis}
+              especialidadesInterconsulta={especialidadesInterconsulta}
+              onToggleEspecialidadInterconsulta={toggleEspecialidadInterconsulta}
+              onSetEspecialidadesInterconsulta={setEspecialidadesInterconsulta}
+              soloSeleccionadosEnImpresion={true}
+            />
+
+            <div className={`pt-1.5 print:pt-0.5 ${!val("planTexto") ? "print:hidden" : ""}`}>
+              <AreaTexto
+                rows={2}
+                placeholder=""
+                value={val("planTexto")}
+                onChange={(e) => set("planTexto")(e.target.value)}
+              />
+            </div>
+          </Seccion>
+
+          {/* Planeación de Citas */}
+          <PlaneacionCitas citas={citas} setCitas={setCitas} />
+        </div>
 
         {/* Firma Hoja 2 */}
-        <div className="firma-footer pt-2 text-center print:pt-0.5 print:break-inside-avoid">
+        <div className="firma-footer pt-2 text-center print:pt-0.5 print:break-inside-avoid print:shrink-0">
           <div className="h-8 print:h-8 espacio-firma" />
           <div className="mx-auto mb-1 max-w-sm border-t border-black print:mb-0.5 print:max-w-xs" />
           <p className="text-xs font-semibold text-foreground print:text-[8pt] print:leading-tight">

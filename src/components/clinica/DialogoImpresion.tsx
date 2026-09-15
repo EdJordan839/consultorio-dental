@@ -53,6 +53,16 @@ export function DialogoImpresion({
           Por favor asegúrate de haber llenado y revisado toda la información antes de continuar.
         </p>
 
+        <div className="mt-3 rounded-md border border-border/80 bg-secondary/30 p-2.5 text-xs text-muted-foreground">
+          <p className="font-semibold text-foreground">
+            Tip para impresión limpia (sin URLs ni fechas):
+          </p>
+          <p className="mt-0.5 text-[11px] leading-relaxed">
+            En la ventana de impresión, asegúrate de que la casilla{" "}
+            <strong>"Encabezados y pies de página"</strong> (Headers & Footers) esté desmarcada.
+          </p>
+        </div>
+
         {esInApp && (
           <div className="mt-3 flex items-start gap-2.5 rounded-md border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-900 dark:text-amber-200">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />

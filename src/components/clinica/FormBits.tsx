@@ -54,7 +54,7 @@ export function Texto({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[14px] w-full border-b border-black px-0.5 py-0 text-[7pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[14px] max-h-[16px] w-full border-b border-black px-0.5 py-0 text-[7pt] leading-tight text-black truncate whitespace-nowrap overflow-hidden print:block ${className}`}
       >
         {value ? String(value) : "\u00A0"}
       </div>
@@ -96,7 +96,7 @@ export function TextoNumerico({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[14px] w-full border-b border-black px-0.5 py-0 text-[7pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[14px] max-h-[16px] w-full border-b border-black px-0.5 py-0 text-[7pt] leading-tight text-black truncate whitespace-nowrap overflow-hidden print:block ${className}`}
       >
         {value ? String(value) : "\u00A0"}
       </div>
@@ -131,7 +131,7 @@ export function AreaTexto({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[18px] w-full border-b border-black/80 px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[18px] max-h-[38px] w-full border-b border-black/80 px-0.5 py-0 text-[7.5pt] leading-tight text-black whitespace-pre-wrap break-words overflow-hidden print:block ${className}`}
       >
         {value ? String(value) : ""}
       </div>
@@ -191,7 +191,7 @@ export function AreaTextoCompacta({
         {...props}
       />
       <div
-        className={`hidden min-h-[16px] w-full border-b border-black px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[14px] max-h-[26px] w-full border-b border-black px-0.5 py-0 text-[7.2pt] leading-tight text-black whitespace-pre-wrap break-words overflow-hidden print:block ${className}`}
       >
         {value
           ? String(value)
