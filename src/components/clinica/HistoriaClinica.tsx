@@ -813,9 +813,9 @@ export function HistoriaClinica({
       </div>
 
       {/* Área de firmas con separación amplia y alineación horizontal idéntica en ambas líneas */}
-      <div className="firma-footer grid grid-cols-2 gap-8 pt-6 sm:pt-8 md:pt-10 print:grid-cols-2 print:gap-8 print:pt-2 print:break-inside-avoid print:shrink-0">
+      <div className="firma-footer grid grid-cols-2 gap-8 pt-6 sm:pt-8 md:pt-10 print:grid-cols-2 print:gap-8 print:pt-6 print:mt-4 print:break-inside-avoid print:shrink-0">
         <div className="flex flex-col text-center">
-          <div className="h-12 sm:h-14 print:h-7 espacio-firma" />
+          <div className="h-12 sm:h-14 print:h-12 espacio-firma" />
           <div className="mx-auto mb-1.5 w-4/5 border-t border-black print:mb-0.5 print:w-5/6" />
           <p className="text-xs font-medium text-foreground print:text-[8pt] print:leading-tight">
             {CONSULTORIO.firmaPaciente}
@@ -828,7 +828,7 @@ export function HistoriaClinica({
           </p>
         </div>
         <div className="flex flex-col text-center">
-          <div className="h-12 sm:h-14 print:h-7 espacio-firma" />
+          <div className="h-12 sm:h-14 print:h-12 espacio-firma" />
           <div className="mx-auto mb-1.5 w-4/5 border-t border-black print:mb-0.5 print:w-5/6" />
           <p className="text-xs font-semibold text-foreground print:text-[8pt] print:leading-tight">
             {CONSULTORIO.firmaDoctor}
