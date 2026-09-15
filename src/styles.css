@@ -272,26 +272,59 @@
     page-break-inside: avoid !important;
     break-inside: avoid !important;
     position: relative !important;
+    font-size: 8.5pt !important;
+    line-height: 1.25 !important;
   }
 
-  /* Fila 1: Encabezado */
+  /* Fila 1: Encabezado compacto */
   .hoja-impresion > header {
     grid-row: 1 !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
-  /* Fila 2: Contenido clínico dinámico (1fr) con compresión automática de interlineado y padding */
+  /* Fila 2: Contenido clínico dinámico (1fr) con distribución vertical óptima */
   .cuerpo-clinico {
     grid-row: 2 !important;
     min-height: 0 !important;
     overflow: visible !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: space-between !important;
-    gap: 0.08rem !important;
+    justify-content: flex-start !important;
+    gap: 2px !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+  }
+
+  /* Expansión dinámica para la última sección (Observaciones / Plan) para aprovechar el espacio ganado */
+  .seccion-expandible {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 48px !important;
+  }
+
+  .seccion-expandible > div {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 36px !important;
+  }
+
+  .seccion-expandible .area-expandible {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 36px !important;
+    height: 100% !important;
+  }
+
+  .seccion-expandible .area-expandible > div {
+    flex: 1 1 auto !important;
+    min-height: 36px !important;
+    height: 100% !important;
+    font-size: 8.5pt !important;
+    line-height: 1.35 !important;
   }
 
   /* Fila 3: Sección de firma fija e inamovible como pie de página */
@@ -300,7 +333,7 @@
     width: 100% !important;
     margin-top: auto !important;
     margin-bottom: 0 !important;
-    padding-top: 2px !important;
+    padding-top: 3px !important;
     padding-bottom: 0 !important;
     flex-shrink: 0 !important;
     break-inside: avoid !important;
@@ -308,35 +341,35 @@
     background-color: transparent !important;
   }
 
-  /* Compactación inteligente cuando la hoja contiene texto abundante */
+  /* Compactación inteligente sólo si el texto es excepcionalmente masivo */
   .hoja-impresion.modo-compacto {
-    font-size: 7.2pt !important;
-    line-height: 1.08 !important;
+    font-size: 8pt !important;
+    line-height: 1.15 !important;
   }
 
   .hoja-impresion.modo-compacto section {
-    margin-bottom: 0.04rem !important;
+    margin-bottom: 1.5px !important;
   }
 
   .hoja-impresion.modo-compacto section > div {
-    padding: 0.08rem 0.25rem !important;
+    padding: 1.5px 3px !important;
   }
 
   .hoja-impresion.modo-compacto section > h2 {
-    font-size: 6.8pt !important;
-    padding: 0.05rem 0.25rem !important;
-    line-height: 1.05 !important;
+    font-size: 7.8pt !important;
+    padding: 1px 3px !important;
+    line-height: 1.1 !important;
   }
 
   .hoja-impresion.modo-compacto header {
-    padding: 0.18rem 0.35rem !important;
-    margin-bottom: 0.08rem !important;
+    padding: 2px 4px !important;
+    margin-bottom: 1.5px !important;
   }
 
   .hoja-impresion.modo-compacto header h1,
   .hoja-impresion.modo-compacto header h2 {
-    font-size: 8.5pt !important;
-    line-height: 1.05 !important;
+    font-size: 9.5pt !important;
+    line-height: 1.1 !important;
   }
 
   .hoja-impresion.modo-compacto .espacio-firma {
@@ -361,10 +394,10 @@
     break-after: auto !important;
   }
 
-  /* Espaciado calibrado para PC que aprovecha la hoja completa de forma legible */
+  /* Espaciado mínimo indispensable en secciones intermedias para ganar espacio vertical */
   #area-impresion > * {
-    margin-top: 0.12rem !important;
-    margin-bottom: 0.12rem !important;
+    margin-top: 1.5px !important;
+    margin-bottom: 1.5px !important;
   }
 
   #area-impresion section {
@@ -372,15 +405,15 @@
     border: 1px solid #000 !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
-    margin-bottom: 0.1rem !important;
+    margin-bottom: 2px !important;
   }
 
   #area-impresion section > div {
-    padding: 0.18rem 0.4rem !important;
+    padding: 2px 4px !important;
   }
 
   #area-impresion section > h2 {
-    padding: 0.1rem 0.4rem !important;
+    padding: 1.5px 4px !important;
     font-size: 8.5pt !important;
     font-weight: 700 !important;
     line-height: 1.15 !important;
@@ -388,37 +421,37 @@
   }
 
   #area-impresion header {
-    padding: 0.3rem 0.45rem !important;
+    padding: 2.5px 4px !important;
     border-radius: 2px !important;
     border: 1px solid #000 !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
-    margin-bottom: 0.15rem !important;
+    margin-bottom: 2px !important;
   }
 
   #area-impresion header h1 {
-    font-size: 13pt !important;
+    font-size: 11.5pt !important;
     font-weight: 800 !important;
     line-height: 1.15 !important;
-    margin-bottom: 0.08rem !important;
+    margin-bottom: 1px !important;
   }
 
   #area-impresion .space-y-4 > * + *,
   #area-impresion .space-y-3 > * + *,
   #area-impresion .space-y-2 > * + *,
   #area-impresion .hoja-impresion > * + * {
-    margin-top: 0.14rem !important;
+    margin-top: 2px !important;
   }
 
   .espacio-firma {
-    height: 42px !important;
-    min-height: 42px !important;
+    height: 32px !important;
+    min-height: 32px !important;
     display: block !important;
   }
 
   #area-impresion .pt-8,
   #area-impresion .pt-4 {
-    padding-top: 0.2rem !important;
+    padding-top: 2px !important;
   }
 
   #area-impresion .gap-8 {
@@ -433,9 +466,9 @@
     border-radius: 0 !important;
     background: transparent !important;
     color: #000 !important;
-    padding: 1px 2px !important;
+    padding: 0.5px 2px !important;
     font-size: 8.5pt !important;
-    min-height: 18px !important;
+    min-height: 16px !important;
   }
 
   input[type="radio"],

@@ -634,7 +634,7 @@ export function HistoriaClinica({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-medium leading-tight text-foreground print:text-[6.4pt] print:leading-tight print:text-black">
+                    <span className="text-xs font-medium leading-tight text-foreground print:text-[7.5pt] print:leading-tight print:text-black">
                       {l}
                     </span>
                     <SelectorSiNo value={val(`ap_${l}`)} onChange={set(`ap_${l}`)} />
@@ -644,7 +644,7 @@ export function HistoriaClinica({
                       value={obs}
                       placeholder="Observaciones / medicamentos..."
                       onChange={(e) => set(`apObs_${l}`)(e.target.value)}
-                      className="min-h-[28px] bg-background px-2 py-1 text-xs print:min-h-0 print:py-0 print:text-[6.4pt]"
+                      className="min-h-[28px] bg-background px-2 py-1 text-xs print:min-h-0 print:py-0 print:text-[7.5pt]"
                     />
                   </div>
                 </div>
@@ -661,10 +661,10 @@ export function HistoriaClinica({
             >
               <div className="flex flex-wrap items-center justify-between gap-1.5 sm:flex-nowrap">
                 <div>
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground print:text-[5.8pt]">
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground print:text-[7pt]">
                     {GINECOLOGICO_TITULO}
                   </span>
-                  <span className="text-xs font-medium leading-tight text-foreground print:text-[6.4pt] print:leading-tight print:text-black">
+                  <span className="text-xs font-medium leading-tight text-foreground print:text-[7.5pt] print:leading-tight print:text-black">
                     {GINECOLOGICO_PREGUNTA}
                   </span>
                 </div>
@@ -681,7 +681,7 @@ export function HistoriaClinica({
                   value={val("ginecoObs")}
                   placeholder="Observaciones..."
                   onChange={(e) => set("ginecoObs")(e.target.value)}
-                  className="min-h-[28px] bg-background px-2 py-1 text-xs print:min-h-0 print:py-0 print:text-[6.4pt]"
+                  className="min-h-[28px] bg-background px-2 py-1 text-xs print:min-h-0 print:py-0 print:text-[7.5pt]"
                 />
               </div>
             </div>
@@ -753,7 +753,7 @@ export function HistoriaClinica({
                           : "border-border/60 bg-secondary/10 hover:border-border"
                       }`}
                     >
-                      <span className="text-xs font-medium leading-tight text-foreground print:text-[5.9pt] print:leading-tight print:text-black">
+                      <span className="text-xs font-medium leading-tight text-foreground print:text-[7.5pt] print:leading-tight print:text-black">
                         {l}
                       </span>
                       <SelectorSiNo value={val(`enf_${l}`)} onChange={set(`enf_${l}`)} />
@@ -763,14 +763,14 @@ export function HistoriaClinica({
                 {i === 2 && (
                   <>
                     <div className="flex items-center gap-1.5 rounded-md border border-border/60 bg-secondary/10 px-2 py-0.5 text-xs print:rounded-none print:border-none print:border-b print:border-black/20 print:px-0.5 print:py-[0.5px]">
-                      <span className="text-xs font-medium leading-tight text-foreground print:text-[5.9pt] print:shrink-0 print:leading-tight print:text-black">
+                      <span className="text-xs font-medium leading-tight text-foreground print:text-[7.5pt] print:shrink-0 print:leading-tight print:text-black">
                         {OTRA_LABEL}
                       </span>
                       <Texto
                         value={val("otra")}
                         placeholder="Especifique..."
                         onChange={(e) => set("otra")(e.target.value)}
-                        className="h-7 text-xs print:h-auto print:text-[5.9pt]"
+                        className="h-7 text-xs print:h-auto print:text-[7.5pt]"
                       />
                     </div>
                     <div
@@ -780,7 +780,7 @@ export function HistoriaClinica({
                           : "border-border/60 bg-secondary/10 hover:border-border"
                       }`}
                     >
-                      <span className="text-xs font-medium leading-tight text-foreground print:text-[5.9pt] print:leading-tight print:text-black">
+                      <span className="text-xs font-medium leading-tight text-foreground print:text-[7.5pt] print:leading-tight print:text-black">
                         {PUEDE_SER_RECOSTADO}
                       </span>
                       <SelectorSiNo
@@ -800,13 +800,17 @@ export function HistoriaClinica({
           </div>
         </Seccion>
 
-        <Seccion titulo="Observaciones">
+        <Seccion
+          titulo="Observaciones"
+          className="seccion-expandible"
+          contentClassName="flex-1 flex flex-col p-2 sm:p-2.5 print:p-1"
+        >
           <AreaTextoCompacta
             rows={1}
             value={val("observaciones")}
             onChange={(e) => set("observaciones")(e.target.value)}
             limiteSugerido={250}
-            className="min-h-[32px] print:min-h-[12px]"
+            className="min-h-[32px] print:min-h-[36px]"
           />
         </Seccion>
       </div>

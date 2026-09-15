@@ -1,12 +1,24 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-export function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
+export function Seccion({
+  titulo,
+  children,
+  className = "",
+  contentClassName = "",
+}: {
+  titulo: string;
+  children: ReactNode;
+  className?: string;
+  contentClassName?: string;
+}) {
   return (
-    <section className="rounded-md border border-border bg-card shadow-xs print:rounded-none print:border-black print:break-inside-avoid print:shadow-none">
-      <h2 className="rounded-t-md border-b border-border bg-secondary/80 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-secondary-foreground print:px-1.5 print:py-0.5 print:text-[7pt]">
+    <section
+      className={`rounded-md border border-border bg-card shadow-xs print:rounded-none print:border-black print:break-inside-avoid print:shadow-none ${className}`}
+    >
+      <h2 className="rounded-t-md border-b border-border bg-secondary/80 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-secondary-foreground print:px-1.5 print:py-0.5 print:text-[8pt] print:leading-tight">
         {titulo}
       </h2>
-      <div className="space-y-1.5 p-2 sm:p-2.5 print:p-1">{children}</div>
+      <div className={`space-y-1.5 p-2 sm:p-2.5 print:p-1 ${contentClassName}`}>{children}</div>
     </section>
   );
 }
@@ -22,7 +34,7 @@ export function Campo({
 }) {
   return (
     <div className={`flex flex-col gap-0.5 print:gap-0 ${className}`}>
-      <span className="text-xs font-medium text-muted-foreground print:text-[7pt] print:font-semibold print:leading-tight print:text-black">
+      <span className="text-xs font-medium text-muted-foreground print:text-[7.8pt] print:font-semibold print:leading-tight print:text-black">
         {label}
       </span>
       {children}
@@ -54,7 +66,7 @@ export function Texto({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[14px] max-h-[16px] w-full border-b border-black px-0.5 py-0 text-[7pt] leading-tight text-black truncate whitespace-nowrap overflow-hidden print:block ${className}`}
+        className={`hidden min-h-[16px] max-h-[18px] w-full border-b border-black px-0.5 py-0 text-[8.5pt] leading-tight text-black truncate whitespace-nowrap overflow-hidden print:block ${className}`}
       >
         {value ? String(value) : "\u00A0"}
       </div>
@@ -96,7 +108,7 @@ export function TextoNumerico({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[14px] max-h-[16px] w-full border-b border-black px-0.5 py-0 text-[7pt] leading-tight text-black truncate whitespace-nowrap overflow-hidden print:block ${className}`}
+        className={`hidden min-h-[16px] max-h-[18px] w-full border-b border-black px-0.5 py-0 text-[8.5pt] leading-tight text-black truncate whitespace-nowrap overflow-hidden print:block ${className}`}
       >
         {value ? String(value) : "\u00A0"}
       </div>
@@ -123,10 +135,9 @@ export function AreaTexto({
 }) {
   const strVal = value ? String(value) : "";
   const esLargo = strVal.length > limiteSugerido;
-  const esMuyLargo = strVal.length > limiteSugerido * 1.8;
 
   return (
-    <div className="w-full">
+    <div className="w-full area-expandible">
       <textarea
         rows={rows}
         autoComplete={autoComplete}
@@ -165,11 +176,7 @@ export function AreaTexto({
       )}
       <div
         className={`hidden w-full border-b border-black/80 px-0.5 py-0 ${
-          esMuyLargo
-            ? "text-[6.2pt] leading-[1.04]"
-            : esLargo
-              ? "text-[6.8pt] leading-[1.08]"
-              : "text-[7.2pt] leading-tight"
+          esLargo ? "text-[8pt] leading-tight" : "text-[8.5pt] leading-normal"
         } text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
         {strVal || ""}
@@ -217,7 +224,7 @@ export function AreaTextoCompacta({
   const esLargo = limiteSugerido ? strVal.length > limiteSugerido : strVal.length > 200;
 
   return (
-    <div className="w-full">
+    <div className="w-full area-expandible">
       <textarea
         ref={textareaRef}
         rows={rows}
@@ -242,8 +249,8 @@ export function AreaTextoCompacta({
         </div>
       )}
       <div
-        className={`hidden min-h-[14px] w-full border-b border-black px-0.5 py-0 ${
-          esLargo ? "text-[6.5pt] leading-[1.06]" : "text-[7.2pt] leading-tight"
+        className={`hidden min-h-[16px] w-full border-b border-black px-0.5 py-0 ${
+          esLargo ? "text-[8pt] leading-tight" : "text-[8.5pt] leading-normal"
         } text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
         {strVal ? strVal : mostrarPlaceholderEnImpresion && placeholder ? placeholder : "\u00A0"}
@@ -280,7 +287,7 @@ export function Lista({
         ))}
       </select>
       <div
-        className={`hidden min-h-[16px] w-full border-b border-black px-0.5 py-0.5 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[16px] max-h-[18px] w-full border-b border-black px-0.5 py-0 text-[8.5pt] leading-tight text-black truncate whitespace-nowrap overflow-hidden print:block ${className}`}
       >
         {value ? String(value) : "\u00A0"}
       </div>
