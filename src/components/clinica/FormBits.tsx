@@ -1,24 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-export function Seccion({
-  titulo,
-  children,
-  className = "",
-  contentClassName = "",
-}: {
-  titulo: string;
-  children: ReactNode;
-  className?: string;
-  contentClassName?: string;
-}) {
+export function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <section
-      className={`rounded-md border border-border bg-card shadow-xs print:rounded-none print:border-black print:break-inside-avoid print:shadow-none ${className}`}
-    >
-      <h2 className="rounded-t-md border-b border-border bg-secondary/80 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-secondary-foreground print:px-2 print:py-0.5 print:text-[11pt] print:leading-tight">
+    <section className="rounded-md border border-border bg-card shadow-xs print:rounded-none print:border-black print:break-inside-avoid print:shadow-none">
+      <h2 className="rounded-t-md border-b border-border bg-secondary/80 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-secondary-foreground print:px-1.5 print:py-0.5 print:text-[7pt]">
         {titulo}
       </h2>
-      <div className={`space-y-1.5 p-2 sm:p-2.5 print:p-1.5 ${contentClassName}`}>{children}</div>
+      <div className="space-y-1.5 p-2 sm:p-2.5 print:p-1">{children}</div>
     </section>
   );
 }
@@ -34,7 +22,7 @@ export function Campo({
 }) {
   return (
     <div className={`flex flex-col gap-0.5 print:gap-0 ${className}`}>
-      <span className="text-xs font-medium text-muted-foreground print:text-[9.5pt] print:font-semibold print:leading-tight print:text-black">
+      <span className="text-xs font-medium text-muted-foreground print:text-[7pt] print:font-semibold print:leading-tight print:text-black">
         {label}
       </span>
       {children}
@@ -66,7 +54,7 @@ export function Texto({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[17px] w-full border-b border-black px-0.5 py-0 text-[9.5pt] leading-tight text-black truncate whitespace-nowrap overflow-hidden print:block ${className}`}
+        className={`hidden min-h-[14px] max-h-[16px] w-full border-b border-black px-0.5 py-0 text-[7pt] leading-tight text-black truncate whitespace-nowrap overflow-hidden print:block ${className}`}
       >
         {value ? String(value) : "\u00A0"}
       </div>
@@ -108,7 +96,7 @@ export function TextoNumerico({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
-        className={`hidden min-h-[17px] w-full border-b border-black px-0.5 py-0 text-[9.5pt] leading-tight text-black truncate whitespace-nowrap overflow-hidden print:block ${className}`}
+        className={`hidden min-h-[14px] max-h-[16px] w-full border-b border-black px-0.5 py-0 text-[7pt] leading-tight text-black truncate whitespace-nowrap overflow-hidden print:block ${className}`}
       >
         {value ? String(value) : "\u00A0"}
       </div>
@@ -135,9 +123,10 @@ export function AreaTexto({
 }) {
   const strVal = value ? String(value) : "";
   const esLargo = strVal.length > limiteSugerido;
+  const esMuyLargo = strVal.length > limiteSugerido * 1.8;
 
   return (
-    <div className="w-full area-expandible">
+    <div className="w-full">
       <textarea
         rows={rows}
         autoComplete={autoComplete}
@@ -175,7 +164,13 @@ export function AreaTexto({
         </div>
       )}
       <div
-        className={`hidden w-full border-b border-black/80 px-0.5 py-0 text-[9.5pt] leading-normal text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden w-full border-b border-black/80 px-0.5 py-0 ${
+          esMuyLargo
+            ? "text-[6.2pt] leading-[1.04]"
+            : esLargo
+              ? "text-[6.8pt] leading-[1.08]"
+              : "text-[7.2pt] leading-tight"
+        } text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
         {strVal || ""}
       </div>
@@ -222,7 +217,7 @@ export function AreaTextoCompacta({
   const esLargo = limiteSugerido ? strVal.length > limiteSugerido : strVal.length > 200;
 
   return (
-    <div className="w-full area-expandible">
+    <div className="w-full">
       <textarea
         ref={textareaRef}
         rows={rows}
@@ -247,7 +242,9 @@ export function AreaTextoCompacta({
         </div>
       )}
       <div
-        className={`hidden min-h-[17px] w-full border-b border-black px-0.5 py-0 text-[9.5pt] leading-normal text-black whitespace-pre-wrap break-words print:block ${className}`}
+        className={`hidden min-h-[14px] w-full border-b border-black px-0.5 py-0 ${
+          esLargo ? "text-[6.5pt] leading-[1.06]" : "text-[7.2pt] leading-tight"
+        } text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
         {strVal ? strVal : mostrarPlaceholderEnImpresion && placeholder ? placeholder : "\u00A0"}
       </div>
@@ -283,7 +280,7 @@ export function Lista({
         ))}
       </select>
       <div
-        className={`hidden min-h-[17px] w-full border-b border-black px-0.5 py-0 text-[9.5pt] leading-tight text-black truncate whitespace-nowrap overflow-hidden print:block ${className}`}
+        className={`hidden min-h-[16px] w-full border-b border-black px-0.5 py-0.5 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
         {value ? String(value) : "\u00A0"}
       </div>
@@ -306,7 +303,7 @@ export function SelectorSiNo({
 }) {
   return (
     <div
-      className={`inline-flex shrink-0 select-none items-center rounded-md border border-input bg-background/90 p-0.5 shadow-xs touch-manipulation print:border-none print:bg-transparent print:p-0 print:gap-1.5 ${className}`}
+      className={`inline-flex shrink-0 select-none items-center rounded-md border border-input bg-background/90 p-0.5 shadow-xs touch-manipulation print:border-none print:bg-transparent print:p-0 print:gap-1 ${className}`}
     >
       <button
         type="button"
@@ -315,7 +312,7 @@ export function SelectorSiNo({
           value === "Si"
             ? `${colorSi} print:border print:border-black print:bg-black print:text-white print:font-bold`
             : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-300 print:text-neutral-400"
-        } print:px-2 print:py-0.5 print:text-[8.5pt]`}
+        } print:px-1.5 print:py-0 print:text-[6.2pt]`}
       >
         {value === "Si" ? "✓ Sí" : "Sí"}
       </button>
@@ -326,7 +323,7 @@ export function SelectorSiNo({
           value === "No"
             ? `${colorNo} print:border print:border-black print:bg-neutral-200 print:text-black print:font-bold`
             : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-300 print:text-neutral-400"
-        } print:px-2 print:py-0.5 print:text-[8.5pt]`}
+        } print:px-1.5 print:py-0 print:text-[6.2pt]`}
       >
         {value === "No" ? "✓ No" : "No"}
       </button>
@@ -345,7 +342,7 @@ export function SelectorSiNoNA({
 }) {
   return (
     <div
-      className={`inline-flex shrink-0 select-none items-center rounded-md border border-input bg-background/90 p-0.5 shadow-xs touch-manipulation print:border-none print:bg-transparent print:p-0 print:gap-1.5 ${className}`}
+      className={`inline-flex shrink-0 select-none items-center rounded-md border border-input bg-background/90 p-0.5 shadow-xs touch-manipulation print:border-none print:bg-transparent print:p-0 print:gap-1 ${className}`}
     >
       <button
         type="button"
@@ -354,7 +351,7 @@ export function SelectorSiNoNA({
           value === "Si"
             ? "bg-orange-500 text-white font-bold shadow-xs hover:bg-orange-600 print:border print:border-black print:bg-black print:text-white print:font-bold"
             : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-300 print:text-neutral-400"
-        } print:px-1.5 print:py-0.5 print:text-[8.5pt]`}
+        } print:px-1 print:py-0 print:text-[6pt]`}
       >
         {value === "Si" ? "✓ Sí" : "Sí"}
       </button>
@@ -365,7 +362,7 @@ export function SelectorSiNoNA({
           value === "No"
             ? "bg-emerald-600 text-white font-bold shadow-xs hover:bg-emerald-700 print:border print:border-black print:bg-neutral-200 print:text-black print:font-bold"
             : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-300 print:text-neutral-400"
-        } print:px-1.5 print:py-0.5 print:text-[8.5pt]`}
+        } print:px-1 print:py-0 print:text-[6pt]`}
       >
         {value === "No" ? "✓ No" : "No"}
       </button>
@@ -376,7 +373,7 @@ export function SelectorSiNoNA({
           value === "N/A"
             ? "bg-slate-700 text-white font-bold shadow-xs hover:bg-slate-800 print:border print:border-black print:bg-neutral-300 print:text-black print:font-bold"
             : "text-muted-foreground hover:bg-accent hover:text-foreground print:border print:border-neutral-300 print:text-neutral-400"
-        } print:px-1.5 print:py-0.5 print:text-[8.5pt]`}
+        } print:px-1 print:py-0 print:text-[6pt]`}
       >
         {value === "N/A" ? "✓ N/A" : "N/A"}
       </button>
@@ -396,13 +393,13 @@ export function Opciones({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 print:flex-nowrap print:gap-x-2 print:gap-y-0 print:shrink-0">
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 print:flex-nowrap print:gap-x-1.5 print:gap-y-0 print:shrink-0">
       {options.map((o) => {
         const seleccionado = value === o;
         return (
           <label
             key={o}
-            className="flex cursor-pointer select-none items-center gap-1 text-xs text-foreground touch-manipulation print:gap-1 print:text-[9.5pt] print:leading-tight"
+            className="flex cursor-pointer select-none items-center gap-1 text-xs text-foreground touch-manipulation print:gap-0.5 print:text-[6.8pt] print:leading-tight"
           >
             <input
               type="radio"
@@ -413,7 +410,7 @@ export function Opciones({
             />
             {/* Indicador visual de impresión: círculo completamente negro sólido */}
             <span
-              className={`hidden h-2.5 w-2.5 shrink-0 rounded-full border border-black print:inline-flex ${
+              className={`hidden h-2 w-2 shrink-0 rounded-full border border-black print:inline-flex ${
                 seleccionado ? "bg-black" : "bg-white"
               }`}
             />
@@ -441,8 +438,8 @@ export function FilaOpciones({
   extra?: ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-1 items-center gap-1 border-b border-border/50 py-1 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-2.5 print:grid-cols-[1fr_auto] print:gap-1.5 print:border-border/30 print:py-0.5">
-      <span className="text-xs sm:text-sm font-medium text-foreground print:text-[9.5pt] print:leading-tight">
+    <div className="grid grid-cols-1 items-center gap-1 border-b border-border/50 py-1 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-2.5 print:grid-cols-[1fr_auto] print:gap-1 print:border-border/30 print:py-[1px]">
+      <span className="text-xs sm:text-sm font-medium text-foreground print:text-[6.8pt] print:leading-tight">
         {label}
       </span>
       <Opciones name={name} options={options} value={value} onChange={onChange} />
@@ -518,10 +515,10 @@ export function CasillasMultiples({
       <div className="hidden print:block">
         {soloSeleccionadosEnImpresion ? (
           seleccionados.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[9.5pt] leading-tight text-black">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[7.2pt] leading-tight text-black">
               {seleccionados.map((o) => (
                 <span key={o} className="inline-flex items-center gap-1 font-bold">
-                  <span className="inline-flex h-3 w-3 shrink-0 items-center justify-center rounded-xs bg-black text-[7pt] font-black leading-none text-white">
+                  <span className="inline-flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-xs bg-black text-[5.5pt] font-black leading-none text-white">
                     ✓
                   </span>
                   <span>{o}</span>
@@ -529,19 +526,19 @@ export function CasillasMultiples({
               ))}
             </div>
           ) : (
-            <div className="text-[9pt] italic text-black/60">(Sin casillas seleccionadas)</div>
+            <div className="text-[7pt] italic text-black/60">(Sin casillas seleccionadas)</div>
           )
         ) : (
-          <div className="grid grid-cols-2 gap-x-2.5 gap-y-1 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 sm:grid-cols-3">
             {options.map((o) => {
               const checked = values.includes(o);
               return (
                 <label
                   key={o}
-                  className="flex items-center gap-1.5 text-[9.5pt] leading-tight text-black"
+                  className="flex items-center gap-1 text-[6.8pt] leading-tight text-black"
                 >
                   <span
-                    className={`inline-flex h-3 w-3 shrink-0 items-center justify-center rounded-xs border border-black text-[7pt] font-black leading-none ${
+                    className={`inline-flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-xs border border-black text-[5.5pt] font-black leading-none ${
                       checked ? "bg-black font-bold text-white" : "bg-white"
                     }`}
                   >
@@ -708,7 +705,7 @@ export function SelectorFechaNacimiento({
       </div>
 
       {/* Vista de impresión: texto limpio y perfectamente encuadrado con la misma línea y tipografía */}
-      <div className="hidden min-h-[17px] w-full border-b border-black/80 px-0.5 py-0 text-[9.5pt] leading-tight text-black whitespace-pre-wrap break-words print:block">
+      <div className="hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0 text-[7.8pt] leading-tight text-black whitespace-pre-wrap break-words print:block">
         {textoImpresion}
       </div>
     </div>
