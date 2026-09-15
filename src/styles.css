@@ -217,7 +217,7 @@
     font-size: 8.5pt;
     line-height: 1.25;
     width: 100% !important;
-    height: 100% !important;
+    height: auto !important;
     min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -228,18 +228,20 @@
   #marco-impresion {
     width: 100%;
     max-width: none;
-    margin: 0;
-    padding: 0;
-    height: auto;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
     overflow: visible;
   }
 
   #area-impresion {
     width: 100%;
     max-width: none;
-    height: auto;
-    margin: 0 auto;
-    padding: 0;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
     overflow: visible;
     transform: none;
     zoom: 1 !important; /* Escala normal 100% en PC para aprovechar bien la hoja */
@@ -257,13 +259,14 @@
     border: none !important;
   }
 
-  /* Cada hoja clínica impresa es una página física autónoma con CSS Grid estricto de 3 filas */
+  /* Cada hoja clínica impresa es una página física autónoma con CSS Grid estricto */
   .hoja-impresion {
-    display: grid !important;
-    grid-template-rows: auto 1fr auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
     width: 100% !important;
     max-width: 100% !important;
-    min-height: 260mm !important;
+    min-height: 0 !important;
     height: auto !important;
     box-sizing: border-box !important;
     padding: 0 !important;
@@ -276,35 +279,36 @@
 
   /* Fila 1: Encabezado */
   .hoja-impresion > header {
-    grid-row: 1 !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+    flex-shrink: 0 !important;
   }
 
-  /* Fila 2: Contenido clínico dinámico (1fr) con compresión automática de interlineado y padding */
+  /* Fila 2: Contenido clínico dinámico con compresión automática de interlineado y padding */
   .cuerpo-clinico {
-    grid-row: 2 !important;
     min-height: 0 !important;
     overflow: visible !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: space-between !important;
+    justify-content: flex-start !important;
     gap: 0.08rem !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+    flex-grow: 1 !important;
   }
 
   /* Fila 3: Sección de firma fija e inamovible como pie de página */
   .firma-footer {
-    grid-row: 3 !important;
     width: 100% !important;
     margin-top: auto !important;
     margin-bottom: 0 !important;
-    padding-top: 2px !important;
+    padding-top: 4px !important;
     padding-bottom: 0 !important;
     flex-shrink: 0 !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
     background-color: transparent !important;
   }
 
@@ -340,8 +344,8 @@
   }
 
   .hoja-impresion.modo-compacto .espacio-firma {
-    height: 24px !important;
-    min-height: 24px !important;
+    height: 22px !important;
+    min-height: 22px !important;
   }
 
   /* Saltos de página controlados y limpios sin páginas en blanco intermedias */
@@ -356,6 +360,7 @@
   }
 
   .hoja-2,
+  .hoja-hc,
   .hoja-impresion:last-child {
     page-break-after: auto !important;
     break-after: auto !important;
@@ -363,8 +368,12 @@
 
   /* Espaciado calibrado para PC que aprovecha la hoja completa de forma legible */
   #area-impresion > * {
-    margin-top: 0.12rem !important;
-    margin-bottom: 0.12rem !important;
+    margin-top: 0.08rem !important;
+    margin-bottom: 0.08rem !important;
+  }
+
+  #area-impresion > *:last-child {
+    margin-bottom: 0 !important;
   }
 
   #area-impresion section {
@@ -372,47 +381,47 @@
     border: 1px solid #000 !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
-    margin-bottom: 0.1rem !important;
+    margin-bottom: 0.08rem !important;
   }
 
   #area-impresion section > div {
-    padding: 0.18rem 0.4rem !important;
+    padding: 0.14rem 0.35rem !important;
   }
 
   #area-impresion section > h2 {
-    padding: 0.1rem 0.4rem !important;
-    font-size: 8.5pt !important;
+    padding: 0.08rem 0.35rem !important;
+    font-size: 8.2pt !important;
     font-weight: 700 !important;
     line-height: 1.15 !important;
     letter-spacing: 0.02em !important;
   }
 
   #area-impresion header {
-    padding: 0.3rem 0.45rem !important;
+    padding: 0.25rem 0.4rem !important;
     border-radius: 2px !important;
     border: 1px solid #000 !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
-    margin-bottom: 0.15rem !important;
+    margin-bottom: 0.1rem !important;
   }
 
   #area-impresion header h1 {
-    font-size: 13pt !important;
+    font-size: 12.5pt !important;
     font-weight: 800 !important;
     line-height: 1.15 !important;
-    margin-bottom: 0.08rem !important;
+    margin-bottom: 0.06rem !important;
   }
 
   #area-impresion .space-y-4 > * + *,
   #area-impresion .space-y-3 > * + *,
   #area-impresion .space-y-2 > * + *,
   #area-impresion .hoja-impresion > * + * {
-    margin-top: 0.14rem !important;
+    margin-top: 0.08rem !important;
   }
 
   .espacio-firma {
-    height: 42px !important;
-    min-height: 42px !important;
+    height: 36px !important;
+    min-height: 36px !important;
     display: block !important;
   }
 
