@@ -125,6 +125,8 @@ export function Exploracion({
     }
     if (gruposPorCodigo["Atr"]?.length || gruposPorCodigo["Desg"]?.length) {
       diagnosticosParaMarcar.push("Atr = Atrición");
+    }
+    if (gruposPorCodigo["Brux"]?.length) {
       diagnosticosParaMarcar.push("Brux = Bruxismo");
     }
     if (gruposPorCodigo["Abf"]?.length) diagnosticosParaMarcar.push("Abf = Abfracción");
@@ -337,12 +339,48 @@ export function Exploracion({
     });
   };
 
+  // Cálculo de densidad de contenido para advertencias visuales y modo compacto de impresión
+  const longitudDiagTexto = val("diagnosticoTexto")?.length || 0;
+  const longitudNotasExploracion =
+    (val("tb_obs")?.length || 0) + (val("td_obs")?.length || 0) + (val("atm_obs")?.length || 0);
+  const totalScoreHoja1 = diagnostico.length * 18 + longitudDiagTexto + longitudNotasExploracion;
+  const hoja1Densa = totalScoreHoja1 > 280 || longitudDiagTexto > 200 || diagnostico.length > 7;
+
+  const longitudPlanTexto = val("planTexto")?.length || 0;
+  const totalScoreHoja2 = plan.length * 20 + longitudPlanTexto + citas.length * 40;
+  const hoja2Densa = totalScoreHoja2 > 280 || longitudPlanTexto > 200 || citas.length > 3;
+
   return (
     <div className="space-y-6 print:space-y-0">
       {/* ========================================================================= */}
       {/* ===================== HOJA 1: EXPLORACIÓN Y DIAGNÓSTICO ================= */}
       {/* ========================================================================= */}
-      <div className="hoja-impresion hoja-1 space-y-2.5 print:space-y-1">
+      <div
+        className={`hoja-impresion hoja-1 space-y-2.5 print:space-y-1 ${
+          hoja1Densa ? "modo-compacto" : ""
+        }`}
+      >
+        {hoja1Densa && (
+          <div className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-900 dark:text-amber-200 print:hidden">
+            <span className="font-bold text-base leading-none text-amber-600 dark:text-amber-400">
+              ⚠️
+            </span>
+            <div className="flex-1">
+              <p className="font-semibold">
+                Aviso de extensión en Hoja 1 (Exploración y Diagnóstico)
+              </p>
+              <p className="mt-0.5 text-[11px] leading-relaxed">
+                Has registrado suficiente contenido (
+                {diagnostico.length > 0 ? `${diagnostico.length} diagnósticos` : ""}
+                {longitudDiagTexto > 0 ? ` y ${longitudDiagTexto} caracteres en notas` : ""}). Al
+                imprimir se aplicará compactación automática de interlineado y padding para que
+                quepa en 1 sola hoja Carta sin recortarse. Te sugerimos resumir si deseas mayor
+                holgura visual.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Encabezado Hoja 1 */}
         <header className="rounded-md border border-border bg-card p-2.5 sm:p-3 shadow-xs print:rounded-none print:border-black print:p-1.5 print:break-inside-avoid print:shadow-none">
           <h1 className="text-center text-lg sm:text-xl font-bold tracking-wide text-foreground print:text-[10pt] print:leading-tight">
@@ -543,7 +581,31 @@ export function Exploracion({
       {/* ========================================================================= */}
       {/* ============ HOJA 2: TRATAMIENTOS Y PLANEACIÓN DE CITAS ================= */}
       {/* ========================================================================= */}
-      <div className="hoja-impresion hoja-2 space-y-2.5 print:space-y-1">
+      <div
+        className={`hoja-impresion hoja-2 space-y-2.5 print:space-y-1 ${
+          hoja2Densa ? "modo-compacto" : ""
+        }`}
+      >
+        {hoja2Densa && (
+          <div className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-900 dark:text-amber-200 print:hidden">
+            <span className="font-bold text-base leading-none text-amber-600 dark:text-amber-400">
+              ⚠️
+            </span>
+            <div className="flex-1">
+              <p className="font-semibold">
+                Aviso de extensión en Hoja 2 (Plan de Tratamiento y Citas)
+              </p>
+              <p className="mt-0.5 text-[11px] leading-relaxed">
+                Has seleccionado {plan.length > 0 ? `${plan.length} tratamientos` : ""}
+                {citas.length > 0 ? ` y ${citas.length} citas programadas` : ""}
+                {longitudPlanTexto > 0 ? ` con ${longitudPlanTexto} caracteres en notas` : ""}. Se
+                aplicará compactación automática de interlineado y padding para que todo quepa sin
+                desbordar la hoja Carta.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Encabezado Hoja 2 */}
         <header className="rounded-md border border-border bg-card p-2.5 sm:p-3 shadow-xs print:rounded-none print:border-black print:p-1.5 print:break-inside-avoid print:shadow-none">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">

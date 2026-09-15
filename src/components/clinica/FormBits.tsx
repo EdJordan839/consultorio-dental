@@ -114,10 +114,19 @@ export function AreaTexto({
   value = "",
   onChange,
   placeholder = "",
+  limiteSugerido = 250,
+  mostrarAvisoLimite = true,
   ...props
-}: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+}: React.TextareaHTMLAttributes<HTMLTextAreaElement> & {
+  limiteSugerido?: number;
+  mostrarAvisoLimite?: boolean;
+}) {
+  const strVal = value ? String(value) : "";
+  const esLargo = strVal.length > limiteSugerido;
+  const esMuyLargo = strVal.length > limiteSugerido * 1.8;
+
   return (
-    <>
+    <div className="w-full">
       <textarea
         rows={rows}
         autoComplete={autoComplete}
@@ -130,12 +139,42 @@ export function AreaTexto({
         {...props}
         className={`${inputBase} print:hidden ${className}`}
       />
+      {mostrarAvisoLimite && (
+        <div className="mt-1 print:hidden">
+          {esLargo ? (
+            <div className="flex items-start gap-1.5 rounded bg-amber-500/10 px-2 py-1 text-[11px] text-amber-800 dark:text-amber-300 border border-amber-500/20">
+              <span className="shrink-0 font-bold">⚠️</span>
+              <div className="flex-1">
+                <p className="font-semibold leading-tight">
+                  Texto extenso ({strVal.length}/{limiteSugerido} caracteres sugeridos)
+                </p>
+                <p className="text-[10px] leading-tight text-amber-700/90 dark:text-amber-400/90">
+                  Para que quepa en 1 sola hoja carta sin recortarse, se compactará automáticamente
+                  al imprimir. Te sugerimos resumir los puntos clave.
+                </p>
+              </div>
+            </div>
+          ) : strVal.length > 0 ? (
+            <div className="flex justify-end text-[10px] text-muted-foreground">
+              <span>
+                {strVal.length}/{limiteSugerido} caracteres (extensión óptima)
+              </span>
+            </div>
+          ) : null}
+        </div>
+      )}
       <div
-        className={`hidden min-h-[18px] max-h-[38px] w-full border-b border-black/80 px-0.5 py-0 text-[7.5pt] leading-tight text-black whitespace-pre-wrap break-words overflow-hidden print:block ${className}`}
+        className={`hidden w-full border-b border-black/80 px-0.5 py-0 ${
+          esMuyLargo
+            ? "text-[6.2pt] leading-[1.04]"
+            : esLargo
+              ? "text-[6.8pt] leading-[1.08]"
+              : "text-[7.2pt] leading-tight"
+        } text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
-        {value ? String(value) : ""}
+        {strVal || ""}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -151,9 +190,11 @@ export function AreaTextoCompacta({
   onChange,
   placeholder = "",
   mostrarPlaceholderEnImpresion = false,
+  limiteSugerido,
   ...props
 }: React.TextareaHTMLAttributes<HTMLTextAreaElement> & {
   mostrarPlaceholderEnImpresion?: boolean;
+  limiteSugerido?: number;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -172,8 +213,11 @@ export function AreaTextoCompacta({
     ajustarAltura();
   }, [value]);
 
+  const strVal = value ? String(value) : "";
+  const esLargo = limiteSugerido ? strVal.length > limiteSugerido : strVal.length > 200;
+
   return (
-    <>
+    <div className="w-full">
       <textarea
         ref={textareaRef}
         rows={rows}
@@ -190,16 +234,21 @@ export function AreaTextoCompacta({
         className={`${inputBase} min-h-[34px] resize-none overflow-hidden py-1.5 leading-snug break-words print:hidden ${className}`}
         {...props}
       />
+      {limiteSugerido && esLargo && (
+        <div className="mt-1 flex items-center gap-1 rounded bg-amber-500/10 px-1.5 py-0.5 text-[10.5px] text-amber-800 dark:text-amber-300 border border-amber-500/20 print:hidden">
+          <span>
+            ⚠️ Nota extensa ({strVal.length}/{limiteSugerido} car.)
+          </span>
+        </div>
+      )}
       <div
-        className={`hidden min-h-[14px] max-h-[26px] w-full border-b border-black px-0.5 py-0 text-[7.2pt] leading-tight text-black whitespace-pre-wrap break-words overflow-hidden print:block ${className}`}
+        className={`hidden min-h-[14px] w-full border-b border-black px-0.5 py-0 ${
+          esLargo ? "text-[6.5pt] leading-[1.06]" : "text-[7.2pt] leading-tight"
+        } text-black whitespace-pre-wrap break-words print:block ${className}`}
       >
-        {value
-          ? String(value)
-          : mostrarPlaceholderEnImpresion && placeholder
-            ? placeholder
-            : "\u00A0"}
+        {strVal ? strVal : mostrarPlaceholderEnImpresion && placeholder ? placeholder : "\u00A0"}
       </div>
-    </>
+    </div>
   );
 }
 

@@ -296,8 +296,39 @@ export function HistoriaClinica({
       ? `Alergia a medicamento: ${val(`apObs_${ALERGIA}`).trim()}`
       : "";
 
+  // Detección de densidad para advertencias visuales y modo compacto de impresión
+  const longitudObservaciones = val("observaciones")?.length || 0;
+  const longitudMotivo = val("motivo")?.length || 0;
+  const longitudAlergias = val("alergias")?.length || 0;
+  const longitudObsPatologicos = Object.keys(campos)
+    .filter((k) => k.startsWith("apObs_"))
+    .reduce((acc, k) => acc + (campos[k]?.length || 0), 0);
+  const totalScoreHC =
+    longitudObservaciones + longitudMotivo + longitudAlergias + longitudObsPatologicos;
+  const hcDensa = totalScoreHC > 280 || longitudObservaciones > 200;
+
   return (
-    <div className="hoja-impresion hoja-hc space-y-2.5 print:space-y-[1px]">
+    <div
+      className={`hoja-impresion hoja-hc space-y-2.5 print:space-y-[1px] ${
+        hcDensa ? "modo-compacto" : ""
+      }`}
+    >
+      {hcDensa && (
+        <div className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-900 dark:text-amber-200 print:hidden">
+          <span className="font-bold text-base leading-none text-amber-600 dark:text-amber-400">
+            ⚠️
+          </span>
+          <div className="flex-1">
+            <p className="font-semibold">Aviso de extensión en Historia Clínica</p>
+            <p className="mt-0.5 text-[11px] leading-relaxed">
+              Has ingresado observaciones o notas extensas ({totalScoreHC} caracteres). Se aplicará
+              compactación automática de interlineado y padding para asegurar que todo quepa en una
+              sola hoja Carta sin recortarse.
+            </p>
+          </div>
+        </div>
+      )}
+
       <header className="rounded-lg border border-border bg-card p-3 print:rounded-none print:border-black print:p-1 print:break-inside-avoid">
         <h1 className="text-center text-lg font-bold tracking-wide text-foreground print:text-[11pt] print:leading-tight sm:text-xl">
           {CONSULTORIO.titulo}
@@ -774,7 +805,8 @@ export function HistoriaClinica({
             rows={1}
             value={val("observaciones")}
             onChange={(e) => set("observaciones")(e.target.value)}
-            className="min-h-[32px] print:min-h-[12px] print:max-h-[32px] print:text-[7pt] print:overflow-hidden print:leading-tight"
+            limiteSugerido={250}
+            className="min-h-[32px] print:min-h-[12px]"
           />
         </Seccion>
       </div>

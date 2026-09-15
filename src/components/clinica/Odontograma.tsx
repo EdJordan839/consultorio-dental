@@ -11,6 +11,7 @@ import {
   TRATAMIENTOS_INDIVIDUALES,
 } from "@/data/exploracion";
 import {
+  Hand,
   Pencil,
   Slash,
   X,
@@ -41,6 +42,7 @@ const COLORES = [
 ];
 
 export type TipoHerramienta =
+  | "ninguno"
   | "pincel"
   | "linea"
   | "diagonal"
@@ -149,7 +151,8 @@ export function Odontograma({
     : NOMENCLATURA_OPCIONES;
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [herramienta, setHerramienta] = useState<TipoHerramienta>("diagonal");
+  // Por defecto 'ninguno' para permitir desplazarse en móviles sin rayar accidentalmente
+  const [herramienta, setHerramienta] = useState<TipoHerramienta>("ninguno");
   const [color, setColor] = useState<string>(esTratamiento ? "#2563eb" : "#dc2626");
   const [grosor, setGrosor] = useState(5);
   const [tamanoSimbolo, setTamanoSimbolo] = useState(24);
@@ -160,14 +163,17 @@ export function Odontograma({
 
   // Selección múltiple y aplicación masiva
   const [dientesSeleccionados, setDientesSeleccionados] = useState<string[]>([]);
-  const [modoSeleccion, setModoSeleccion] = useState<"todos" | "superior" | "inferior" | "libre">(
-    "libre",
-  );
+  const [modoSeleccion, setModoSeleccion] = useState<
+    "todos" | "superior" | "inferior" | "libre" | "ninguno"
+  >("ninguno");
   const [modoAplicacionMasiva, setModoAplicacionMasiva] = useState<"anadir" | "reemplazar">(
     "anadir",
   );
-  const [valorMasivo, setValorMasivo] = useState<string>(esTratamiento ? "RF" : "C");
+  const [valorMasivo, setValorMasivo] = useState<string>("");
   const [pasarAPlanAuto, setPasarAPlanAuto] = useState<boolean>(true);
+
+  // El modo de dibujo activo solo opera si el usuario eligió conscientemente un lápiz, símbolo o borrador
+  const modoDibujoActivo = borrador || herramienta !== "ninguno";
 
   // Modal para edición detallada de múltiples hallazgos en un diente específico
   const [dienteModal, setDienteModal] = useState<{ diente: string; esSuperior: boolean } | null>(
@@ -325,6 +331,7 @@ export function Odontograma({
   };
 
   const inicio = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!modoDibujoActivo) return;
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -351,7 +358,7 @@ export function Odontograma({
   };
 
   const mover = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!dibujando.current) return;
+    if (!modoDibujoActivo || !dibujando.current) return;
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext("2d")!;
     const p = punto(e);
@@ -388,7 +395,7 @@ export function Odontograma({
   };
 
   const fin = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!dibujando.current) return;
+    if (!modoDibujoActivo || !dibujando.current) return;
     dibujando.current = false;
     try {
       if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
@@ -401,7 +408,12 @@ export function Odontograma({
     const ctx = canvas.getContext("2d")!;
     const p = punto(e);
 
-    if (!borrador && herramienta !== "pincel" && herramienta !== "linea") {
+    if (
+      !borrador &&
+      herramienta !== "pincel" &&
+      herramienta !== "linea" &&
+      herramienta !== "ninguno"
+    ) {
       // Estampar el símbolo en la posición del click/tap
       ctx.globalCompositeOperation = "source-over";
       dibujarSimbolo(ctx, herramienta, p.x, p.y, tamanoSimbolo, color, grosor);
@@ -422,10 +434,11 @@ export function Odontograma({
   };
 
   const toggleSeleccionDiente = (diente: string) => {
-    setModoSeleccion("libre");
-    setDientesSeleccionados((prev) =>
-      prev.includes(diente) ? prev.filter((d) => d !== diente) : [...prev, diente],
-    );
+    setDientesSeleccionados((prev) => {
+      const nuevo = prev.includes(diente) ? prev.filter((d) => d !== diente) : [...prev, diente];
+      setModoSeleccion(nuevo.length > 0 ? "libre" : "ninguno");
+      return nuevo;
+    });
   };
 
   const seleccionarTodos = () => {
@@ -436,7 +449,7 @@ export function Odontograma({
 
     if (todosSeleccionados) {
       setDientesSeleccionados([]);
-      setModoSeleccion("libre");
+      setModoSeleccion("ninguno");
     } else {
       setDientesSeleccionados(todos);
       setModoSeleccion("todos");
@@ -449,7 +462,7 @@ export function Odontograma({
       DIENTES_SUPERIORES.every((d) => dientesSeleccionados.includes(d));
     if (todosSup) {
       setDientesSeleccionados([]);
-      setModoSeleccion("libre");
+      setModoSeleccion("ninguno");
     } else {
       setDientesSeleccionados(DIENTES_SUPERIORES);
       setModoSeleccion("superior");
@@ -462,7 +475,7 @@ export function Odontograma({
       DIENTES_INFERIORES.every((d) => dientesSeleccionados.includes(d));
     if (todosInf) {
       setDientesSeleccionados([]);
-      setModoSeleccion("libre");
+      setModoSeleccion("ninguno");
     } else {
       setDientesSeleccionados(DIENTES_INFERIORES);
       setModoSeleccion("inferior");
@@ -475,7 +488,7 @@ export function Odontograma({
 
   const deseleccionarTodos = () => {
     setDientesSeleccionados([]);
-    setModoSeleccion("libre");
+    setModoSeleccion("ninguno");
   };
 
   const colorParaCodigo = (cod: string): string => {
@@ -623,10 +636,10 @@ export function Odontograma({
     nuevo: string,
     modo: "anadir" | "reemplazar",
   ): string => {
-    if (modo === "reemplazar" || !existente || existente === "Sa") {
+    if (modo === "reemplazar" || !nuevo || !existente || existente === "Sa") {
       return nuevo;
     }
-    if (!nuevo || nuevo === "Sa") {
+    if (nuevo === "Sa") {
       return nuevo;
     }
 
@@ -650,17 +663,26 @@ export function Odontograma({
   };
 
   const aplicarValorMasivo = (valor: string = valorMasivo) => {
-    if (dientesSeleccionados.length === 0) return;
+    if (dientesSeleccionados.length === 0 || !valor) return;
 
+    const valorAlineado = valor === "__borrar__" ? "" : valor;
     const seleccionActual = [...dientesSeleccionados];
     const nuevoSuperior = { ...superior };
     const nuevoInferior = { ...inferior };
 
     seleccionActual.forEach((diente) => {
       if (DIENTES_SUPERIORES.includes(diente)) {
-        nuevoSuperior[diente] = combinarCodigos(nuevoSuperior[diente], valor, modoAplicacionMasiva);
+        nuevoSuperior[diente] = combinarCodigos(
+          nuevoSuperior[diente],
+          valorAlineado,
+          modoAplicacionMasiva,
+        );
       } else if (DIENTES_INFERIORES.includes(diente)) {
-        nuevoInferior[diente] = combinarCodigos(nuevoInferior[diente], valor, modoAplicacionMasiva);
+        nuevoInferior[diente] = combinarCodigos(
+          nuevoInferior[diente],
+          valorAlineado,
+          modoAplicacionMasiva,
+        );
       }
     });
 
@@ -669,7 +691,7 @@ export function Odontograma({
 
     // Limpiar selección automáticamente al aplicar para que no queden pegados los dientes seleccionados
     setDientesSeleccionados([]);
-    setModoSeleccion("libre");
+    setModoSeleccion("ninguno");
 
     if (pasarAPlanAuto) {
       const estadoCompleto = { ...nuevoSuperior, ...nuevoInferior };
@@ -811,7 +833,7 @@ export function Odontograma({
               type="button"
               onClick={() => toggleSeleccionDiente(d)}
               title={`Clic para seleccionar diente ${d} para aplicación múltiple`}
-              className={`w-full rounded border px-0.5 py-0.5 text-xs font-bold transition-all print:border-none print:bg-transparent print:p-0 print:text-[7.5pt] print:font-black print:leading-none print:shadow-none ${
+              className={`w-full rounded border px-0.5 py-0.5 text-xs font-bold transition-all touch-manipulation print:border-none print:bg-transparent print:p-0 print:text-[7.5pt] print:font-black print:leading-none print:shadow-none ${
                 estaSeleccionado
                   ? "border-primary bg-primary text-primary-foreground shadow-sm ring-1 ring-primary"
                   : "border-border/80 bg-background text-foreground hover:border-primary/50 hover:bg-accent shadow-[0_1px_1px_rgba(0,0,0,0.03)]"
@@ -917,7 +939,27 @@ export function Odontograma({
       {/* Barra de herramientas odontológicas */}
       <div className="space-y-2 rounded-md border border-border bg-secondary/30 p-2 sm:p-2.5 print:hidden">
         {/* Selector de modo y símbolos */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          {/* Modo Navegar / Desplazar: activo por defecto para deslizar la pantalla sin rayar */}
+          <button
+            type="button"
+            title="Modo Desplazar: Permite mover y deslizar la pantalla sin marcar el odontograma"
+            onClick={() => {
+              setHerramienta("ninguno");
+              setBorrador(false);
+            }}
+            className={`flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold transition-all ${
+              !modoDibujoActivo
+                ? "bg-primary text-primary-foreground shadow-xs ring-1 ring-primary"
+                : "bg-background text-muted-foreground hover:text-foreground hover:bg-accent border border-border"
+            }`}
+          >
+            <Hand className="h-3.5 w-3.5" />
+            <span>✋ Desplazar</span>
+          </button>
+
+          <div className="h-4 w-px bg-border hidden sm:block" />
+
           <span className="text-xs font-semibold text-foreground">Símbolos:</span>
 
           <div className="flex flex-wrap items-center gap-1">
@@ -927,10 +969,14 @@ export function Odontograma({
                 <button
                   key={simbolo.id}
                   type="button"
-                  title={`${simbolo.nombre} - ${simbolo.descripcion}`}
+                  title={`${simbolo.nombre} - ${simbolo.descripcion} (Clic para activar/desactivar)`}
                   onClick={() => {
-                    setHerramienta(simbolo.id);
-                    setBorrador(false);
+                    if (activo) {
+                      setHerramienta("ninguno");
+                    } else {
+                      setHerramienta(simbolo.id);
+                      setBorrador(false);
+                    }
                   }}
                   className={`flex h-7 w-7 items-center justify-center rounded text-xs font-medium transition-all ${
                     activo
@@ -950,10 +996,14 @@ export function Odontograma({
           <div className="flex items-center gap-1">
             <button
               type="button"
-              title="Lápiz / Trazo libre"
+              title="Lápiz / Trazo libre (Clic para activar/desactivar)"
               onClick={() => {
-                setHerramienta("pincel");
-                setBorrador(false);
+                if (!borrador && herramienta === "pincel") {
+                  setHerramienta("ninguno");
+                } else {
+                  setHerramienta("pincel");
+                  setBorrador(false);
+                }
               }}
               className={`flex items-center gap-1 rounded px-2 py-1 text-xs font-medium ${
                 !borrador && herramienta === "pincel"
@@ -967,10 +1017,14 @@ export function Odontograma({
 
             <button
               type="button"
-              title="Línea recta"
+              title="Línea recta (Clic para activar/desactivar)"
               onClick={() => {
-                setHerramienta("linea");
-                setBorrador(false);
+                if (!borrador && herramienta === "linea") {
+                  setHerramienta("ninguno");
+                } else {
+                  setHerramienta("linea");
+                  setBorrador(false);
+                }
               }}
               className={`flex items-center gap-1 rounded px-2 py-1 text-xs font-medium ${
                 !borrador && herramienta === "linea"
@@ -984,8 +1038,14 @@ export function Odontograma({
 
             <button
               type="button"
-              title="Borrador"
-              onClick={() => setBorrador((b) => !b)}
+              title="Borrador (Clic para activar/desactivar)"
+              onClick={() => {
+                setBorrador((b) => {
+                  const nuevo = !b;
+                  if (nuevo) setHerramienta("ninguno");
+                  return nuevo;
+                });
+              }}
               className={`flex items-center gap-1 rounded px-2 py-1 text-xs font-medium ${
                 borrador
                   ? "bg-destructive text-destructive-foreground shadow-xs"
@@ -997,6 +1057,25 @@ export function Odontograma({
             </button>
           </div>
         </div>
+
+        {/* Notificación sutil cuando el modo de dibujo está activo */}
+        {modoDibujoActivo && (
+          <div className="flex items-center justify-between gap-2 rounded bg-amber-500/10 px-2 py-1 text-xs text-amber-800 dark:text-amber-300 border border-amber-500/20 animate-in fade-in duration-100">
+            <span className="font-medium">
+              ✏️ Modo dibujo activo: arrastra sobre el odontograma para marcar.
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setHerramienta("ninguno");
+                setBorrador(false);
+              }}
+              className="font-semibold underline hover:text-amber-950 dark:hover:text-amber-100 whitespace-nowrap"
+            >
+              Volver a ✋ Desplazar
+            </button>
+          </div>
+        )}
 
         {/* Selector de color, tamaño y acciones */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-1.5">
@@ -1132,7 +1211,7 @@ export function Odontograma({
               onClick={seleccionLibre}
               title="Selecciona o deselecciona manualmente haciendo clic en los números de los dientes"
               className={`rounded border px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
-                modoSeleccion === "libre"
+                modoSeleccion === "libre" && dientesSeleccionados.length > 0
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-background text-foreground hover:bg-accent"
               }`}
@@ -1187,17 +1266,18 @@ export function Odontograma({
             onChange={(e) => setValorMasivo(e.target.value)}
             className="rounded border border-input bg-background px-1.5 py-0.5 text-xs font-semibold text-foreground"
           >
+            <option value="">-- Elegir valor --</option>
             {opcionesNomenclatura.map((o) => (
               <option key={o.codigo} value={o.codigo}>
                 {o.etiqueta}
               </option>
             ))}
-            <option value="">Vacío (Borrar)</option>
+            <option value="__borrar__">Vacío (Borrar)</option>
           </select>
           <button
             type="button"
             onClick={() => aplicarValorMasivo()}
-            disabled={dientesSeleccionados.length === 0}
+            disabled={dientesSeleccionados.length === 0 || !valorMasivo}
             className="rounded bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-40 disabled:pointer-events-none"
           >
             Aplicar
@@ -1250,7 +1330,11 @@ export function Odontograma({
             onPointerMove={mover}
             onPointerUp={fin}
             onPointerLeave={fin}
-            className="absolute inset-0 h-full w-full cursor-crosshair touch-none"
+            className={`absolute inset-0 h-full w-full ${
+              modoDibujoActivo
+                ? "pointer-events-auto touch-none cursor-crosshair"
+                : "pointer-events-none touch-auto cursor-default"
+            }`}
           />
         </div>
 
