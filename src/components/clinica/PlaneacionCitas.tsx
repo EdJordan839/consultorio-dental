@@ -1,5 +1,6 @@
-import { useRef } from "react";
-import { Plus, RotateCcw, Trash2, Undo2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { Plus, RotateCcw, Trash2, Undo2, Sparkles, ChevronDown } from "lucide-react";
+import { NOMENCLATURA_TRATAMIENTOS } from "@/data/exploracion";
 
 export interface CitaItem {
   id: string;
@@ -13,8 +14,11 @@ interface PlaneacionCitasProps {
 
 export function PlaneacionCitas({ citas, setCitas }: PlaneacionCitasProps) {
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
+  const [indiceActivo, setIndiceActivo] = useState<number>(0);
+  const [mostrarSelectorTratamiento, setMostrarSelectorTratamiento] = useState<number | null>(null);
 
   const enfocarCita = (index: number) => {
+    setIndiceActivo(index);
     setTimeout(() => {
       const input = inputsRef.current[index];
       if (input) {
@@ -27,10 +31,28 @@ export function PlaneacionCitas({ citas, setCitas }: PlaneacionCitasProps) {
     setCitas((prev) => prev.map((c, i) => (i === index ? { ...c, texto: nuevoTexto } : c)));
   };
 
+  const insertarTratamientoEnCita = (index: number, tratamientoEtiqueta: string) => {
+    // Extraer solo la descripción limpia del tratamiento (después del "=" si existe)
+    const partes = tratamientoEtiqueta.split("=");
+    const nombreTratamiento = partes.length > 1 ? partes[1].trim() : tratamientoEtiqueta;
+
+    setCitas((prev) =>
+      prev.map((c, i) => {
+        if (i === index) {
+          const actual = c.texto.trim();
+          const separador = actual ? ", " : "";
+          return { ...c, texto: `${actual}${separador}${nombreTratamiento}` };
+        }
+        return c;
+      }),
+    );
+    setMostrarSelectorTratamiento(null);
+    enfocarCita(index);
+  };
+
   const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      // Si se da Enter, agregar la siguiente cita inmediatamente
       const nuevaCita: CitaItem = {
         id: `cita_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
         texto: "",
@@ -44,7 +66,6 @@ export function PlaneacionCitas({ citas, setCitas }: PlaneacionCitasProps) {
 
       enfocarCita(index + 1);
     } else if (e.key === "Backspace" && citas[index]?.texto === "" && citas.length > 1) {
-      // Si la cita está vacía y da backspace, eliminarla y enfocar la anterior
       e.preventDefault();
       eliminarCita(index);
       if (index > 0) {
@@ -64,12 +85,12 @@ export function PlaneacionCitas({ citas, setCitas }: PlaneacionCitasProps) {
 
   const eliminarCita = (index: number) => {
     if (citas.length <= 1) {
-      // Si solo queda una, solo limpiar el texto
       setCitas([{ id: `cita_${Date.now()}`, texto: "" }]);
       enfocarCita(0);
       return;
     }
     setCitas((prev) => prev.filter((_, i) => i !== index));
+    setIndiceActivo(Math.max(0, index - 1));
   };
 
   const deshacerUltima = () => {
@@ -93,7 +114,7 @@ export function PlaneacionCitas({ citas, setCitas }: PlaneacionCitasProps) {
     <section className="rounded-md border border-border bg-card shadow-xs print:rounded-none print:border-black print:break-inside-avoid print:shadow-none">
       {/* Encabezado con título y botones de acción */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-secondary/80 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-secondary-foreground print:px-1.5 print:py-0.5 print:text-[7pt]">
-        <span>Planeación de citas</span>
+        <span>Planeación de citas y tratamientos</span>
 
         {/* Acciones en pantalla */}
         <div className="flex items-center gap-1.5 print:hidden">
@@ -137,43 +158,90 @@ export function PlaneacionCitas({ citas, setCitas }: PlaneacionCitasProps) {
           {citas.map((cita, index) => (
             <div
               key={cita.id}
-              className="flex items-center gap-2 rounded-md border border-border/70 bg-background p-1.5 shadow-2xs transition-colors focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/30"
+              className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 rounded-md border border-border/70 bg-background p-1.5 shadow-2xs transition-colors focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/30"
             >
-              {/* Badge de número de cita */}
-              <span className="flex h-6 min-w-[58px] select-none items-center justify-center rounded bg-primary/10 px-1.5 text-xs font-bold text-primary">
-                Cita {index + 1}
-              </span>
+              <div className="flex items-center gap-1.5 w-full">
+                {/* Badge de número de cita */}
+                <span className="flex h-6 min-w-[58px] select-none items-center justify-center rounded bg-primary/10 px-1.5 text-xs font-bold text-primary">
+                  Cita {index + 1}
+                </span>
 
-              {/* Input editable con soporte de Enter */}
-              <input
-                ref={(el) => {
-                  inputsRef.current[index] = el;
-                }}
-                type="text"
-                value={cita.texto}
-                onChange={(e) => handleTextoChange(index, e.target.value)}
-                onKeyDown={(e) => handleKeyDown(index, e)}
-                placeholder=""
-                className="w-full bg-transparent px-1 text-xs text-foreground outline-hidden placeholder:text-muted-foreground/60 sm:text-sm"
-              />
+                {/* Input editable con soporte de Enter */}
+                <input
+                  ref={(el) => {
+                    inputsRef.current[index] = el;
+                  }}
+                  type="text"
+                  value={cita.texto}
+                  onChange={(e) => handleTextoChange(index, e.target.value)}
+                  onFocus={() => setIndiceActivo(index)}
+                  onKeyDown={(e) => handleKeyDown(index, e)}
+                  placeholder="Escriba o seleccione el tratamiento (ej. Sellador, Endodoncia...)"
+                  className="w-full bg-transparent px-1 text-xs text-foreground outline-hidden placeholder:text-muted-foreground/60 sm:text-sm"
+                />
 
-              {/* Botón para eliminar fila */}
-              <button
-                type="button"
-                onClick={() => eliminarCita(index)}
-                title={`Eliminar Cita ${index + 1}`}
-                className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
+                {/* Botón selector rápido de tratamiento */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMostrarSelectorTratamiento(
+                        mostrarSelectorTratamiento === index ? null : index,
+                      )
+                    }
+                    className="inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded border border-primary/30 bg-primary/5 px-2 text-[11px] font-medium text-primary transition-colors hover:bg-primary/10"
+                    title="Insertar tratamiento rápido"
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    <span className="hidden sm:inline">Tratamiento</span>
+                    <ChevronDown className="h-3 w-3" />
+                  </button>
+
+                  {/* Menú flotante de tratamientos */}
+                  {mostrarSelectorTratamiento === index && (
+                    <div className="absolute right-0 z-50 mt-1 max-h-60 w-72 overflow-y-auto rounded-md border border-border bg-popover p-1 shadow-lg">
+                      <div className="px-2 py-1 text-[10px] font-semibold text-muted-foreground uppercase border-b border-border mb-1">
+                        Seleccionar tratamiento para Cita {index + 1}:
+                      </div>
+                      <div className="space-y-0.5">
+                        {NOMENCLATURA_TRATAMIENTOS.map((item, tIdx) => (
+                          <button
+                            key={tIdx}
+                            type="button"
+                            onClick={() => insertarTratamientoEnCita(index, item)}
+                            className="w-full text-left rounded px-2 py-1 text-xs text-foreground hover:bg-primary/10 hover:text-primary transition-colors"
+                          >
+                            {item}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Botón para eliminar fila */}
+                <button
+                  type="button"
+                  onClick={() => eliminarCita(index)}
+                  title={`Eliminar Cita ${index + 1}`}
+                  className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           ))}
 
-          <div className="flex items-center justify-end pt-0.5">
+          <div className="flex items-center justify-between pt-0.5 text-xs text-muted-foreground">
+            <span>
+              💡 Escriba el tratamiento y número de cita, o presione{" "}
+              <kbd className="rounded border bg-muted px-1 py-0.5 font-mono text-[10px]">Enter</kbd>{" "}
+              para agregar la siguiente cita.
+            </span>
             <button
               type="button"
               onClick={agregarCita}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+              className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
             >
               <Plus className="h-3 w-3" />
               <span>+ Agregar cita</span>
