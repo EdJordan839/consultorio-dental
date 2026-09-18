@@ -337,8 +337,9 @@ export function HistoriaClinica({
           <div className="text-xs leading-4.5 text-muted-foreground print:text-[7pt] print:leading-tight print:text-black">
             <p className="font-semibold text-foreground print:text-black">{CONSULTORIO.nombre}</p>
             <p>{CONSULTORIO.domicilio}</p>
-            <p>
-              {CONSULTORIO.cedula} &nbsp; {CONSULTORIO.telefono}
+            <p suppressHydrationWarning>
+              <span>{CONSULTORIO.cedula}</span> &nbsp;{" "}
+              <span suppressHydrationWarning>{CONSULTORIO.telefono}</span>
             </p>
             <p>{CONSULTORIO.responsable}</p>
             <RelojDispositivo className="mt-0.5 print:mt-0" />

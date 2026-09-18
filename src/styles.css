@@ -277,7 +277,7 @@
   /* Grid explícito de 4 filas para Historia Clínica */
   .hoja-hc {
     display: grid !important;
-    grid-template-rows: auto 1fr auto auto !important;
+    grid-template-rows: auto auto auto auto !important;
   }
 
   /* Fila 1: Encabezados y datos superiores */
@@ -286,9 +286,10 @@
     break-inside: avoid !important;
     page-break-inside: avoid !important;
     flex-shrink: 0 !important;
+    margin-bottom: 0.04rem !important;
   }
 
-  /* Fila 2 (1fr): Cuerpo clínico (datos del paciente, antecedentes, padecimientos) */
+  /* Fila 2: Cuerpo clínico (datos del paciente, antecedentes, padecimientos) */
   .hoja-hc > .cuerpo-clinico {
     grid-row: 2 !important;
     min-height: 0 !important;
@@ -296,7 +297,7 @@
     display: flex !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
-    gap: 0.08rem !important;
+    gap: 0.03rem !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
@@ -442,11 +443,11 @@
     border: 1px solid #000 !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
-    margin-bottom: 0.08rem !important;
+    margin-bottom: 0.04rem !important;
   }
 
   #area-impresion section > div {
-    padding: 0.14rem 0.35rem !important;
+    padding: 0.06rem 0.25rem !important;
   }
 
   #area-impresion section > h2 {

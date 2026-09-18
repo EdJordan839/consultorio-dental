@@ -391,8 +391,9 @@ export function Exploracion({
               {CONSULTORIO_EXPLORACION.nombre}
             </p>
             <p>{CONSULTORIO_EXPLORACION.domicilio}</p>
-            <p>
-              {CONSULTORIO_EXPLORACION.cedula} &nbsp; {CONSULTORIO_EXPLORACION.telefono}
+            <p suppressHydrationWarning>
+              <span>{CONSULTORIO_EXPLORACION.cedula}</span> &nbsp;{" "}
+              <span suppressHydrationWarning>{CONSULTORIO_EXPLORACION.telefono}</span>
             </p>
             <p>{CONSULTORIO_EXPLORACION.responsable}</p>
             <RelojDispositivo className="mt-0.5 print:mt-0.5" />

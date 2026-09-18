@@ -21,8 +21,11 @@ export function RelojDispositivo({ className = "" }: { className?: string }) {
   if (!ahora) return null;
 
   return (
-    <p className={`text-xs text-muted-foreground ${className}`}>
-      Fecha y hora: <span className="font-medium text-foreground">{ahora}</span>
+    <p suppressHydrationWarning className={`text-xs text-muted-foreground ${className}`}>
+      Fecha y hora:{" "}
+      <span suppressHydrationWarning className="font-medium text-foreground">
+        {ahora}
+      </span>
     </p>
   );
 }

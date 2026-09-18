@@ -11,6 +11,10 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       {
+        name: "format-detection",
+        content: "telephone=no, date=no, address=no, email=no",
+      },
+      {
         title: "Historia clínica dental — Dr. Saul David Porras Balderrama",
       },
       {
