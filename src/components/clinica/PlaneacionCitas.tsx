@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Plus, RotateCcw, Trash2, Undo2, Sparkles, ChevronDown } from "lucide-react";
+import { Plus, RotateCcw, Trash2, Undo2, ListPlus, ChevronDown } from "lucide-react";
 import { NOMENCLATURA_TRATAMIENTOS } from "@/data/exploracion";
 
 export interface CitaItem {
@@ -192,7 +192,7 @@ export function PlaneacionCitas({ citas, setCitas }: PlaneacionCitasProps) {
                     className="inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded border border-primary/30 bg-primary/5 px-2 text-[11px] font-medium text-primary transition-colors hover:bg-primary/10"
                     title="Insertar tratamiento rápido"
                   >
-                    <Sparkles className="h-3 w-3" />
+                    <ListPlus className="h-3 w-3" />
                     <span className="hidden sm:inline">Tratamiento</span>
                     <ChevronDown className="h-3 w-3" />
                   </button>
