@@ -195,19 +195,7 @@
 
   @page {
     size: letter portrait;
-    margin: 5mm !important;
-    @top-left {
-      content: "";
-    }
-    @top-right {
-      content: "";
-    }
-    @bottom-left {
-      content: "";
-    }
-    @bottom-right {
-      content: "";
-    }
+    margin: 0 !important;
   }
 
   html,
@@ -266,8 +254,8 @@
     min-height: 0 !important;
     height: auto !important;
     box-sizing: border-box !important;
-    padding: 0 !important;
-    margin: 0 !important;
+    padding: 4mm 5mm !important;
+    margin: 0 auto !important;
     overflow: visible !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
@@ -553,6 +541,8 @@
     height: auto !important;
     min-height: 0 !important;
     justify-content: flex-start !important;
+    padding: 3.5mm 4.5mm !important;
+    box-sizing: border-box !important;
   }
 
   .dispositivo-ios #area-impresion > *,
