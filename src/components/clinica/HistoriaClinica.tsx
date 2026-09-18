@@ -208,31 +208,32 @@ export function HistoriaClinica({
   fecha: string;
   setFecha: (v: string) => void;
 }) {
-  const [campos, setCampos] = useState<Str>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const guardado = localStorage.getItem("clinica_hc_campos");
-        if (guardado) {
-          const parsed = JSON.parse(guardado);
-          if (parsed && typeof parsed === "object") {
-            return { ...crearValoresIniciales(), ...parsed };
-          }
-        }
-      } catch (e) {
-        console.warn("Error leyendo clinica_hc_campos:", e);
-      }
-    }
-    return crearValoresIniciales();
-  });
+  const [campos, setCampos] = useState<Str>(crearValoresIniciales);
+  const [cargado, setCargado] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    try {
+      const guardado = localStorage.getItem("clinica_hc_campos");
+      if (guardado) {
+        const parsed = JSON.parse(guardado);
+        if (parsed && typeof parsed === "object") {
+          setCampos((prev) => ({ ...prev, ...parsed }));
+        }
+      }
+    } catch (e) {
+      console.warn("Error leyendo clinica_hc_campos:", e);
+    }
+    setCargado(true);
+  }, []);
+
+  useEffect(() => {
+    if (!cargado) return;
     try {
       localStorage.setItem("clinica_hc_campos", JSON.stringify(campos));
     } catch (e) {
       console.warn("Error guardando clinica_hc_campos:", e);
     }
-  }, [campos]);
+  }, [campos, cargado]);
 
   const set = (k: string) => (v: string) => setCampos((c) => ({ ...c, [k]: v }));
   const val = (k: string) => campos[k] ?? "";
@@ -438,18 +439,18 @@ export function HistoriaClinica({
                 onChange={set("estadoCivil")}
               />
             </Campo>
-            <Campo label="Lugar de nacimiento" className="md:col-span-2 print:col-span-2">
-              <Texto
-                value={val("lugarNacimiento")}
-                placeholder="Ciudad, estado..."
-                onChange={(e) => set("lugarNacimiento")(e.target.value)}
-              />
-            </Campo>
             <Campo label="Nacionalidad" className="md:col-span-2 print:col-span-2">
               <Texto
                 value={campos.nacionalidad !== undefined ? campos.nacionalidad : "Mexicana"}
                 placeholder="Mexicana"
                 onChange={(e) => set("nacionalidad")(e.target.value)}
+              />
+            </Campo>
+            <Campo label="Lugar de nacimiento" className="md:col-span-2 print:col-span-2">
+              <Texto
+                value={val("lugarNacimiento")}
+                placeholder="Ciudad, estado..."
+                onChange={(e) => set("lugarNacimiento")(e.target.value)}
               />
             </Campo>
             <Campo label="Lugar de residencia" className="md:col-span-2 print:col-span-2">

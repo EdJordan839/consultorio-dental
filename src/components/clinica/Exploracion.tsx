@@ -32,136 +32,98 @@ export function Exploracion({
   fecha: string;
   setFecha: (v: string) => void;
 }) {
-  const [campos, setCampos] = useState<Record<string, string>>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const raw = localStorage.getItem("clinica_exp_campos");
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") {
-            return { ...VALORES_PREDETERMINADOS_EXPLORACION, ...parsed };
-          }
-        }
-      } catch (e) {
-        console.warn("Error leyendo clinica_exp_campos:", e);
-      }
-    }
-    return { ...VALORES_PREDETERMINADOS_EXPLORACION };
-  });
-
-  const [diagnostico, setDiagnostico] = useState<string[]>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const raw = localStorage.getItem("clinica_exp_diag");
-        if (raw) return JSON.parse(raw);
-      } catch (e) {
-        console.warn(e);
-      }
-    }
-    return [];
-  });
-
-  const [plan, setPlan] = useState<string[]>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const raw = localStorage.getItem("clinica_exp_plan");
-        if (raw) return JSON.parse(raw);
-      } catch (e) {
-        console.warn(e);
-      }
-    }
-    return [];
-  });
-
-  const [subdivisionesProfilaxis, setSubdivisionesProfilaxis] = useState<string[]>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const raw = localStorage.getItem("clinica_exp_sub_prof");
-        if (raw) return JSON.parse(raw);
-      } catch (e) {
-        console.warn(e);
-      }
-    }
-    return [];
-  });
-
-  const [especialidadesInterconsulta, setEspecialidadesInterconsulta] = useState<string[]>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const raw = localStorage.getItem("clinica_exp_esp_inter");
-        if (raw) return JSON.parse(raw);
-      } catch (e) {
-        console.warn(e);
-      }
-    }
-    return [];
-  });
-
-  const [citas, setCitas] = useState<CitaItem[]>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const raw = localStorage.getItem("clinica_exp_citas");
-        if (raw) return JSON.parse(raw);
-      } catch (e) {
-        console.warn(e);
-      }
-    }
-    return [{ id: "cita_1", texto: "" }];
-  });
+  const [campos, setCampos] = useState<Record<string, string>>(() => ({
+    ...VALORES_PREDETERMINADOS_EXPLORACION,
+  }));
+  const [diagnostico, setDiagnostico] = useState<string[]>([]);
+  const [plan, setPlan] = useState<string[]>([]);
+  const [subdivisionesProfilaxis, setSubdivisionesProfilaxis] = useState<string[]>([]);
+  const [especialidadesInterconsulta, setEspecialidadesInterconsulta] = useState<string[]>([]);
+  const [citas, setCitas] = useState<CitaItem[]>([{ id: "cita_1", texto: "" }]);
+  const [cargado, setCargado] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    try {
+      const rawCampos = localStorage.getItem("clinica_exp_campos");
+      if (rawCampos) {
+        const parsed = JSON.parse(rawCampos);
+        if (parsed && typeof parsed === "object") {
+          setCampos((prev) => ({ ...prev, ...parsed }));
+        }
+      }
+      const rawDiag = localStorage.getItem("clinica_exp_diag");
+      if (rawDiag) setDiagnostico(JSON.parse(rawDiag));
+
+      const rawPlan = localStorage.getItem("clinica_exp_plan");
+      if (rawPlan) setPlan(JSON.parse(rawPlan));
+
+      const rawSub = localStorage.getItem("clinica_exp_sub_prof");
+      if (rawSub) setSubdivisionesProfilaxis(JSON.parse(rawSub));
+
+      const rawEsp = localStorage.getItem("clinica_exp_esp_inter");
+      if (rawEsp) setEspecialidadesInterconsulta(JSON.parse(rawEsp));
+
+      const rawCitas = localStorage.getItem("clinica_exp_citas");
+      if (rawCitas) setCitas(JSON.parse(rawCitas));
+    } catch (e) {
+      console.warn("Error leyendo datos de exploracion desde localStorage:", e);
+    }
+    setCargado(true);
+  }, []);
+
+  useEffect(() => {
+    if (!cargado) return;
     try {
       localStorage.setItem("clinica_exp_campos", JSON.stringify(campos));
     } catch (e) {
       console.warn(e);
     }
-  }, [campos]);
+  }, [campos, cargado]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (!cargado) return;
     try {
       localStorage.setItem("clinica_exp_diag", JSON.stringify(diagnostico));
     } catch (e) {
       console.warn(e);
     }
-  }, [diagnostico]);
+  }, [diagnostico, cargado]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (!cargado) return;
     try {
       localStorage.setItem("clinica_exp_plan", JSON.stringify(plan));
     } catch (e) {
       console.warn(e);
     }
-  }, [plan]);
+  }, [plan, cargado]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (!cargado) return;
     try {
       localStorage.setItem("clinica_exp_sub_prof", JSON.stringify(subdivisionesProfilaxis));
     } catch (e) {
       console.warn(e);
     }
-  }, [subdivisionesProfilaxis]);
+  }, [subdivisionesProfilaxis, cargado]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (!cargado) return;
     try {
       localStorage.setItem("clinica_exp_esp_inter", JSON.stringify(especialidadesInterconsulta));
     } catch (e) {
       console.warn(e);
     }
-  }, [especialidadesInterconsulta]);
+  }, [especialidadesInterconsulta, cargado]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (!cargado) return;
     try {
       localStorage.setItem("clinica_exp_citas", JSON.stringify(citas));
     } catch (e) {
       console.warn(e);
     }
-  }, [citas]);
+  }, [citas, cargado]);
 
   const set = (k: string) => (v: string) => setCampos((c) => ({ ...c, [k]: v }));
   const val = (k: string) => campos[k] ?? "";
