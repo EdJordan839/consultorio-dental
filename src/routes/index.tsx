@@ -98,6 +98,17 @@ function Index() {
     }
   }, []);
 
+  // Borrado automático después de imprimir
+  useEffect(() => {
+    const handleAfterPrint = () => {
+      reiniciarFormulario();
+    };
+    window.addEventListener("afterprint", handleAfterPrint);
+    return () => {
+      window.removeEventListener("afterprint", handleAfterPrint);
+    };
+  }, []);
+
   const ejecutarImpresion = () => {
     // Pequeño timeout para permitir que React aplique las clases de impresión al DOM antes de window.print
     setTimeout(() => {
