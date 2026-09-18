@@ -685,19 +685,29 @@ export function SelectorFechaNacimiento({
           ))}
         </select>
 
-        <select
-          value={mes}
-          onChange={(e) => manejarCambio(dia, e.target.value, anio)}
-          className={`${inputBase} cursor-pointer px-1 py-1.5 text-xs md:text-sm`}
-          title="Mes de nacimiento"
-        >
-          <option value="">Mes</option>
-          {MESES.map((m) => (
-            <option key={m.val} value={m.val}>
-              {m.nombre}
-            </option>
-          ))}
-        </select>
+        <div className="relative">
+          <div
+            className={`${inputBase} flex items-center justify-between px-1.5 py-1.5 text-xs md:text-sm pointer-events-none truncate`}
+          >
+            <span className="truncate">
+              {mes ? MESES.find((m) => m.val === mes)?.completo || mes : "Mes"}
+            </span>
+            <span className="text-[9px] opacity-60 ml-0.5 shrink-0">▼</span>
+          </div>
+          <select
+            value={mes}
+            onChange={(e) => manejarCambio(dia, e.target.value, anio)}
+            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-xs md:text-sm"
+            title="Mes de nacimiento"
+          >
+            <option value="">Mes</option>
+            {MESES.map((m) => (
+              <option key={m.val} value={m.val}>
+                {m.val} - {m.completo}
+              </option>
+            ))}
+          </select>
+        </div>
 
         <select
           value={anio}
