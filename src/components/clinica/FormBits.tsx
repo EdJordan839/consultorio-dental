@@ -64,6 +64,7 @@ export function Texto({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
+        suppressHydrationWarning
         className={`hidden min-h-[14px] max-h-[16px] w-full border-b border-black px-0.5 py-0 text-[7pt] leading-tight text-black truncate whitespace-nowrap overflow-hidden print:block ${className}`}
       >
         {value ? String(value) : "\u00A0"}
@@ -106,6 +107,7 @@ export function TextoNumerico({
         className={`${inputBase} print:hidden ${className}`}
       />
       <div
+        suppressHydrationWarning
         className={`hidden min-h-[14px] max-h-[16px] w-full border-b border-black px-0.5 py-0 text-[7pt] leading-tight text-black truncate whitespace-nowrap overflow-hidden print:block ${className}`}
       >
         {value ? String(value) : "\u00A0"}
@@ -674,7 +676,7 @@ export function SelectorFechaNacimiento({
         <select
           value={dia}
           onChange={(e) => manejarCambio(e.target.value, mes, anio)}
-          className={`${inputBase} cursor-pointer px-1 py-1.5 text-xs md:text-sm`}
+          className={`${inputBase} cursor-pointer px-1 py-1.5 text-xs md:text-sm h-full min-h-[34px]`}
           title="Día de nacimiento"
         >
           <option value="">Día</option>
@@ -685,11 +687,11 @@ export function SelectorFechaNacimiento({
           ))}
         </select>
 
-        <div className="relative">
+        <div className="relative w-full">
           <div
-            className={`${inputBase} flex items-center justify-between px-1.5 py-1.5 text-xs md:text-sm pointer-events-none truncate`}
+            className={`${inputBase} flex items-center justify-between px-1.5 py-1.5 text-xs md:text-sm pointer-events-none truncate select-none h-full min-h-[34px]`}
           >
-            <span className="truncate">
+            <span className={`truncate ${!mes ? "text-muted-foreground" : "text-foreground"}`}>
               {mes ? MESES.find((m) => m.val === mes)?.completo || mes : "Mes"}
             </span>
             <span className="text-[9px] opacity-60 ml-0.5 shrink-0">▼</span>
@@ -712,7 +714,7 @@ export function SelectorFechaNacimiento({
         <select
           value={anio}
           onChange={(e) => manejarCambio(dia, mes, e.target.value)}
-          className={`${inputBase} cursor-pointer px-1 py-1.5 text-xs md:text-sm`}
+          className={`${inputBase} cursor-pointer px-1 py-1.5 text-xs md:text-sm h-full min-h-[34px]`}
           title="Año de nacimiento"
         >
           <option value="">Año</option>

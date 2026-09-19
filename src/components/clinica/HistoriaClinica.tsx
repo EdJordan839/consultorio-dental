@@ -42,6 +42,8 @@ function crearValoresIniciales(): Str {
     gineco: "No",
     np_Inmunizaciones: "Completo",
     nacionalidad: "Mexicana",
+    sv_unidad_mts: "mts",
+    sv_unidad_kg: "kg",
   };
   for (const pat of PATOLOGICOS) {
     init[`ap_${pat}`] = "No";
@@ -50,6 +52,51 @@ function crearValoresIniciales(): Str {
     init[`enf_${enf}`] = "No";
   }
   return init;
+}
+
+function calcularConversionPeso(valorStr: string, unidad: "kg" | "lbs"): string {
+  if (!valorStr) return "";
+  const num = parseFloat(valorStr.replace(/[^\d.]/g, ""));
+  if (isNaN(num) || num <= 0) return "";
+  if (unidad === "kg") {
+    const lbs = num * 2.20462;
+    return `≈ ${lbs.toFixed(1).replace(/\.0$/, "")} lbs`;
+  } else {
+    const kg = num / 2.20462;
+    return `≈ ${kg.toFixed(1).replace(/\.0$/, "")} kg`;
+  }
+}
+
+function calcularConversionTalla(valorStr: string, unidad: "mts" | "ft"): string {
+  const str = valorStr.trim();
+  if (!str) return "";
+  if (unidad === "mts") {
+    const mts = parseFloat(str.replace(/[^\d.]/g, ""));
+    if (isNaN(mts) || mts <= 0) return "";
+    const totalPulgadas = mts * 39.3700787;
+    const pies = Math.floor(totalPulgadas / 12);
+    const pulgadas = Math.round(totalPulgadas % 12);
+    const piesDecimal = (mts / 0.3048).toFixed(2);
+    return `≈ ${piesDecimal} ft (${pies}'${pulgadas}")`;
+  } else {
+    let mts = 0;
+    if (str.includes("'") || str.includes('"') || str.includes("ft") || str.includes("pie")) {
+      const match = str.match(/(\d+)(?:'|\s*ft|\s*pies?)?\s*(\d+(?:\.\d+)?)?/);
+      if (match) {
+        const ft = parseFloat(match[1]) || 0;
+        const inc = parseFloat(match[2]) || 0;
+        mts = ft * 0.3048 + inc * 0.0254;
+      }
+    } else {
+      const ft = parseFloat(str.replace(/[^\d.]/g, ""));
+      if (!isNaN(ft) && ft > 0) {
+        mts = ft * 0.3048;
+      }
+    }
+    if (mts <= 0 || isNaN(mts)) return "";
+    const mtsRedondeado = (Math.round(mts * 100) / 100).toFixed(2);
+    return `≈ ${mtsRedondeado} m`;
+  }
 }
 
 function extraerSignoAntiguo(texto: string, unidad: string): string {
@@ -167,16 +214,21 @@ function formatearTalla(raw: string, prev: string = ""): string {
   return `${ent}.${dec}`;
 }
 
-function autoFormatearSigno(id: string, nuevo: string, anterior: string = ""): string {
+function autoFormatearSigno(
+  id: string,
+  nuevo: string,
+  anterior: string = "",
+  unidad: string = "",
+): string {
   if (id === "mmhg") return formatearPresionArterial(nuevo, anterior);
   if (id === "temp") return formatearTemperatura(nuevo, anterior);
-  if (id === "mts") return formatearTalla(nuevo, anterior);
+  if (id === "mts" && unidad !== "ft") return formatearTalla(nuevo, anterior);
   return nuevo;
 }
 
-function normalizarSignoAlSalir(id: string, valor: string): string {
+function normalizarSignoAlSalir(id: string, valor: string, unidad: string = ""): string {
   if (!valor) return "";
-  if (id === "mts") {
+  if (id === "mts" && unidad !== "ft") {
     if (/^\d\.\d$/.test(valor)) {
       return `${valor}0`;
     }
@@ -294,18 +346,30 @@ export function HistoriaClinica({
     return "";
   };
 
-  const actualizarSigno = (id: string, nuevoValor: string) => {
+  const actualizarSigno = (id: string, nuevoValor: string, unidadManual?: string) => {
     setCampos((c) => {
+      const u =
+        unidadManual ||
+        (id === "mts" ? c["sv_unidad_mts"] || "mts" : id === "kg" ? c["sv_unidad_kg"] || "kg" : "");
       const valorAnterior = c[`sv_${id}`] || "";
-      const valorFinal = autoFormatearSigno(id, nuevoValor, valorAnterior);
+      const valorFinal = autoFormatearSigno(id, nuevoValor, valorAnterior, u);
       const actualizados = { ...c, [`sv_${id}`]: valorFinal };
       const resumen = SIGNOS_VITALES.map((s) => {
+        const unidadSigno =
+          s.id === "mts"
+            ? actualizados["sv_unidad_mts"] || "mts"
+            : s.id === "kg"
+              ? actualizados["sv_unidad_kg"] || "kg"
+              : s.unidad;
         const v =
           s.id === id
             ? valorFinal
             : actualizados[`sv_${s.id}`] ||
-              extraerSignoAntiguo(c["np_Control de signos vitales y somatometría"] || "", s.unidad);
-        return v ? `${v} | ${s.unidad}` : "";
+              extraerSignoAntiguo(
+                c["np_Control de signos vitales y somatometría"] || "",
+                unidadSigno,
+              );
+        return v ? `${v} | ${unidadSigno}` : "";
       })
         .filter(Boolean)
         .join(" | ");
@@ -560,10 +624,26 @@ export function HistoriaClinica({
                 Control de signos vitales y somatometría
               </span>
 
-              {/* Vista en pantalla: cuadritos con unidades constantes fijadas */}
-              <div className="flex flex-wrap items-end gap-1.5 sm:gap-2 pt-0.5 print:hidden">
+              {/* Vista en pantalla: cuadritos con unidades dinámicas y conversiones instantáneas */}
+              <div className="flex flex-wrap items-start gap-1.5 sm:gap-2 pt-0.5 print:hidden">
                 {SIGNOS_VITALES.map((s) => {
-                  const valor = valSigno(s.id, s.unidad);
+                  const esTalla = s.id === "mts";
+                  const esPeso = s.id === "kg";
+
+                  const unidadActual = esTalla
+                    ? (campos["sv_unidad_mts"] as "mts" | "ft") || "mts"
+                    : esPeso
+                      ? (campos["sv_unidad_kg"] as "kg" | "lbs") || "kg"
+                      : s.unidad;
+
+                  const valor = valSigno(s.id, unidadActual);
+
+                  const conversion = esTalla
+                    ? calcularConversionTalla(valor, unidadActual as "mts" | "ft")
+                    : esPeso
+                      ? calcularConversionPeso(valor, unidadActual as "kg" | "lbs")
+                      : "";
+
                   return (
                     <div key={s.id} className="flex flex-col gap-0.5">
                       <span className="text-[10px] font-semibold text-muted-foreground">
@@ -574,35 +654,101 @@ export function HistoriaClinica({
                           type="text"
                           inputMode={s.inputMode || "text"}
                           value={valor}
-                          placeholder={s.placeholder}
-                          onChange={(e) => actualizarSigno(s.id, e.target.value)}
+                          placeholder={
+                            esTalla
+                              ? unidadActual === "mts"
+                                ? "1.70"
+                                : "5'7\""
+                              : esPeso
+                                ? unidadActual === "kg"
+                                  ? "70"
+                                  : "154"
+                                : s.placeholder
+                          }
+                          onChange={(e) => actualizarSigno(s.id, e.target.value, unidadActual)}
                           onBlur={(e) => {
-                            const normalizado = normalizarSignoAlSalir(s.id, e.target.value);
+                            const normalizado = normalizarSignoAlSalir(
+                              s.id,
+                              e.target.value,
+                              unidadActual,
+                            );
                             if (normalizado !== e.target.value) {
-                              actualizarSigno(s.id, normalizado);
+                              actualizarSigno(s.id, normalizado, unidadActual);
                             }
                           }}
-                          className={`h-8 ${s.ancho || "w-14"} px-1.5 text-center text-xs font-semibold text-foreground bg-transparent focus:outline-none`}
+                          className={`h-8 ${
+                            esTalla || esPeso ? "w-16" : s.ancho || "w-14"
+                          } px-1.5 text-center text-xs font-semibold text-foreground bg-transparent focus:outline-none`}
                         />
-                        <span className="flex h-8 items-center border-l border-input bg-secondary/50 px-2 text-[11px] font-bold text-foreground select-none whitespace-nowrap">
-                          {s.unidad}
-                        </span>
+                        {esTalla ? (
+                          <select
+                            value={unidadActual}
+                            onChange={(e) => {
+                              const nuevaU = e.target.value;
+                              setCampos((c) => ({ ...c, sv_unidad_mts: nuevaU }));
+                            }}
+                            className="flex h-8 items-center border-l border-input bg-secondary/50 px-1 text-[11px] font-bold text-foreground cursor-pointer focus:outline-none select-none"
+                            title="Seleccionar unidad (metros o pies)"
+                          >
+                            <option value="mts">mts</option>
+                            <option value="ft">pies</option>
+                          </select>
+                        ) : esPeso ? (
+                          <select
+                            value={unidadActual}
+                            onChange={(e) => {
+                              const nuevaU = e.target.value;
+                              setCampos((c) => ({ ...c, sv_unidad_kg: nuevaU }));
+                            }}
+                            className="flex h-8 items-center border-l border-input bg-secondary/50 px-1 text-[11px] font-bold text-foreground cursor-pointer focus:outline-none select-none"
+                            title="Seleccionar unidad (kg o libras)"
+                          >
+                            <option value="kg">kg</option>
+                            <option value="lbs">lbs</option>
+                          </select>
+                        ) : (
+                          <span className="flex h-8 items-center border-l border-input bg-secondary/50 px-2 text-[11px] font-bold text-foreground select-none whitespace-nowrap">
+                            {s.unidad}
+                          </span>
+                        )}
                       </div>
+                      {/* Subetiqueta con la conversión en tiempo real: más clara y legible */}
+                      <span className="min-h-[14px] text-[10.5px] font-bold text-primary text-center truncate max-w-[125px] leading-tight tracking-tight">
+                        {conversion || "\u00A0"}
+                      </span>
                     </div>
                   );
                 })}
               </div>
 
-              {/* Vista de impresión: renglón profesional con constantes fijas */}
-              <div className="hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0 text-[7.5pt] leading-tight text-black print:flex print:flex-wrap print:items-center print:gap-x-2.5 print:gap-y-0.5">
+              {/* Vista de impresión: renglón profesional con valores y conversiones nítidas y legibles */}
+              <div className="hidden min-h-[16px] w-full border-b border-black/80 px-0.5 py-0 text-[7.8pt] leading-tight text-black print:flex print:flex-wrap print:items-center print:gap-x-2.5 print:gap-y-0.5">
                 {SIGNOS_VITALES.map((s, idx) => {
-                  const valor = valSigno(s.id, s.unidad);
+                  const esTalla = s.id === "mts";
+                  const esPeso = s.id === "kg";
+                  const unidadActual = esTalla
+                    ? (campos["sv_unidad_mts"] as "mts" | "ft") || "mts"
+                    : esPeso
+                      ? (campos["sv_unidad_kg"] as "kg" | "lbs") || "kg"
+                      : s.unidad;
+                  const valor = valSigno(s.id, unidadActual);
+                  const conversion = esTalla
+                    ? calcularConversionTalla(valor, unidadActual as "mts" | "ft")
+                    : esPeso
+                      ? calcularConversionPeso(valor, unidadActual as "kg" | "lbs")
+                      : "";
+
                   return (
                     <span key={s.id} className="inline-flex items-baseline gap-0.5">
                       <span className="min-w-[14px] border-b border-black text-center font-bold px-0.5">
                         {valor || "—"}
                       </span>
-                      <span className="font-semibold text-black">{s.unidad}</span>
+                      <span className="font-bold text-black">{unidadActual}</span>
+                      {conversion && (
+                        <span className="text-[7.8pt] text-black font-semibold ml-0.5">
+                          ({conversion.replace("≈ ", "")})
+                        </span>
+                      )}
                       {idx < SIGNOS_VITALES.length - 1 && (
                         <span className="text-black/40 ml-1">|</span>
                       )}

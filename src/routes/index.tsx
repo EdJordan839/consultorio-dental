@@ -44,11 +44,7 @@ function Index() {
   useTema();
 
   const [nombre, setNombre] = useState("");
-  const [fecha, setFecha] = useState(() => {
-    const d = new Date();
-    const p = (n: number) => String(n).padStart(2, "0");
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-  });
+  const [fecha, setFecha] = useState("");
   const [cargado, setCargado] = useState(false);
 
   const [claveFormulario, setClaveFormulario] = useState(0);
@@ -63,8 +59,15 @@ function Index() {
     try {
       const guardadoNombre = localStorage.getItem("clinica_paciente_nombre");
       if (guardadoNombre) setNombre(guardadoNombre);
+
       const guardadaFecha = localStorage.getItem("clinica_paciente_fecha");
-      if (guardadaFecha) setFecha(guardadaFecha);
+      if (guardadaFecha) {
+        setFecha(guardadaFecha);
+      } else {
+        const d = new Date();
+        const p = (n: number) => String(n).padStart(2, "0");
+        setFecha(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`);
+      }
     } catch (e) {
       console.warn("Error leyendo datos de paciente desde localStorage:", e);
     }
