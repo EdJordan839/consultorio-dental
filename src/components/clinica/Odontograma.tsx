@@ -29,6 +29,8 @@ import {
   Layers,
   Sparkles,
   Check,
+  Search,
+  ChevronDown,
 } from "lucide-react";
 
 const COLORES = [
@@ -171,6 +173,26 @@ export function Odontograma({
   );
   const [valorMasivo, setValorMasivo] = useState<string>("");
   const [pasarAPlanAuto, setPasarAPlanAuto] = useState<boolean>(true);
+
+  // Estados de buscadores en listas desplegables y modal
+  const [filtroModal, setFiltroModal] = useState<string>("");
+  const [mostrarDropdownMasivo, setMostrarDropdownMasivo] = useState<boolean>(false);
+  const [filtroMasivo, setFiltroMasivo] = useState<string>("");
+  const dropdownMasivoRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleClickAfuera = (e: MouseEvent) => {
+      if (dropdownMasivoRef.current && !dropdownMasivoRef.current.contains(e.target as Node)) {
+        setMostrarDropdownMasivo(false);
+      }
+    };
+    if (mostrarDropdownMasivo) {
+      document.addEventListener("mousedown", handleClickAfuera);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickAfuera);
+    };
+  }, [mostrarDropdownMasivo]);
 
   // El modo de dibujo activo solo opera si el usuario eligió conscientemente un lápiz, símbolo o borrador
   const modoDibujoActivo = borrador || herramienta !== "ninguno";
@@ -917,7 +939,7 @@ export function Odontograma({
               {codigos.length > 1 && !["A+C", "R+C", "S+C", "Cr+C"].includes(valorDiente) && (
                 <option value={valorDiente}>{valorDiente}</option>
               )}
-              <option value="__modal__">+ Múltiples...</option>
+              <option value="__modal__">🔍 Buscar / Múltiples...</option>
             </select>
 
             {/* Impresión */}
@@ -1258,27 +1280,122 @@ export function Odontograma({
           </button>
         </div>
 
-        {/* Selector de condición masiva */}
-        <div className="flex items-center gap-1">
-          <span className="text-muted-foreground text-[11px]">Valor:</span>
-          <select
-            value={valorMasivo}
-            onChange={(e) => setValorMasivo(e.target.value)}
-            className="rounded border border-input bg-background px-1.5 py-0.5 text-xs font-semibold text-foreground"
-          >
-            <option value="">-- Elegir valor --</option>
-            {opcionesNomenclatura.map((o) => (
-              <option key={o.codigo} value={o.codigo}>
-                {o.etiqueta}
-              </option>
-            ))}
-            <option value="__borrar__">Vacío (Borrar)</option>
-          </select>
+        {/* Selector de condición masiva con buscador */}
+        <div className="flex items-center gap-1.5" ref={dropdownMasivoRef}>
+          <span className="text-muted-foreground text-[11px] shrink-0">Valor:</span>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setMostrarDropdownMasivo(!mostrarDropdownMasivo);
+                setFiltroMasivo("");
+              }}
+              className={`flex h-7 items-center justify-between gap-1.5 rounded border px-2 py-0.5 text-xs font-semibold transition-all max-w-[190px] sm:max-w-[230px] truncate ${
+                valorMasivo
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-input bg-background text-foreground hover:bg-muted/50"
+              }`}
+              title="Clic para buscar y elegir valor"
+            >
+              <span className="truncate">
+                {valorMasivo
+                  ? valorMasivo === "__borrar__"
+                    ? "Vacío (Borrar)"
+                    : opcionesNomenclatura.find((o) => o.codigo === valorMasivo)?.etiqueta ||
+                      valorMasivo
+                  : "-- Buscar o elegir valor --"}
+              </span>
+              <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-60" />
+            </button>
+
+            {mostrarDropdownMasivo && (
+              <div className="absolute left-0 top-full z-50 mt-1 w-64 sm:w-72 rounded-md border border-border bg-popover p-1.5 shadow-xl animate-in fade-in-50 zoom-in-95">
+                <div className="relative mb-1.5">
+                  <Search className="pointer-events-none absolute left-2 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    type="text"
+                    autoFocus
+                    placeholder={
+                      esTratamiento
+                        ? "Buscar en plan de tratamiento..."
+                        : "Buscar en diagnóstico..."
+                    }
+                    value={filtroMasivo}
+                    onChange={(e) => setFiltroMasivo(e.target.value)}
+                    className="h-7 w-full rounded border border-input bg-background pl-7 pr-6 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                  {filtroMasivo && (
+                    <button
+                      type="button"
+                      onClick={() => setFiltroMasivo("")}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="max-h-52 overflow-y-auto space-y-0.5 pr-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setValorMasivo("__borrar__");
+                      setMostrarDropdownMasivo(false);
+                    }}
+                    className={`flex w-full items-center justify-between rounded px-2 py-1 text-left text-xs font-medium transition-colors ${
+                      valorMasivo === "__borrar__"
+                        ? "bg-destructive/15 text-destructive font-bold"
+                        : "text-destructive hover:bg-destructive/10"
+                    }`}
+                  >
+                    <span>Vacío (Borrar)</span>
+                    <span className="text-[10px]">✕</span>
+                  </button>
+
+                  {opcionesNomenclatura
+                    .filter(
+                      (o) =>
+                        o.etiqueta.toLowerCase().includes(filtroMasivo.toLowerCase()) ||
+                        o.codigo.toLowerCase().includes(filtroMasivo.toLowerCase()),
+                    )
+                    .map((o) => {
+                      const activo = valorMasivo === o.codigo;
+                      return (
+                        <button
+                          key={o.codigo}
+                          type="button"
+                          onClick={() => {
+                            setValorMasivo(o.codigo);
+                            setMostrarDropdownMasivo(false);
+                          }}
+                          className={`flex w-full items-center justify-between rounded px-2 py-1 text-left text-xs transition-colors ${
+                            activo
+                              ? "bg-primary text-primary-foreground font-bold"
+                              : "text-foreground hover:bg-accent"
+                          }`}
+                        >
+                          <span className="truncate mr-1">{o.etiqueta}</span>
+                          <span
+                            className={`shrink-0 rounded px-1 py-0.2 text-[9px] font-bold border ${colorParaCodigo(
+                              o.codigo,
+                            )}`}
+                          >
+                            {o.codigo}
+                          </span>
+                        </button>
+                      );
+                    })}
+                </div>
+              </div>
+            )}
+          </div>
+
           <button
             type="button"
             onClick={() => aplicarValorMasivo()}
             disabled={dientesSeleccionados.length === 0 || !valorMasivo}
-            className="rounded bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-40 disabled:pointer-events-none"
+            className="rounded bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-40 disabled:pointer-events-none"
           >
             Aplicar
             {dientesSeleccionados.length > 0 ? ` (${dientesSeleccionados.length})` : ""}
@@ -1357,7 +1474,10 @@ export function Odontograma({
       {dienteModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
-          onClick={() => setDienteModal(null)}
+          onClick={() => {
+            setDienteModal(null);
+            setFiltroModal("");
+          }}
         >
           <div
             className="w-full max-w-md rounded-lg border border-border bg-background p-4 shadow-2xl space-y-3.5 animate-in fade-in zoom-in-95 duration-150"
@@ -1383,7 +1503,10 @@ export function Odontograma({
               </div>
               <button
                 type="button"
-                onClick={() => setDienteModal(null)}
+                onClick={() => {
+                  setDienteModal(null);
+                  setFiltroModal("");
+                }}
                 className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 <X className="h-4 w-4" />
@@ -1445,14 +1568,55 @@ export function Odontograma({
               </div>
             </div>
 
-            {/* Lista de selección individual */}
-            <div className="space-y-1.5">
-              <span className="text-xs font-bold text-foreground">
-                {esTratamiento ? "Seleccionar procedimientos:" : "Seleccionar hallazgos:"}
-              </span>
+            {/* Lista de selección individual con buscador */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-foreground">
+                  {esTratamiento ? "Seleccionar procedimientos:" : "Seleccionar hallazgos:"}
+                </span>
+                {filtroModal && (
+                  <span className="text-[11px] text-muted-foreground">Filtrando resultados</span>
+                )}
+              </div>
+
+              {/* Buscador dentro del modal de diente */}
+              <div className="relative w-full">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder={
+                    esTratamiento
+                      ? "Buscar procedimiento (ej. resina, endo, corona)..."
+                      : "Buscar hallazgo (ej. caries, gingivitis, fractura)..."
+                  }
+                  value={filtroModal}
+                  onChange={(e) => setFiltroModal(e.target.value)}
+                  className="h-7 w-full rounded border border-input bg-background pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+                {filtroModal && (
+                  <button
+                    type="button"
+                    onClick={() => setFiltroModal("")}
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
+                    title="Limpiar búsqueda"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+
               <div className="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-1">
-                {(esTratamiento ? TRATAMIENTOS_INDIVIDUALES : HALLAZGOS_INDIVIDUALES).map(
-                  (item) => {
+                {(esTratamiento ? TRATAMIENTOS_INDIVIDUALES : HALLAZGOS_INDIVIDUALES)
+                  .filter((item) => {
+                    if (!filtroModal.trim()) return true;
+                    const q = filtroModal.toLowerCase().trim();
+                    return (
+                      item.etiqueta.toLowerCase().includes(q) ||
+                      item.codigo.toLowerCase().includes(q) ||
+                      item.descripcion.toLowerCase().includes(q)
+                    );
+                  })
+                  .map((item) => {
                     const valActual = dienteModal.esSuperior
                       ? superior[dienteModal.diente] || ""
                       : inferior[dienteModal.diente] || "";
@@ -1473,9 +1637,9 @@ export function Odontograma({
                             : "border-border bg-background hover:bg-accent/60"
                         }`}
                       >
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
                           <span
-                            className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] ${
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] ${
                               activo
                                 ? "border-primary bg-primary text-primary-foreground font-bold"
                                 : "border-muted-foreground/40 bg-background"
@@ -1483,22 +1647,21 @@ export function Odontograma({
                           >
                             {activo ? "✓" : ""}
                           </span>
-                          <div>
-                            <div className="text-xs font-semibold text-foreground leading-tight">
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold text-foreground leading-tight truncate">
                               {item.etiqueta}
                             </div>
                             <div className="text-[10px] text-muted-foreground">{item.codigo}</div>
                           </div>
                         </div>
                         <span
-                          className={`rounded px-1.5 py-0.2 text-[10px] font-bold border ${item.colorBadge}`}
+                          className={`shrink-0 rounded px-1.5 py-0.2 text-[10px] font-bold border ${item.colorBadge}`}
                         >
                           {item.codigo}
                         </span>
                       </button>
                     );
-                  },
-                )}
+                  })}
               </div>
             </div>
 

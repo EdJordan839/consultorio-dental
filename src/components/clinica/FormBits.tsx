@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Search, X } from "lucide-react";
 
 export function Seccion({
   titulo,
@@ -465,12 +466,18 @@ export function CasillasMultiples({
   values,
   onToggle,
   soloSeleccionadosEnImpresion = true,
+  mostrarBuscador = true,
+  placeholderBuscador = "Buscar en diagnóstico...",
 }: {
   options: string[];
   values: string[];
   onToggle: (v: string) => void;
   soloSeleccionadosEnImpresion?: boolean;
+  mostrarBuscador?: boolean;
+  placeholderBuscador?: string;
 }) {
+  const [filtro, setFiltro] = useState("");
+
   const isChecked = (o: string) => {
     if (values.includes(o)) return true;
     const oNorm = o.includes("=") ? o.split("=")[1].trim().toLowerCase() : o.toLowerCase();
@@ -494,13 +501,49 @@ export function CasillasMultiples({
     }
   };
 
+  const opcionesFiltradas = options.filter((o) =>
+    o.toLowerCase().includes(filtro.toLowerCase().trim()),
+  );
+
   const seleccionados = options.filter(isChecked);
 
   return (
-    <>
-      {/* Vista en pantalla: cuadrícula completa interactiva */}
+    <div className="space-y-2 print:space-y-0">
+      {/* Buscador rápido de diagnóstico (en pantalla) */}
+      {mostrarBuscador && (
+        <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
+          <div className="relative w-full sm:max-w-xs">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder={placeholderBuscador}
+              value={filtro}
+              onChange={(e) => setFiltro(e.target.value)}
+              className="h-7 w-full rounded border border-input bg-background pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+            {filtro && (
+              <button
+                type="button"
+                onClick={() => setFiltro("")}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
+                title="Limpiar búsqueda"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+
+          {filtro && (
+            <span className="text-[11px] text-muted-foreground">
+              Mostrando {opcionesFiltradas.length} de {options.length} opciones
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* Vista en pantalla: cuadrícula interactiva filtrable */}
       <div className="grid grid-cols-1 gap-x-4 gap-y-0.5 sm:grid-cols-2 lg:grid-cols-3 print:hidden">
-        {options.map((o) => {
+        {opcionesFiltradas.map((o) => {
           const checked = isChecked(o);
           return (
             <label
@@ -521,9 +564,14 @@ export function CasillasMultiples({
             </label>
           );
         })}
+        {opcionesFiltradas.length === 0 && (
+          <div className="col-span-full py-2 text-center text-xs text-muted-foreground italic">
+            No se encontraron opciones para &quot;{filtro}&quot;
+          </div>
+        )}
       </div>
 
-      {/* Vista de impresión profesional */}
+      {/* Vista de impresión profesional: SIN ALTERAR */}
       <div className="hidden print:block">
         {soloSeleccionadosEnImpresion ? (
           seleccionados.length > 0 ? (
@@ -563,7 +611,7 @@ export function CasillasMultiples({
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }
 
