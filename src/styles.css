@@ -166,6 +166,12 @@
   }
 }
 
+/* Reglas @page para suprimir encabezados y pies de página del navegador (URL, fecha, título) */
+@page {
+  size: letter portrait;
+  margin: 0;
+}
+
 @media print {
   /* La impresión siempre sale en claro, aunque la pantalla esté en modo noche. */
   html.dark,
@@ -195,7 +201,26 @@
 
   @page {
     size: letter portrait;
-    margin: 0 !important;
+    margin: 0;
+  }
+
+  /* Asegurar que ninguna pseudo-clase de página añada margen */
+  @page :left {
+    margin: 0;
+  }
+
+  @page :right {
+    margin: 0;
+  }
+
+  @page :first {
+    margin: 0;
+  }
+
+  /* Evitar que navegadores o extensiones agreguen URLs de enlaces en el texto */
+  a[href]:after,
+  a:after {
+    content: none !important;
   }
 
   html,
