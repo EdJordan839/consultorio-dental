@@ -461,6 +461,88 @@ export function FilaOpciones({
   );
 }
 
+export function OpcionesMultiples({
+  options,
+  values,
+  onChange,
+}: {
+  options: string[];
+  values: string[];
+  onChange: (newValues: string[]) => void;
+}) {
+  const handleToggle = (o: string) => {
+    if (values.includes(o)) {
+      onChange(values.filter((x) => x !== o));
+    } else {
+      onChange([...values, o]);
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 print:flex-nowrap print:gap-x-1.5 print:gap-y-0 print:shrink-0">
+      {options.map((o) => {
+        const seleccionado = values.includes(o);
+        return (
+          <label
+            key={o}
+            className="flex cursor-pointer select-none items-center gap-1 text-xs text-foreground touch-manipulation print:gap-0.5 print:text-[6.8pt] print:leading-tight"
+          >
+            <input
+              type="checkbox"
+              checked={seleccionado}
+              onChange={() => handleToggle(o)}
+              className="sr-only"
+            />
+            {/* Círculo interactivo en pantalla que luce exactamente como el botón circular de opciones */}
+            <span
+              aria-hidden="true"
+              className={`flex h-3 w-3 shrink-0 items-center justify-center rounded-full border transition-all print:hidden ${
+                seleccionado
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-muted-foreground/60 bg-background hover:border-primary"
+              }`}
+            >
+              {seleccionado && <span className="h-1.5 w-1.5 rounded-full bg-primary-foreground" />}
+            </span>
+            {/* Indicador visual de impresión: círculo completamente negro sólido */}
+            <span
+              aria-hidden="true"
+              className={`hidden h-2 w-2 shrink-0 rounded-full border border-black print:inline-flex ${
+                seleccionado ? "bg-black" : "bg-white"
+              }`}
+            />
+            <span className={seleccionado ? "font-bold text-black" : "text-foreground"}>{o}</span>
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
+export function FilaOpcionesMultiples({
+  label,
+  options,
+  values,
+  onChange,
+  extra,
+}: {
+  label: string;
+  options: string[];
+  values: string[];
+  onChange: (v: string[]) => void;
+  extra?: ReactNode;
+}) {
+  return (
+    <div className="grid grid-cols-1 items-center gap-1 border-b border-border/50 py-1 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-2.5 print:grid-cols-[1fr_auto] print:gap-1 print:border-border/30 print:py-[1px]">
+      <span className="text-xs sm:text-sm font-medium text-foreground print:text-[6.8pt] print:leading-tight">
+        {label}
+      </span>
+      <OpcionesMultiples options={options} values={values} onChange={onChange} />
+      {extra}
+    </div>
+  );
+}
+
 export function CasillasMultiples({
   options,
   values,

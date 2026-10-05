@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { AreaTexto, Campo, CasillasMultiples, FilaOpciones, Seccion, Texto } from "./FormBits";
+import {
+  AreaTexto,
+  Campo,
+  CasillasMultiples,
+  FilaOpciones,
+  FilaOpcionesMultiples,
+  Seccion,
+  Texto,
+} from "./FormBits";
 import { Odontograma } from "./Odontograma";
 import { PlaneacionCitas, CitaItem } from "./PlaneacionCitas";
 import { PlanTratamientoCasillas } from "./PlanTratamientoCasillas";
@@ -583,16 +591,35 @@ export function Exploracion({
               </Seccion>
 
               <Seccion titulo="Tejidos duros">
-                {TEJIDOS_DUROS.map((f) => (
-                  <FilaOpciones
-                    key={f.label}
-                    label={f.label}
-                    name={`td_${f.label}`}
-                    options={f.options}
-                    value={val(`td_${f.label}`)}
-                    onChange={set(`td_${f.label}`)}
-                  />
-                ))}
+                {TEJIDOS_DUROS.map((f) => {
+                  if (f.label.toLowerCase().includes("encia")) {
+                    const valoresEncia = (val(`td_${f.label}`) || "")
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean);
+
+                    return (
+                      <FilaOpcionesMultiples
+                        key={f.label}
+                        label={f.label}
+                        options={f.options}
+                        values={valoresEncia}
+                        onChange={(nuevos) => set(`td_${f.label}`)(nuevos.join(", "))}
+                      />
+                    );
+                  }
+
+                  return (
+                    <FilaOpciones
+                      key={f.label}
+                      label={f.label}
+                      name={`td_${f.label}`}
+                      options={f.options}
+                      value={val(`td_${f.label}`)}
+                      onChange={set(`td_${f.label}`)}
+                    />
+                  );
+                })}
                 <div className={`pt-1 print:pt-0.5 ${!val("td_obs") ? "print:hidden" : ""}`}>
                   <Campo label="Anotaciones / Observaciones">
                     <Texto value={val("td_obs")} onChange={(e) => set("td_obs")(e.target.value)} />
