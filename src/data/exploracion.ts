@@ -126,6 +126,8 @@ export const NOMENCLATURA = [
   "Ca = Carilla",
   "Pos = Poste",
   "Endo = Endodoncia",
+  "Peri = Pericoronitis",
+  "IV = Ionómero de vidrio",
 ];
 
 export const NOMENCLATURA_OPCIONES = [
@@ -174,8 +176,9 @@ export const NOMENCLATURA_OPCIONES = [
   { codigo: "Prov", etiqueta: "Prov = Provisional" },
   { codigo: "Ca", etiqueta: "Ca = Carilla" },
   { codigo: "Pos", etiqueta: "Pos = Poste" },
-  { codigo: "Poste", etiqueta: "Poste = Poste" },
   { codigo: "Endo", etiqueta: "Endo = Endodoncia" },
+  { codigo: "Peri", etiqueta: "Peri = Pericoronitis" },
+  { codigo: "IV", etiqueta: "IV = Ionómero de vidrio" },
   { codigo: "A+C", etiqueta: "A+C (Amalgama con caries)" },
   { codigo: "R+C", etiqueta: "R+C (Resina con caries)" },
   { codigo: "S+C", etiqueta: "S+C (Sellador con caries)" },
@@ -341,10 +344,22 @@ export const HALLAZGOS_INDIVIDUALES: HallazgoIndividualConfig[] = [
     colorBadge: "bg-amber-200 text-amber-900 border-amber-400",
   },
   {
-    codigo: "Poste",
+    codigo: "Pos",
     etiqueta: "Poste",
     descripcion: "Poste intrarradicular colado o fibra",
     colorBadge: "bg-slate-200 text-slate-800 border-slate-300",
+  },
+  {
+    codigo: "Peri",
+    etiqueta: "Pericoronitis",
+    descripcion: "Inflamación aguda o crónica del capuchón pericoronario",
+    colorBadge: "bg-rose-200 text-rose-900 border-rose-400",
+  },
+  {
+    codigo: "IV",
+    etiqueta: "Ionómero de vidrio",
+    descripcion: "Restauración directa de ionómero de vidrio",
+    colorBadge: "bg-teal-100 text-teal-800 border-teal-300",
   },
   {
     codigo: "Endo",
@@ -785,6 +800,8 @@ export const DIAGNOSTICO_OPCIONES = [
   "CrD = Corona desajustada",
   "Imp = Implante dental",
   "RProv = Restauración provisional",
+  "Peri = Pericoronitis",
+  "IV = Ionómero de vidrio",
 ];
 
 export const SUBDIVISIONES_PROFILAXIS = [

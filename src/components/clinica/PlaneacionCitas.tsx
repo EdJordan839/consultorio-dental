@@ -1,5 +1,14 @@
 import { useRef, useState } from "react";
-import { Plus, RotateCcw, Trash2, Undo2, ListPlus, ChevronDown } from "lucide-react";
+import {
+  Plus,
+  RotateCcw,
+  Trash2,
+  Undo2,
+  ListPlus,
+  ChevronDown,
+  ArrowUp,
+  ArrowDown,
+} from "lucide-react";
 import { NOMENCLATURA_TRATAMIENTOS } from "@/data/exploracion";
 
 export interface CitaItem {
@@ -74,13 +83,48 @@ export function PlaneacionCitas({ citas, setCitas }: PlaneacionCitasProps) {
     }
   };
 
-  const agregarCita = () => {
+  const agregarCitaAbajo = (index: number) => {
     const nuevaCita: CitaItem = {
       id: `cita_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       texto: "",
     };
-    setCitas((prev) => [...prev, nuevaCita]);
-    enfocarCita(citas.length);
+    setCitas((prev) => {
+      const actualizadas = [...prev];
+      actualizadas.splice(index + 1, 0, nuevaCita);
+      return actualizadas;
+    });
+    enfocarCita(index + 1);
+  };
+
+  const agregarCita = () => {
+    const targetIndex =
+      indiceActivo !== null && indiceActivo >= 0 && indiceActivo < citas.length
+        ? indiceActivo
+        : citas.length - 1;
+    const nuevaCita: CitaItem = {
+      id: `cita_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      texto: "",
+    };
+    setCitas((prev) => {
+      const actualizadas = [...prev];
+      actualizadas.splice(targetIndex + 1, 0, nuevaCita);
+      return actualizadas;
+    });
+    enfocarCita(targetIndex + 1);
+  };
+
+  const moverCita = (index: number, direccion: "up" | "down") => {
+    const targetIndex = direccion === "up" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= citas.length) return;
+
+    setCitas((prev) => {
+      const actualizadas = [...prev];
+      const temp = actualizadas[index];
+      actualizadas[index] = actualizadas[targetIndex];
+      actualizadas[targetIndex] = temp;
+      return actualizadas;
+    });
+    enfocarCita(targetIndex);
   };
 
   const eliminarCita = (index: number) => {
@@ -219,15 +263,46 @@ export function PlaneacionCitas({ citas, setCitas }: PlaneacionCitasProps) {
                   )}
                 </div>
 
-                {/* Botón para eliminar fila */}
-                <button
-                  type="button"
-                  onClick={() => eliminarCita(index)}
-                  title={`Eliminar Cita ${index + 1}`}
-                  className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                {/* Botones de acción por renglón: Mover arriba, Mover abajo, Insertar abajo, Eliminar */}
+                <div className="flex items-center gap-0.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => moverCita(index, "up")}
+                    disabled={index === 0}
+                    title="Mover cita arriba"
+                    className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
+                  >
+                    <ArrowUp className="h-3.5 w-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => moverCita(index, "down")}
+                    disabled={index === citas.length - 1}
+                    title="Mover cita abajo"
+                    className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
+                  >
+                    <ArrowDown className="h-3.5 w-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => agregarCitaAbajo(index)}
+                    title="Insertar cita intermedia abajo"
+                    className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded bg-primary/10 text-primary transition-colors hover:bg-primary/20"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => eliminarCita(index)}
+                    title={`Eliminar Cita ${index + 1}`}
+                    className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
           ))}

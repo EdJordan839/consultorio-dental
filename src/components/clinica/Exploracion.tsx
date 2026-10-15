@@ -272,6 +272,16 @@ export function Exploracion({
     ) {
       diagnosticosParaMarcar.push("RProv = Restauración provisional");
     }
+    if (gruposPorCodigo["Peri"]?.length || gruposPorCodigo["Perico"]?.length) {
+      diagnosticosParaMarcar.push("Peri = Pericoronitis");
+    }
+    if (
+      gruposPorCodigo["IV"]?.length ||
+      gruposPorCodigo["RIV"]?.length ||
+      gruposPorCodigo["SIV"]?.length
+    ) {
+      diagnosticosParaMarcar.push("IV = Ionómero de vidrio");
+    }
 
     setDiagnostico((prev) => {
       const actualizado = new Set([...prev, ...diagnosticosParaMarcar]);
@@ -604,7 +614,21 @@ export function Exploracion({
                         label={f.label}
                         options={f.options}
                         values={valoresEncia}
-                        onChange={(nuevos) => set(`td_${f.label}`)(nuevos.join(", "))}
+                        onChange={(nuevos) => {
+                          const teniaSana = valoresEncia.includes("Sana");
+                          const tieneSana = nuevos.includes("Sana");
+                          let resultado = nuevos;
+
+                          if (!teniaSana && tieneSana) {
+                            // Se seleccionó "Sana", se remueven las patológicas
+                            resultado = ["Sana"];
+                          } else if (tieneSana && nuevos.length > 1) {
+                            // Tenía "Sana" y se seleccionó alguna patológica, se remueve "Sana"
+                            resultado = nuevos.filter((x) => x !== "Sana");
+                          }
+
+                          set(`td_${f.label}`)(resultado.join(", "));
+                        }}
                       />
                     );
                   }
