@@ -1171,12 +1171,22 @@ export function Odontograma({
 
             <button
               type="button"
-              title="Limpiar todo el odontograma"
+              title="Limpiar todos los trazos y símbolos del dibujo"
               onClick={limpiar}
               className="flex items-center gap-1 rounded border border-border bg-background px-2 py-0.5 text-xs text-foreground hover:bg-destructive hover:text-destructive-foreground transition-colors"
             >
               <Trash2 className="h-3 w-3" />
-              <span>Limpiar</span>
+              <span>Limpiar trazos</span>
+            </button>
+
+            <button
+              type="button"
+              title="Deseleccionar todos los dientes"
+              onClick={deseleccionarTodos}
+              className="flex items-center gap-1 rounded border border-border bg-background px-2 py-0.5 text-xs text-foreground hover:bg-destructive hover:text-destructive-foreground transition-colors"
+            >
+              <Trash2 className="h-3 w-3" />
+              <span>Limpiar selección</span>
             </button>
           </div>
         </div>
@@ -1501,16 +1511,28 @@ export function Odontograma({
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setDienteModal(null);
-                  setFiltroModal("");
-                }}
-                className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    limpiarDienteActual();
+                    setDienteModal(null);
+                  }}
+                  className="rounded px-2 py-1 text-xs font-semibold text-destructive hover:bg-destructive/10"
+                >
+                  Limpiar diente
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDienteModal(null);
+                    setFiltroModal("");
+                  }}
+                  className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
             {/* Visualización de condiciones o tratamientos actuales */}
