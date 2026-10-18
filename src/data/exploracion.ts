@@ -128,6 +128,11 @@ export const NOMENCLATURA = [
   "Endo = Endodoncia",
   "Peri = Pericoronitis",
   "IV = Ionómero de vidrio",
+  "IV+C = Ionómero de vidrio con caries",
+  "EndoF = Endodoncia filtrada",
+  "Mov = Movilidad",
+  "PPR = Prótesis parcial removible",
+  "PT = Prótesis transicional",
 ];
 
 export const NOMENCLATURA_OPCIONES = [
@@ -179,6 +184,11 @@ export const NOMENCLATURA_OPCIONES = [
   { codigo: "Endo", etiqueta: "Endo = Endodoncia" },
   { codigo: "Peri", etiqueta: "Peri = Pericoronitis" },
   { codigo: "IV", etiqueta: "IV = Ionómero de vidrio" },
+  { codigo: "IV+C", etiqueta: "IV+C = Ionómero de vidrio con caries" },
+  { codigo: "EndoF", etiqueta: "EndoF = Endodoncia filtrada" },
+  { codigo: "Mov", etiqueta: "Mov = Movilidad" },
+  { codigo: "PPR", etiqueta: "PPR = Prótesis parcial removible" },
+  { codigo: "PT", etiqueta: "PT = Prótesis transicional" },
   { codigo: "A+C", etiqueta: "A+C (Amalgama con caries)" },
   { codigo: "R+C", etiqueta: "R+C (Resina con caries)" },
   { codigo: "S+C", etiqueta: "S+C (Sellador con caries)" },
@@ -481,6 +491,36 @@ export const HALLAZGOS_INDIVIDUALES: HallazgoIndividualConfig[] = [
     descripcion: "Diente no presente / Perdido",
     colorBadge: "bg-gray-200 text-gray-700 border-gray-400",
   },
+  {
+    codigo: "IV+C",
+    etiqueta: "Ionómero de vidrio con caries",
+    descripcion: "Restauración de ionómero con caries secundaria o recidivante",
+    colorBadge: "bg-red-100 text-red-800 border-red-400",
+  },
+  {
+    codigo: "EndoF",
+    etiqueta: "Endodoncia filtrada",
+    descripcion: "Tratamiento de conductos con filtración coronal o periapical",
+    colorBadge: "bg-purple-200 text-purple-900 border-purple-400",
+  },
+  {
+    codigo: "Mov",
+    etiqueta: "Movilidad",
+    descripcion: "Movilidad dental patológica",
+    colorBadge: "bg-amber-100 text-amber-900 border-amber-300",
+  },
+  {
+    codigo: "PPR",
+    etiqueta: "Prótesis parcial removible",
+    descripcion: "Prótesis parcial removible metálica o acrílica",
+    colorBadge: "bg-blue-100 text-blue-800 border-blue-300",
+  },
+  {
+    codigo: "PT",
+    etiqueta: "Prótesis transicional",
+    descripcion: "Prótesis transicional o provisional inmediata",
+    colorBadge: "bg-lime-100 text-lime-800 border-lime-300",
+  },
 ];
 
 export const NOMENCLATURA_TRATAMIENTOS = [
@@ -512,6 +552,8 @@ export const NOMENCLATURA_TRATAMIENTOS = [
   "Micro = Microabrasión",
   "Blanq = Blanqueamiento",
   "CR = Carilla de resina",
+  "PT = Prótesis transicional",
+  "PPR = Prótesis parcial removible",
 ];
 
 export const NOMENCLATURA_TRATAMIENTOS_OPCIONES = [
@@ -543,6 +585,8 @@ export const NOMENCLATURA_TRATAMIENTOS_OPCIONES = [
   { codigo: "Micro", etiqueta: "Micro = Microabrasión" },
   { codigo: "Blanq", etiqueta: "Blanq = Blanqueamiento" },
   { codigo: "CR", etiqueta: "CR = Carilla de resina" },
+  { codigo: "PT", etiqueta: "PT = Prótesis transicional" },
+  { codigo: "PPR", etiqueta: "PPR = Prótesis parcial removible" },
 ];
 
 export interface TratamientoIndividualConfig {
@@ -721,6 +765,18 @@ export const TRATAMIENTOS_INDIVIDUALES: TratamientoIndividualConfig[] = [
     descripcion: "Carilla estética de composite directo",
     colorBadge: "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-300",
   },
+  {
+    codigo: "PT",
+    etiqueta: "Prótesis transicional",
+    descripcion: "Prótesis transicional o provisional inmediata",
+    colorBadge: "bg-lime-100 text-lime-800 border-lime-300",
+  },
+  {
+    codigo: "PPR",
+    etiqueta: "Prótesis parcial removible",
+    descripcion: "Prótesis parcial removible metálica o acrílica",
+    colorBadge: "bg-blue-100 text-blue-800 border-blue-300",
+  },
 ];
 
 export const DIENTES_SUPERIORES = [
@@ -802,6 +858,11 @@ export const DIAGNOSTICO_OPCIONES = [
   "RProv = Restauración provisional",
   "Peri = Pericoronitis",
   "IV = Ionómero de vidrio",
+  "IV+C = Ionómero de vidrio con caries",
+  "EndoF = Endodoncia filtrada",
+  "Mov = Movilidad",
+  "PPR = Prótesis parcial removible",
+  "PT = Prótesis transicional",
 ];
 
 export const SUBDIVISIONES_PROFILAXIS = [
@@ -856,9 +917,30 @@ export const PLAN_TRATAMIENTO_OPCIONES = [
   "PF = Prótesis flexible",
   "PTS = Prótesis transicional superior",
   "PTI = Prótesis transicional inferior",
+  "PT = Prótesis transicional",
   "PPRS = Prótesis parcial removible superior",
   "PPRI = Prótesis parcial removible inferior",
+  "PPR = Prótesis parcial removible",
   "RP = Reparación de prótesis",
   "GO = Guarda oclusal",
   "Interconsulta con especialista",
+];
+
+export const FRASES_CITAS_PREDEFINIDAS = [
+  "Historia clínica, diagnóstico, plan de tratamiento, presupuesto ",
+  "Profilaxis bajo anestesia local cuadrante ",
+  "Toma de impresión superior para guarda",
+  "Ajuste de guarda",
+  "Toma de impresión superior e inferior, toma de color y registro de mordida para prótesis transicional ",
+  "Entrega y ajuste prótesis transicional ",
+  "Preparación corona zirconia y provisional acrílico autocurable de OD ",
+  "Escaneo intraoral superior e inferior, registro de mordida y toma de color para de zirconia OD ",
+  "Cementación con resina dual y ajuste corona de zirconia od ",
+  "Preparación puente zirconia y provisional acrílico autocurable de OD ",
+  "Cementación con resina dual y ajuste puente de zirconia od ",
+  "Escaneo intraoral superior e inferior, registro de mordida y toma de color para puente de zirconia OD ",
+  "Preparación de descansos, escaneo intraoral superior e inferior y registro de mordida para prótesis parcial removible OD ",
+  "Prueba de esqueleto, toma de color y ajuste",
+  "Prueba de dientes y ajuste",
+  "Entrega y ajuste de prótesis parcial removible ",
 ];

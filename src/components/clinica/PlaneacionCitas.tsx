@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Plus,
   RotateCcw,
@@ -8,8 +8,10 @@ import {
   ChevronDown,
   ArrowUp,
   ArrowDown,
+  Search,
+  X,
 } from "lucide-react";
-import { NOMENCLATURA_TRATAMIENTOS } from "@/data/exploracion";
+import { NOMENCLATURA_TRATAMIENTOS, FRASES_CITAS_PREDEFINIDAS } from "@/data/exploracion";
 
 export interface CitaItem {
   id: string;
@@ -23,8 +25,26 @@ interface PlaneacionCitasProps {
 
 export function PlaneacionCitas({ citas, setCitas }: PlaneacionCitasProps) {
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
   const [indiceActivo, setIndiceActivo] = useState<number>(0);
   const [mostrarSelectorTratamiento, setMostrarSelectorTratamiento] = useState<number | null>(null);
+  const [busquedaCita, setBusquedaCita] = useState<string>("");
+  const [tabSelector, setTabSelector] = useState<"todas" | "frases" | "tratamientos">("todas");
+
+  useEffect(() => {
+    const handleClickAfuera = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setMostrarSelectorTratamiento(null);
+        setBusquedaCita("");
+      }
+    };
+    if (mostrarSelectorTratamiento !== null) {
+      document.addEventListener("mousedown", handleClickAfuera);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickAfuera);
+    };
+  }, [mostrarSelectorTratamiento]);
 
   const enfocarCita = (index: number) => {
     setIndiceActivo(index);
@@ -40,22 +60,31 @@ export function PlaneacionCitas({ citas, setCitas }: PlaneacionCitasProps) {
     setCitas((prev) => prev.map((c, i) => (i === index ? { ...c, texto: nuevoTexto } : c)));
   };
 
-  const insertarTratamientoEnCita = (index: number, tratamientoEtiqueta: string) => {
-    // Extraer solo la descripción limpia del tratamiento (después del "=" si existe)
-    const partes = tratamientoEtiqueta.split("=");
-    const nombreTratamiento = partes.length > 1 ? partes[1].trim() : tratamientoEtiqueta;
+  const insertarTratamientoEnCita = (index: number, textoAInsertar: string) => {
+    // Si viene de NOMENCLATURA_TRATAMIENTOS con formato "COD = Descripción", extraer la descripción limpia
+    let fraseFinal = textoAInsertar;
+    if (textoAInsertar.includes("=")) {
+      const partes = textoAInsertar.split("=");
+      fraseFinal = partes.length > 1 ? partes[1].trim() : textoAInsertar;
+    }
 
     setCitas((prev) =>
       prev.map((c, i) => {
         if (i === index) {
-          const actual = c.texto.trim();
-          const separador = actual ? ", " : "";
-          return { ...c, texto: `${actual}${separador}${nombreTratamiento}` };
+          // Si el renglón está vacío, respetar la frase exacta (incluyendo espacios al final)
+          if (!c.texto || c.texto.trim().length === 0) {
+            return { ...c, texto: fraseFinal };
+          }
+          const actual = c.texto;
+          const necesitaSeparador = !actual.endsWith(" ") && !actual.endsWith(", ");
+          const separador = necesitaSeparador ? ", " : "";
+          return { ...c, texto: `${actual}${separador}${fraseFinal}` };
         }
         return c;
       }),
     );
     setMostrarSelectorTratamiento(null);
+    setBusquedaCita("");
     enfocarCita(index);
   };
 
@@ -142,17 +171,43 @@ export function PlaneacionCitas({ citas, setCitas }: PlaneacionCitasProps) {
       setCitas((prev) => prev.slice(0, -1));
       enfocarCita(citas.length - 2);
     } else {
-      setCitas([{ id: `cita_${Date.now()}`, texto: "" }]);
+      setCitas([
+        {
+          id: `cita_${Date.now()}`,
+          texto: "Historia clínica, diagnóstico, plan de tratamiento, presupuesto ",
+        },
+      ]);
       enfocarCita(0);
     }
   };
 
   const limpiarTodas = () => {
-    setCitas([{ id: `cita_${Date.now()}`, texto: "" }]);
+    setCitas([
+      {
+        id: `cita_${Date.now()}`,
+        texto: "Historia clínica, diagnóstico, plan de tratamiento, presupuesto ",
+      },
+    ]);
     enfocarCita(0);
   };
 
   const tieneCitasConTexto = citas.some((c) => c.texto.trim().length > 0);
+
+  const terminoBusqueda = busquedaCita.toLowerCase().trim();
+
+  const frasesFiltradas = FRASES_CITAS_PREDEFINIDAS.filter((frase) => {
+    if (!terminoBusqueda) return true;
+    return frase.toLowerCase().includes(terminoBusqueda);
+  });
+
+  const tratamientosFiltrados = NOMENCLATURA_TRATAMIENTOS.filter((trat) => {
+    if (!terminoBusqueda) return true;
+    return trat.toLowerCase().includes(terminoBusqueda);
+  });
+
+  const totalCoincidencias =
+    (tabSelector === "tratamientos" ? 0 : frasesFiltradas.length) +
+    (tabSelector === "frases" ? 0 : tratamientosFiltrados.length);
 
   return (
     <section className="rounded-md border border-border bg-card shadow-xs print:rounded-none print:border-black print:break-inside-avoid print:shadow-none">
@@ -224,40 +279,163 @@ export function PlaneacionCitas({ citas, setCitas }: PlaneacionCitasProps) {
                   className="w-full bg-transparent px-1 text-xs text-foreground outline-hidden placeholder:text-muted-foreground/60 sm:text-sm"
                 />
 
-                {/* Botón selector rápido de tratamiento */}
+                {/* Botón selector rápido con menú desplegable y buscador */}
                 <div className="relative">
                   <button
                     type="button"
-                    onClick={() =>
-                      setMostrarSelectorTratamiento(
-                        mostrarSelectorTratamiento === index ? null : index,
-                      )
-                    }
+                    onClick={() => {
+                      if (mostrarSelectorTratamiento === index) {
+                        setMostrarSelectorTratamiento(null);
+                        setBusquedaCita("");
+                      } else {
+                        setMostrarSelectorTratamiento(index);
+                        setBusquedaCita("");
+                      }
+                    }}
                     className="inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded border border-primary/30 bg-primary/5 px-2 text-[11px] font-medium text-primary transition-colors hover:bg-primary/10"
-                    title="Insertar tratamiento rápido"
+                    title="Insertar frase de cita o tratamiento rápido"
                   >
                     <ListPlus className="h-3 w-3" />
-                    <span className="hidden sm:inline">Tratamiento</span>
+                    <span className="hidden sm:inline">Frases / Trat.</span>
                     <ChevronDown className="h-3 w-3" />
                   </button>
 
-                  {/* Menú flotante de tratamientos */}
+                  {/* Menú flotante de tratamientos y frases de cita */}
                   {mostrarSelectorTratamiento === index && (
-                    <div className="absolute right-0 z-50 mt-1 max-h-60 w-72 overflow-y-auto rounded-md border border-border bg-popover p-1 shadow-lg">
-                      <div className="px-2 py-1 text-[10px] font-semibold text-muted-foreground uppercase border-b border-border mb-1">
-                        Seleccionar tratamiento para Cita {index + 1}:
+                    <div
+                      ref={dropdownRef}
+                      className="absolute right-0 z-50 mt-1 max-h-80 w-80 sm:w-[420px] overflow-hidden rounded-md border border-border bg-popover p-2 shadow-xl animate-in fade-in-50 zoom-in-95"
+                    >
+                      {/* Encabezado */}
+                      <div className="flex items-center justify-between pb-1.5 border-b border-border mb-1.5">
+                        <div className="text-[11px] font-bold text-foreground">
+                          Plantillas y tratamientos para Cita {index + 1}:
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMostrarSelectorTratamiento(null);
+                            setBusquedaCita("");
+                          }}
+                          className="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+                          title="Cerrar menú"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
                       </div>
-                      <div className="space-y-0.5">
-                        {NOMENCLATURA_TRATAMIENTOS.map((item, tIdx) => (
+
+                      {/* Buscador interactivo */}
+                      <div className="relative mb-1.5">
+                        <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                        <input
+                          type="text"
+                          autoFocus
+                          placeholder="Buscar frase o palabra clave (ej. guarda, zirconia, prótesis)..."
+                          value={busquedaCita}
+                          onChange={(e) => setBusquedaCita(e.target.value)}
+                          className="h-7 w-full rounded border border-input bg-background pl-7 pr-6 text-xs text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                        />
+                        {busquedaCita && (
                           <button
-                            key={tIdx}
                             type="button"
-                            onClick={() => insertarTratamientoEnCita(index, item)}
-                            className="w-full text-left rounded px-2 py-1 text-xs text-foreground hover:bg-primary/10 hover:text-primary transition-colors"
+                            onClick={() => setBusquedaCita("")}
+                            className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
+                            title="Limpiar búsqueda"
                           >
-                            {item}
+                            <X className="h-3 w-3" />
                           </button>
-                        ))}
+                        )}
+                      </div>
+
+                      {/* Pestañas de categoría */}
+                      <div className="flex items-center gap-1 mb-1.5 text-[10.5px]">
+                        <button
+                          type="button"
+                          onClick={() => setTabSelector("todas")}
+                          className={`rounded px-1.5 py-0.5 font-medium transition-colors ${
+                            tabSelector === "todas"
+                              ? "bg-primary text-primary-foreground font-semibold"
+                              : "bg-muted text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          Todas ({frasesFiltradas.length + tratamientosFiltrados.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTabSelector("frases")}
+                          className={`rounded px-1.5 py-0.5 font-medium transition-colors ${
+                            tabSelector === "frases"
+                              ? "bg-primary text-primary-foreground font-semibold"
+                              : "bg-muted text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          Frases de citas ({frasesFiltradas.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTabSelector("tratamientos")}
+                          className={`rounded px-1.5 py-0.5 font-medium transition-colors ${
+                            tabSelector === "tratamientos"
+                              ? "bg-primary text-primary-foreground font-semibold"
+                              : "bg-muted text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          Tratamientos ({tratamientosFiltrados.length})
+                        </button>
+                      </div>
+
+                      {/* Lista de resultados scrolleable */}
+                      <div className="max-h-52 overflow-y-auto space-y-1.5 pr-0.5">
+                        {totalCoincidencias === 0 ? (
+                          <div className="py-4 text-center text-xs text-muted-foreground">
+                            No se encontraron resultados para "{busquedaCita}".
+                          </div>
+                        ) : (
+                          <>
+                            {/* Bloque: Frases predefinidas de citas */}
+                            {(tabSelector === "todas" || tabSelector === "frases") &&
+                              frasesFiltradas.length > 0 && (
+                                <div className="space-y-0.5">
+                                  <div className="px-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">
+                                    📋 Frases frecuentes para citas ({frasesFiltradas.length}):
+                                  </div>
+                                  {frasesFiltradas.map((frase, fIdx) => (
+                                    <button
+                                      key={fIdx}
+                                      type="button"
+                                      onClick={() => insertarTratamientoEnCita(index, frase)}
+                                      className="w-full text-left rounded px-2 py-1 text-xs text-foreground hover:bg-primary/10 hover:text-primary transition-colors border border-transparent hover:border-primary/20"
+                                      title="Clic para insertar en esta cita"
+                                    >
+                                      {frase}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+
+                            {/* Bloque: Nomenclatura de tratamientos */}
+                            {(tabSelector === "todas" || tabSelector === "tratamientos") &&
+                              tratamientosFiltrados.length > 0 && (
+                                <div className="space-y-0.5 border-t border-border/40 pt-1">
+                                  <div className="px-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">
+                                    🦷 Procedimientos y nomenclatura ({tratamientosFiltrados.length}
+                                    ):
+                                  </div>
+                                  {tratamientosFiltrados.map((item, tIdx) => (
+                                    <button
+                                      key={tIdx}
+                                      type="button"
+                                      onClick={() => insertarTratamientoEnCita(index, item)}
+                                      className="w-full text-left rounded px-2 py-1 text-xs text-foreground hover:bg-primary/10 hover:text-primary transition-colors border border-transparent hover:border-primary/20"
+                                      title="Clic para insertar en esta cita"
+                                    >
+                                      {item}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                          </>
+                        )}
                       </div>
                     </div>
                   )}

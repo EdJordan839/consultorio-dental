@@ -647,6 +647,18 @@ export function Odontograma({
         return "bg-sky-50 text-sky-700 border-sky-300";
       case "CR":
         return "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-300";
+      case "IV":
+        return "bg-teal-100 text-teal-800 border-teal-300";
+      case "IV+C":
+        return "bg-red-100 text-red-800 border-red-400";
+      case "EndoF":
+        return "bg-purple-200 text-purple-900 border-purple-400";
+      case "Mov":
+        return "bg-amber-100 text-amber-900 border-amber-300";
+      case "PPR":
+        return "bg-blue-100 text-blue-800 border-blue-300";
+      case "PT":
+        return "bg-lime-100 text-lime-800 border-lime-300";
       default:
         if (cod.includes("+C")) return "bg-red-100 text-red-800 border-red-400";
         return "bg-primary/10 text-primary border-primary/30";
@@ -906,7 +918,11 @@ export function Odontograma({
                           ? "S+C"
                           : codigos.length === 2 && codigos.includes("Cr") && codigos.includes("C")
                             ? "Cr+C"
-                            : valorDiente
+                            : codigos.length === 2 &&
+                                codigos.includes("IV") &&
+                                codigos.includes("C")
+                              ? "IV+C"
+                              : valorDiente
               }
               onChange={(e) => {
                 const v = e.target.value;
@@ -920,6 +936,8 @@ export function Odontograma({
                   cambioIndividual(d, "S, C", valores, setValores, esSuperior);
                 } else if (v === "Cr+C") {
                   cambioIndividual(d, "Cr, C", valores, setValores, esSuperior);
+                } else if (v === "IV+C") {
+                  cambioIndividual(d, "IV, C", valores, setValores, esSuperior);
                 } else {
                   cambioIndividual(d, v, valores, setValores, esSuperior);
                 }
@@ -936,9 +954,10 @@ export function Odontograma({
                   {o.etiqueta}
                 </option>
               ))}
-              {codigos.length > 1 && !["A+C", "R+C", "S+C", "Cr+C"].includes(valorDiente) && (
-                <option value={valorDiente}>{valorDiente}</option>
-              )}
+              {codigos.length > 1 &&
+                !["A+C", "R+C", "S+C", "Cr+C", "IV+C"].includes(valorDiente) && (
+                  <option value={valorDiente}>{valorDiente}</option>
+                )}
               <option value="__modal__">🔍 Buscar / Múltiples...</option>
             </select>
 
@@ -1744,6 +1763,20 @@ export function Odontograma({
                     >
                       + Sellador (SIV)
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["PT"])}
+                      className="rounded border border-lime-300 bg-lime-50 px-2 py-1 text-xs font-medium text-lime-800 hover:bg-lime-100"
+                    >
+                      + Prótesis transicional (PT)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["PPR"])}
+                      className="rounded border border-blue-300 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-800 hover:bg-blue-100"
+                    >
+                      + Prótesis parcial removible (PPR)
+                    </button>
                   </>
                 ) : (
                   <>
@@ -1760,6 +1793,13 @@ export function Odontograma({
                       className="rounded border border-blue-300 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-800 hover:bg-blue-100"
                     >
                       + Resina con Caries (R+C)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => aplicarComboEnDiente(["IV", "C"])}
+                      className="rounded border border-teal-300 bg-teal-50 px-2 py-1 text-xs font-medium text-teal-800 hover:bg-teal-100"
+                    >
+                      + Ionómero con Caries (IV+C)
                     </button>
                     <button
                       type="button"

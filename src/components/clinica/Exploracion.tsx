@@ -47,7 +47,12 @@ export function Exploracion({
   const [plan, setPlan] = useState<string[]>([]);
   const [subdivisionesProfilaxis, setSubdivisionesProfilaxis] = useState<string[]>([]);
   const [especialidadesInterconsulta, setEspecialidadesInterconsulta] = useState<string[]>([]);
-  const [citas, setCitas] = useState<CitaItem[]>([{ id: "cita_1", texto: "" }]);
+  const [citas, setCitas] = useState<CitaItem[]>([
+    {
+      id: "cita_1",
+      texto: "Historia clínica, diagnóstico, plan de tratamiento, presupuesto ",
+    },
+  ]);
   const [cargado, setCargado] = useState(false);
 
   useEffect(() => {
@@ -56,6 +61,12 @@ export function Exploracion({
       if (rawCampos) {
         const parsed = JSON.parse(rawCampos);
         if (parsed && typeof parsed === "object") {
+          const valPlaca = parsed["td_Presencia de placadentobacteriana/cálculo"];
+          if (typeof valPlaca === "string" && valPlaca.includes(",")) {
+            parsed["td_Presencia de placadentobacteriana/cálculo"] = valPlaca.includes("Si")
+              ? "Si"
+              : "No";
+          }
           setCampos((prev) => ({ ...prev, ...parsed }));
         }
       }
@@ -72,7 +83,16 @@ export function Exploracion({
       if (rawEsp) setEspecialidadesInterconsulta(JSON.parse(rawEsp));
 
       const rawCitas = localStorage.getItem("clinica_exp_citas");
-      if (rawCitas) setCitas(JSON.parse(rawCitas));
+      if (rawCitas) {
+        const parsedCitas = JSON.parse(rawCitas);
+        if (Array.isArray(parsedCitas) && parsedCitas.length > 0) {
+          if (parsedCitas.length === 1 && !parsedCitas[0].texto) {
+            parsedCitas[0].texto =
+              "Historia clínica, diagnóstico, plan de tratamiento, presupuesto ";
+          }
+          setCitas(parsedCitas);
+        }
+      }
     } catch (e) {
       console.warn("Error leyendo datos de exploracion desde localStorage:", e);
     }
@@ -282,6 +302,24 @@ export function Exploracion({
     ) {
       diagnosticosParaMarcar.push("IV = Ionómero de vidrio");
     }
+    if (
+      gruposPorCodigo["IV+C"]?.length ||
+      (gruposPorCodigo["IV"]?.length && gruposPorCodigo["C"]?.length)
+    ) {
+      diagnosticosParaMarcar.push("IV+C = Ionómero de vidrio con caries");
+    }
+    if (gruposPorCodigo["EndoF"]?.length) {
+      diagnosticosParaMarcar.push("EndoF = Endodoncia filtrada");
+    }
+    if (gruposPorCodigo["Mov"]?.length) {
+      diagnosticosParaMarcar.push("Mov = Movilidad");
+    }
+    if (gruposPorCodigo["PPR"]?.length) {
+      diagnosticosParaMarcar.push("PPR = Prótesis parcial removible");
+    }
+    if (gruposPorCodigo["PT"]?.length) {
+      diagnosticosParaMarcar.push("PT = Prótesis transicional");
+    }
 
     setDiagnostico((prev) => {
       const actualizado = new Set([...prev, ...diagnosticosParaMarcar]);
@@ -414,6 +452,12 @@ export function Exploracion({
     }
     if (gruposPorCodigo["CR"]?.length) {
       tratamientosAuto.push("CR = Carilla de resina");
+    }
+    if (gruposPorCodigo["PT"]?.length) {
+      tratamientosAuto.push("PT = Prótesis transicional");
+    }
+    if (gruposPorCodigo["PPR"]?.length) {
+      tratamientosAuto.push("PPR = Prótesis parcial removible");
     }
 
     setPlan((prev) => {
@@ -602,7 +646,11 @@ export function Exploracion({
 
               <Seccion titulo="Tejidos duros">
                 {TEJIDOS_DUROS.map((f) => {
-                  if (f.label.toLowerCase().includes("encia")) {
+                  const esEncia =
+                    f.label.trim().toLowerCase() === "encia" ||
+                    f.label.trim().toLowerCase() === "encía";
+
+                  if (esEncia) {
                     const valoresEncia = (val(`td_${f.label}`) || "")
                       .split(",")
                       .map((s) => s.trim())
@@ -633,13 +681,21 @@ export function Exploracion({
                     );
                   }
 
+                  const rawVal = val(`td_${f.label}`);
+                  const valorSeguro =
+                    f.label.includes("Presencia de placadentobacteriana") && rawVal.includes(",")
+                      ? rawVal.includes("Si")
+                        ? "Si"
+                        : "No"
+                      : rawVal;
+
                   return (
                     <FilaOpciones
                       key={f.label}
                       label={f.label}
                       name={`td_${f.label}`}
                       options={f.options}
-                      value={val(`td_${f.label}`)}
+                      value={valorSeguro}
                       onChange={set(`td_${f.label}`)}
                     />
                   );
