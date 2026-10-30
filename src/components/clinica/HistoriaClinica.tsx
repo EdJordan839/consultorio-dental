@@ -30,6 +30,7 @@ import {
   PUEDE_SER_RECOSTADO,
   SEXO,
   SIGNOS_VITALES,
+  VALORES_PREDETERMINADOS_SIGNOS,
 } from "@/data/historiaClinica";
 
 type Str = Record<string, string>;
@@ -45,12 +46,26 @@ function crearValoresIniciales(): Str {
     sv_unidad_mts: "mts",
     sv_unidad_kg: "kg",
   };
+  for (const [id, defVal] of Object.entries(VALORES_PREDETERMINADOS_SIGNOS)) {
+    init[`sv_${id}`] = defVal;
+  }
   for (const pat of PATOLOGICOS) {
     init[`ap_${pat}`] = "No";
   }
   for (const enf of TODAS_ENFERMEDADES) {
     init[`enf_${enf}`] = "No";
   }
+
+  // Generar resumen inicial sincronizado
+  const resumenInicial = SIGNOS_VITALES.map((s) => {
+    const v = VALORES_PREDETERMINADOS_SIGNOS[s.id];
+    return v ? `${v} | ${s.unidad}` : "";
+  })
+    .filter(Boolean)
+    .join(" | ");
+
+  init["np_Control de signos vitales y somatometría"] = resumenInicial;
+
   return init;
 }
 
@@ -269,6 +284,12 @@ export function HistoriaClinica({
       if (guardado) {
         const parsed = JSON.parse(guardado);
         if (parsed && typeof parsed === "object") {
+          // Asegurar que signos vitales predeterminados tengan su valor si no fueron asignados
+          for (const [id, defVal] of Object.entries(VALORES_PREDETERMINADOS_SIGNOS)) {
+            if (!parsed[`sv_${id}`]) {
+              parsed[`sv_${id}`] = defVal;
+            }
+          }
           setCampos((prev) => ({ ...prev, ...parsed }));
         }
       }
@@ -331,19 +352,46 @@ export function HistoriaClinica({
     });
   };
 
+  const restablecerSignosPredeterminados = () => {
+    setCampos((c) => {
+      const actualizados = { ...c };
+      for (const [id, defVal] of Object.entries(VALORES_PREDETERMINADOS_SIGNOS)) {
+        actualizados[`sv_${id}`] = defVal;
+      }
+      const resumen = SIGNOS_VITALES.map((s) => {
+        const unidadSigno =
+          s.id === "mts"
+            ? actualizados["sv_unidad_mts"] || "mts"
+            : s.id === "kg"
+              ? actualizados["sv_unidad_kg"] || "kg"
+              : s.unidad;
+        const v = actualizados[`sv_${s.id}`] || "";
+        return v ? `${v} | ${unidadSigno}` : "";
+      })
+        .filter(Boolean)
+        .join(" | ");
+      return {
+        ...actualizados,
+        "np_Control de signos vitales y somatometría": resumen,
+      };
+    });
+  };
+
   const enfermedadesConSi = TODAS_ENFERMEDADES.filter((enf) => val(`enf_${enf}`) === "Si");
   const enfermedadesConNo = TODAS_ENFERMEDADES.filter((enf) => val(`enf_${enf}`) === "No");
   const patologicosConSi = PATOLOGICOS.filter((pat) => val(`ap_${pat}`) === "Si");
   const patologicosConNo = PATOLOGICOS.filter((pat) => val(`ap_${pat}`) === "No");
 
   const valSigno = (id: string, unidad: string) => {
-    const v = val(`sv_${id}`);
-    if (v) return v;
+    if (`sv_${id}` in campos && campos[`sv_${id}`] !== undefined) {
+      return campos[`sv_${id}`];
+    }
     const antiguo = val("np_Control de signos vitales y somatometría");
     if (antiguo) {
-      return extraerSignoAntiguo(antiguo, unidad);
+      const extraido = extraerSignoAntiguo(antiguo, unidad);
+      if (extraido) return extraido;
     }
-    return "";
+    return VALORES_PREDETERMINADOS_SIGNOS[id] || "";
   };
 
   const actualizarSigno = (id: string, nuevoValor: string, unidadManual?: string) => {
@@ -368,7 +416,9 @@ export function HistoriaClinica({
               extraerSignoAntiguo(
                 c["np_Control de signos vitales y somatometría"] || "",
                 unidadSigno,
-              );
+              ) ||
+              VALORES_PREDETERMINADOS_SIGNOS[s.id] ||
+              "";
         return v ? `${v} | ${unidadSigno}` : "";
       })
         .filter(Boolean)
@@ -620,9 +670,19 @@ export function HistoriaClinica({
             </div>
 
             <div className="flex flex-col gap-0.5 sm:gap-1 md:col-span-8 print:col-span-8 print:gap-0">
-              <span className="text-xs font-medium text-muted-foreground print:text-[7pt] print:font-semibold print:leading-tight print:text-black">
-                Control de signos vitales y somatometría
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-muted-foreground print:text-[7pt] print:font-semibold print:leading-tight print:text-black">
+                  Control de signos vitales y somatometría
+                </span>
+                <button
+                  type="button"
+                  onClick={restablecerSignosPredeterminados}
+                  title="Restablecer valores normales predeterminados (Temp: 36.5°C, P.A.: 120/80, SpO2: 98, Pulso: 80, Resp: 18)"
+                  className="text-[10px] font-semibold text-primary hover:underline print:hidden cursor-pointer"
+                >
+                  Restablecer valores normales
+                </button>
+              </div>
 
               {/* Vista en pantalla: cuadritos con unidades dinámicas y conversiones instantáneas */}
               <div className="flex flex-wrap items-start gap-1.5 sm:gap-2 pt-0.5 print:hidden">
@@ -731,7 +791,8 @@ export function HistoriaClinica({
                     : esPeso
                       ? (campos["sv_unidad_kg"] as "kg" | "lbs") || "kg"
                       : s.unidad;
-                  const valor = valSigno(s.id, unidadActual);
+                  const rawValor = valSigno(s.id, unidadActual);
+                  const valor = rawValor || VALORES_PREDETERMINADOS_SIGNOS[s.id] || "";
                   const conversion = esTalla
                     ? calcularConversionTalla(valor, unidadActual as "mts" | "ft")
                     : esPeso

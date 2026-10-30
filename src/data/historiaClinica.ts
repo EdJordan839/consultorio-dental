@@ -61,6 +61,14 @@ export interface SignoVitalDef {
   inputMode?: "numeric" | "decimal" | "text";
 }
 
+export const VALORES_PREDETERMINADOS_SIGNOS: Record<string, string> = {
+  spo2: "98",
+  ppm: "80",
+  rpm: "18",
+  mmhg: "120/80",
+  temp: "36.5",
+};
+
 export const SIGNOS_VITALES: SignoVitalDef[] = [
   {
     id: "spo2",
